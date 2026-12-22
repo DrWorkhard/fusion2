@@ -1,3 +1,0 @@
-survey 2 curve fit err 2.0790230514933228e-07
-BOOZER survey 2 iota 0.4152 G/G0 1.00000 resid rms 5.8e-03 Rout 1.2691 | all 1.81e-03 long 1.44e-03  (4s)
-[(np.float64(-0.0009646359770427772), 1, np.int64(-1)), (np.float64(-0.0006779178375782458), 0, np.int64(-3)), (np.float64(-0.0006779178375782458), 0, np.int64(3)), (np.float64(-0.0004067892313726295), 0, np.int64(1))]

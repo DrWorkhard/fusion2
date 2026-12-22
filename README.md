@@ -1,4 +1,10 @@
 # Hamming
 
-Vorarbeiten zu einem Stellarator-Entwurf, der sich nach ungenauem Bau gut korrigieren lässt.
-Bisher liegt hier nur der Vorabtest in `precheck/`. Er ist Forschungscode und noch nicht aufgeräumt.
+A search for stellarator designs that can be repaired after an imprecise build. The plan (in German) is
+[here](https://claude.ai/artifact/9oV1RJmNvwYQhPoUeKb49o). Findings are in [EXPERIMENTS.md](EXPERIMENTS.md).
+
+```
+pip install -e .[test]
+pytest
+python scripts/evaluate_correction.py --builds 2
+```
