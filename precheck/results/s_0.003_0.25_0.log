@@ -1,0 +1,9 @@
+0.003 0.25 -1 perfect    all 1.100e-03 long 1.617e-04  loop 0.000  rmsBn 1.61e-03
+0.003 0.25 0 A          all 2.347e-03 long 2.052e-03  loop 0.000  rmsBn 2.50e-03
+0.003 0.25 0 B          all 1.752e-03 long 1.354e-03  loop 0.000  rmsBn 1.96e-03
+0.003 0.25 0 C          all 1.468e-03 long 9.666e-04  loop 0.206  rmsBn 1.68e-03
+0.003 0.25 0 D          all 1.201e-03 long 5.293e-04  loop 0.082  rmsBn 1.63e-03
+0.003 0.25 1 A          all 2.448e-03 long 2.199e-03  loop 0.000  rmsBn 3.13e-03
+0.003 0.25 1 B          all 1.518e-03 long 1.061e-03  loop 0.000  rmsBn 1.97e-03
+0.003 0.25 1 C          all 1.291e-03 long 7.182e-04  loop 0.214  rmsBn 1.66e-03
+0.003 0.25 1 D          all 1.144e-03 long 4.163e-04  loop 0.073  rmsBn 1.60e-03

@@ -1,0 +1,12 @@
+var_long.json nominal rms Bn: {'edge': '8.3e-04', 's=0.50': '3.9e-04', 's=0.25': '2.5e-04'}
+sigma=1e-3 R error rms: {'edge': '7.1e-04', 's=0.50': '6.8e-04', 's=0.25': '6.6e-04'}
+knobs                            edge   s=0.50   s=0.25   loop AT/coil AT  rigid move/sigma
+currents                        0.789    0.722    0.677    0.0000
+rigid                           0.061    0.040    0.032    0.0000
+currents+rigid                  0.051    0.034    0.026    0.0000
+shim96                          0.330    0.258    0.225    0.1322
+shim192                         0.111    0.070    0.056    0.5679
+shim288                         0.063    0.039    0.030    0.1132
+currents+shim96                 0.274    0.210    0.183    0.1255
+currents+rigid+shim96           0.025    0.015    0.012    0.0128
+currents+rigid+shim192          0.015    0.009    0.007    0.0089

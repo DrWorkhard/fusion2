@@ -1,0 +1,10 @@
+0.003 0.5 2 A        all 2.382e-03 long 2.117e-03 loop 0.000
+0.003 0.5 2 B        all 1.303e-03 long 6.999e-04 loop 0.000
+0.003 0.5 2 C-target all 1.104e-03 long 1.735e-04 loop 0.020
+0.003 0.5 2 rigid    all 1.196e-03 long 5.025e-04 loop 0.000
+0.003 0.5 2 D-target all 1.092e-03 long 1.557e-04 loop 0.020
+0.003 0.5 3 A        all 2.637e-03 long 2.377e-03 loop 0.000
+0.003 0.5 3 B        all 1.324e-03 long 7.382e-04 loop 0.000
+0.003 0.5 3 C-target all 1.112e-03 long 1.833e-04 loop 0.020
+0.003 0.5 3 rigid    all 1.157e-03 long 3.816e-04 loop 0.000
+0.003 0.5 3 D-target all 1.103e-03 long 1.497e-04 loop 0.020

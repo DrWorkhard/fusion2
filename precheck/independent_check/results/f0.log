@@ -1,0 +1,10 @@
+loops-to-coil min dist 0.011077257494148176
+loops <0.05R from coil filament: 24 <0.03: 4
+saturated: cur 3 /16 loops 89 /96  rms loop 0.0195299913892415
+survey                     all 1.75e-03 long 1.35e-03 rmsBn 1.96e-03 rms(Bn-des) 1.10e-03 maxI 0.000 loop 0.000
+aimed(stored)              all 1.15e-03 long 3.24e-04 rmsBn 1.97e-03 rms(Bn-des) 1.12e-03 maxI 0.010 loop 0.020
+Bn->0 capped               all 1.99e-03 long 1.65e-03 rmsBn 1.82e-03 rms(Bn-des) 8.58e-04 maxI 0.010 loop 0.020
+Bn->design capped          all 1.98e-03 long 1.63e-03 rmsBn 1.83e-03 rms(Bn-des) 8.45e-04 maxI 0.010 loop 0.020
+Bn->design 5%/40%          all 1.43e-03 long 8.87e-04 rmsBn 1.63e-03 rms(Bn-des) 4.79e-04 maxI 0.050 loop 0.211
+Bn lowpass |n|<=3 des      all 2.22e-03 long 1.92e-03 rmsBn 1.90e-03 rms(Bn-des) 9.89e-04 maxI 0.010 loop 0.020
+Bn lowpass |n|<=5 des      all 1.78e-03 long 1.39e-03 rmsBn 1.85e-03 rms(Bn-des) 8.97e-04 maxI 0.010 loop 0.020

@@ -1,0 +1,3 @@
+iters 600 flux 5.829878821296136e-06 rms Bn/B 0.003907933371077761
+lengths [Array(3.74, dtype=float64), Array(3.58, dtype=float64), Array(3.69, dtype=float64), Array(4.99, dtype=float64)] currents [100000.0, 87159.39238584731, 87531.67429500194, 173589.21732462657]
+min coil-coil 0.0799344881378271 min coil-plasma 0.22857109991228494 maxkappa 6.421569450737592

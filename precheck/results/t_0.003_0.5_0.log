@@ -1,0 +1,12 @@
+0.003 0.5 -1 perfect  all 1.100e-03 long 1.618e-04 loop 0.000
+0.003 0.5 -1 perf+cur all 1.096e-03 long 1.416e-04 loop 0.020
+0.003 0.5 0 A        all 2.503e-03 long 2.260e-03 loop 0.000
+0.003 0.5 0 B        all 1.270e-03 long 6.413e-04 loop 0.000
+0.003 0.5 0 C-target all 1.111e-03 long 1.888e-04 loop 0.020
+0.003 0.5 0 rigid    all 1.214e-03 long 5.297e-04 loop 0.000
+0.003 0.5 0 D-target all 1.101e-03 long 1.552e-04 loop 0.020
+0.003 0.5 1 A        all 2.697e-03 long 2.464e-03 loop 0.000
+0.003 0.5 1 B        all 1.368e-03 long 8.274e-04 loop 0.000
+0.003 0.5 1 C-target all 1.096e-03 long 1.784e-04 loop 0.020
+0.003 0.5 1 rigid    all 1.159e-03 long 3.860e-04 loop 0.000
+0.003 0.5 1 D-target all 1.096e-03 long 1.489e-04 loop 0.020
