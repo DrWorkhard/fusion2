@@ -72,10 +72,14 @@ def self_field(points, tangents, second):
 
 
 class CoilDesign:
-    """Gauss-Newton improvement of coils given as Fourier series (coil, xyz, [a0, b1, a1, b2, a2, ...])."""
+    """Gauss-Newton improvement of coils given as Fourier series (coil, xyz, [a0, b1, a1, b2, a2, ...]).
 
-    def __init__(self, nfp, series, currents, limits=Limits(), turns=12, steps=72, samples=64):
-        self.nfp, self.limits, self.turns, self.steps, self.samples = nfp, limits, turns, steps, samples
+    `helicity` is 0 for a quasi-axisymmetric field and `nfp` for a quasi-helical one.
+    """
+
+    def __init__(self, nfp, series, currents, limits=Limits(), helicity=0, turns=12, steps=72, samples=64):
+        self.nfp, self.limits, self.helicity = nfp, limits, helicity
+        self.turns, self.steps, self.samples = turns, steps, samples
         self.shape = np.shape(series)
         u, k = 2 * np.pi * np.arange(samples) / samples, np.arange(1, self.shape[2] // 2 + 1)[:, None]
 
@@ -247,7 +251,7 @@ class CoilDesign:
         m = jnp.arange(MODES)
 
         def asymmetry(zeta, strength, iota):
-            a = jnp.cos(zeta[:, None] * m * iota)
+            a = jnp.cos(zeta[:, None] * m * (iota - self.helicity))
             c = jnp.linalg.solve(a.T @ a + 1e-9 * steps * jnp.eye(MODES), a.T @ strength)
             return (strength - a @ c) / c[0] / jnp.sqrt(steps)
 

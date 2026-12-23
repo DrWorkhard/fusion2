@@ -23,10 +23,9 @@ parser.add_argument("--length", type=float, default=Limits.coil_length, help="li
 args = parser.parse_args()
 
 design = read_design(args.start)
-coils = CoilDesign(design["nfp"], design["coils"], design["currents"],
-                   Limits(twist=tuple(args.twist), force=args.force, coil_length=args.length))
+limits = Limits(twist=tuple(args.twist), force=args.force, coil_length=args.length)
 pressure, last, step = args.pressure
-plasma = None
+plasma = coils = None
 for k in range(args.rounds):
     boundary, nfp, built = build_design(design)
     previous, plasma = plasma, Plasma(AlphaTracer(boundary, nfp, built, particles=1), built, args.flux)
@@ -34,6 +33,8 @@ for k in range(args.rounds):
         plasma.solve(pressure, iterations=10, ramp=8)
     else:
         plasma.inherit(previous).solve(pressure, iterations=1, ramp=1)
+    if coils is None:
+        coils = CoilDesign(nfp, design["coils"], design["currents"], limits, helicity=abs(plasma.helicity))
     print(f"round {k}, {pressure:.2e} Pa\n  plasma: {plasma.summary()}", flush=True)
     cost = coils.improve(plasma)
     print(f"  coils:  {coils.summary()}, cost {cost:.2f}", flush=True)

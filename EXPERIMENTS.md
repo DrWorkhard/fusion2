@@ -2,6 +2,17 @@
 
 Only findings that later work depends on. Newest first. One entry per question, updated in place when the answer changes.
 
+## Quasi-helical shapes carry more pressure, but also need hot optimisation (2026-12-23)
+Published QUASR coil sets with 16 to 24 coils, heated with their own current at 5.7 T and 1.7 m minor radius.
+
+- Empty, five of five lose no alphas in 10 ms. Hot, the own current lowers the twist (it raises it in the axisymmetric
+  kind): from 1.30 to between 1.25 and 1.18 at 1.2 % beta. Surfaces tear once the twist meets 1 or 8/7.
+- With enough twist in reserve the surfaces of two 16-coil sets survive 2.0 % beta almost whole, and pressure digs the
+  magnetic well: from -4 % empty to about 0 at 2 % beta.
+- The alphas do not survive that easily: 13 and 21 % lost in 10 ms at 1.2 % beta. A few rounds of `scripts/design_coils.py`
+  on `QUASR_2527652` (16 coils, 4 periods, aspect ratio 6) brought this down to 2.2 % at 1.1 % beta.
+- Stopped there: a better stellarator, but no new kind of power plant. Continue here if a stellarator is needed after all.
+
 ## A design optimised empty can fail when hot; optimising it hot fixes this (2026-12-23)
 Plasma pressure moves the magnetic surfaces, and a quasi-axisymmetric plasma also drives its own current, which adds
 twist. Central pressure 3e5 Pa, 5.7 T, minor radius 1.7 m, 8 coils each. Alphas born at 25 % of the flux.
