@@ -59,8 +59,12 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
 | All plasma limits together | 2.1 | 3.0 (including aspect ratio 2.5) |
 
 - **No single plasma breakthrough makes a large plant much cheaper.** Turbine, buildings and indirect costs dominate.
-- **The first burning machine is different.** Three times better confinement makes its core about 6 times cheaper at
-  gain 10 (1,690 to 287 million dollars, 20 T coils). Whether such a small machine holds its alphas is unchecked.
+- **A factor of 3 needs many improvements at once.** Assumed package: 1.6 times the confinement, coils at half price and
+  25 cm closer, wall lasting twice as long, factory-built standard plant (lower indirect costs, half the buildings),
+  cheaper turbine side. Alone each gives 1.0 to 1.5, factory building the most. Together: 2.3 for 1 GW, 3.0 for 300 MW.
+  The size of each step is a guess.
+- **A stellarator is not the cheap way to the first burning plasma.** For its core to cost what a tokamak of SPARC's size
+  costs in the same model (about 300 million dollars, against 1,700), its confinement would have to triple.
 
 ## The public plasma shapes
 193,348 stellarator shapes with coils (161,192 QUASR, 32,156 ConStellaration, both in Zenodo 25127497), sorted into 118
