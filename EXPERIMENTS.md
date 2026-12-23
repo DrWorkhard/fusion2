@@ -20,9 +20,7 @@ Reproduce with `scripts/operating_point.py hot8`.
   alphas: 7 to 29 % lost in 5 ms with torn surfaces, or no surfaces found. How perfect the empty field was made no
   difference.
 - `hot8`: R = 6.9 m, 502 m of coil, 2.3 m between coil and plasma, 1.0 m between coils, 200 MN/m.
-- With 5 cm coil errors, repaired by moving the 8 coils rigidly to restore the bounce action of trapped alphas, two
-  builds lost 1.3 % and 2.7 % in 10 ms, and 3 % and 9 % in 30 ms (perfect coils: 1.3 %). Rigid realignment itself is
-  known (Wechsung et al. 2022).
+- The optimiser is `scripts/design_coils.py`. A second family with a twist of 0.69 to 0.90 got no further than 1 % beta.
 - The same family degrades above about 1.4 % beta: the twist climbs towards 2/3 and islands eat the edge.
 - Checks: J x B equals grad p to 0.1 % on all shells. VMEC++ agrees on beta, on the twist outside the core, and within
   20 % on the axis shift.
@@ -30,6 +28,22 @@ Reproduce with `scripts/operating_point.py hot8`.
 Limits: fixed profiles, no collisions, plasma response to coil errors frozen, start-up path not studied. The outer half
 is probably unstable by the Mercier criterion (checked on a predecessor). At this beta, `hamming/power_balance.py` gives
 only about 40 MW of fusion at 5.7 T and 300 MW at 9.2 T, where the coil forces are 2.6 times higher. Not a power plant yet.
+
+## A hot 8-coil plasma tolerates 5 to 10 cm coil errors if the coils are realigned (2026-12-23)
+`hot8` at the operating point above, random coil errors, then the coils moved rigidly. "Surveyed": best geometric fit.
+"Realigned": the field inside the plasma is matched as well as possible, with moves of up to 24 cm. Mean loss of alphas
+born at 25 % of the flux. Reproduce with `scripts/operating_point.py hot8 --error 0.05 --builds 0 1 2 3 4 5`.
+
+| Coil error, builds | Surveyed, 10 ms | Realigned, 10 ms | Surveyed, 30 ms | Realigned, 30 ms |
+| --- | --- | --- | --- | --- |
+| none | 1.0 % | | 2.3 % | |
+| 5 cm (0.7 % of R), 6 | 5.5 % | 2.4 % (worst 3.7 %) | 12 % | 5.6 % (worst 8.7 %) |
+| 10 cm (1.4 % of R), 5 | 17 % | 5.1 % (worst 7.3 %) | not run | not run |
+
+- Realignment is known (Wechsung et al. 2022, for errors of 0.1 % of R). New here are the hot plasma and the large errors.
+- Aiming the realignment at the bounce action of trapped alphas is not better than matching the field: 3.1 % against
+  2.8 % lost in five builds. Dropped.
+- Assumed: exactly measured coil shapes, and a plasma that does not respond to the errors.
 
 ## Flat, strongly twisted ribbons keep their alphas despite 5 to 10 cm coil errors (2026-12-23)
 About 500 published coil sets, scaled to a minor radius of 1.7 m and 5.7 T, each with random coil errors and then

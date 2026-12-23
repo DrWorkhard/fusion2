@@ -265,6 +265,29 @@ class Plasma:
                 self.grid = self.total(self.coil_grid)
         return self
 
+    def inherit(self, previous):
+        """Start from the plasma of slightly different coils."""
+        for name in ("pressure0", "axis", "helicity", "shell_current", "surfaces"):
+            setattr(self, name, getattr(previous, name))
+        self.plasma_field = self._field_of(*self._currents(bootstrap=True))
+        self.grid = self.total(self.coil_grid)
+        return self
+
+    def edge(self, poloidal=10, toroidal=10):
+        """Plasma edge as rows (m, n, R, Z) in the ordinary toroidal angle, as in the design files."""
+        x, nfp, size = self.surfaces[-1], self.tracer.nfp, 64
+        theta, phi = (2 * np.pi * v.ravel() / size for v in np.meshgrid(np.arange(size), np.arange(size) / nfp, indexing="ij"))
+        zeta = phi
+        for _ in range(12):  # phi = zeta + nu(theta, zeta)
+            zeta = phi - np.sin(np.multiply.outer(theta, self.m) - nfp * np.multiply.outer(zeta, self.n)) @ x["nu"]
+        angle = np.multiply.outer(theta, self.m) - nfp * np.multiply.outer(zeta, self.n)
+        modes = np.array([(m, n) for m in range(poloidal + 1) for n in range(-toroidal, toroidal + 1) if m > 0 or n >= 0])
+        fit = np.multiply.outer(theta, modes[:, 0]) - nfp * np.multiply.outer(phi, modes[:, 1])
+        r = np.linalg.lstsq(np.cos(fit), np.cos(angle) @ x["R"], rcond=1e-10)[0]
+        z = np.linalg.lstsq(np.sin(fit), np.sin(angle) @ x["Z"], rcond=1e-10)[0]
+        return [[int(m), int(n), round(a, 5), round(b, 5)] for (m, n), a, b in zip(modes, r.tolist(), z.tolist())
+                if abs(a) + abs(b) > 1e-4]
+
     @property
     def current(self):
         """Total toroidal plasma current [A]."""

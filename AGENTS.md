@@ -17,5 +17,5 @@
 - `data/` inputs and precomputed results
 
 ## Before committing
-- Run `pytest` (about 1.5 minutes on 4 cores).
+- Run `pytest` (about 3 minutes on 4 cores).
 - If you change a number that the plan or the README quotes, update it there too.

@@ -1,6 +1,7 @@
 """Stellarator designs at reactor size: plasma edge and coils from one JSON file each in `data/designs`.
 
-`hot8` is our own. Source of the published ones: XCoil dataset (https://doi.org/10.5281/zenodo.25127497, CC BY 4.0), which rescales the QUASR database.
+`hot8` is our own. The published ones come from the XCoil dataset (https://doi.org/10.5281/zenodo.25127497, CC BY 4.0),
+which rescales the QUASR database.
 """
 import json
 
@@ -11,7 +12,18 @@ from hamming.geometry import DATA, Coils
 
 def load_design(name, samples=64):
     """Returns the plasma edge as a function (theta, phi) -> (R, Z), the number of field periods, and all coils."""
-    design = json.loads((DATA / "designs" / f"{name}.json").read_text())
+    return build_design(read_design(name), samples)
+
+
+def read_design(name):
+    return json.loads((DATA / "designs" / f"{name}.json").read_text())
+
+
+def save_design(name, design):
+    (DATA / "designs" / f"{name}.json").write_text(json.dumps(design, separators=(",", ":")) + "\n")
+
+
+def build_design(design, samples=64):
     nfp, (m, n, rc, zs) = design["nfp"], np.array(design["edge"]).T
 
     def boundary(theta, phi):
