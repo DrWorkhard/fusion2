@@ -1,7 +1,8 @@
 # Hamming
 
 A search for stellarator designs that can be repaired after an imprecise build. The plan (in German) is
-[here](https://claude.ai/artifact/9oV1RJmNvwYQhPoUeKb49o). Findings are in [EXPERIMENTS.md](EXPERIMENTS.md).
+[here](https://claude.ai/artifact/9oV1RJmNvwYQhPoUeKb49o). Findings are in [EXPERIMENTS.md](EXPERIMENTS.md),
+the principles behind all known concepts and shapes in [KNOWLEDGE.md](KNOWLEDGE.md), new ideas in [IDEAS.md](IDEAS.md).
 
 ```
 pip install -e .[test]

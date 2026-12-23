@@ -1,7 +1,7 @@
 # What the known fusion concepts teach
 
-Working memory for the search for a new concept: principles, not designs. Our own calculations are in
-[EXPERIMENTS.md](EXPERIMENTS.md). Numbers with a link or an arXiv number were read there (a = abstract only); the rest is
+Working memory for the search for a new concept: principles, not designs. Ideas that
+come out of it are in [IDEAS.md](IDEAS.md), our own calculations in [EXPERIMENTS.md](EXPERIMENTS.md). Numbers with a link or an arXiv number were read there (a = abstract only); the rest is
 textbook knowledge and must be checked before anything is built on it.
 
 ## Every concept pays somewhere
@@ -45,11 +45,3 @@ Charged particles follow field lines, field lines need a cage, and each cage mov
 9. **Loads want to be carried in tension.** Tokamak coils are D-shaped so that they do not bend. Stellarator coils bend:
    in 8,600 published coil sets a constant pull along the coil balances only a small part of the load (median
    remainder 72 %, best 25 %; `hot8` 90 %).
-
-## Ideas under test
-| Idea | Why it could matter | State |
-| --- | --- | --- |
-| Rope coils: coils so shaped that they carry their load in pure tension, spun in place like the main cables of a suspension bridge | No machined bent structure; the magnetic force pulls the coil into its shape, so errors correct themselves | No such stellarator found in a first search. Next: can an optimiser find a good plasma with a small remainder? |
-| Learn while building: reshape the coils not yet built to cancel the measured errors of the finished ones | Cheap, uses only computation | Only realignment and currents found in the literature |
-| Polarised fuel that sends alphas along the field | Fewer trapped alphas, so looser demands on the shape | Known for tokamaks; not seen for stellarators |
-| Low power, long life, few parts | Follows from principle 2; `hot8` with 300 MW would load its wall lightly | Economics unchecked |
