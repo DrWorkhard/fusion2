@@ -147,6 +147,13 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     several times larger relative to the plasma than in the plant it lasted about half an Alfvén time longer without a close wall, and
     no longer with one. Coarse grid, one run each. A beam along the current did not save it here either, although published
     runs with better prepared beams did, so this is strong evidence, not proof.
+- **Along a field line the pressure is the same everywhere, so a closed cage is as strong as its weakest stretch.** Two straight
+  tubes at a local beta of 80 %, joined by slim corners that hold 10 to 15 %, look like a cheap way out (linked mirrors, 2610.33529,
+  2610.06085; old name: Drakon). But a deuterium-only plant needs about 50 MPa on the axis of such a slim tube, so the
+  corners need 30 to 35 T: 62 to 73 dollars per MWh, and 116 or more if heat is lost no more than 3 times slower than normal.
+- **Pulsing does not save the field-reversed plasma for deuterium only.** We gave it 95 % energy recovery and copper coils. Within
+  the known tilt limit it breaks even only with pulses longer than about 0.5 s at 20 to 40 T and losses thousands of times
+  below gyro-Bohm. With three times that limit: 0.1 to 1 s and 100 to 300 times. Helion's pulses last milliseconds or less.
 - **A cage that a single collision opens is out.** Even without turbulence a deuteron is deflected 8 to 40 times (at 160 to
   60 keV) before it has paid its share of the losses. Plain mirrors, cusps and probably straight high-beta traps, whose
   particles leave as soon as their direction changes, therefore miss by about a factor of 10. What remains are closed
