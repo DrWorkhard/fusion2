@@ -141,6 +141,12 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     18 were stable only with beams and a close metal shell (IAEA FEC 2006, TH/P3-16). Which share a large plasma needs is unknown.
   - The plasma's own fusion products cannot replace the beams: at 10 T a 14.7 MeV proton circles with 6 cm radius, so both
     directions stay confined and hardly any net current is left (estimate).
+  - Nor do they stop the tilt by their mere presence. A short, thick plasma (length 1 to 1.5 times the diameter) would cost only
+    30 to 34 dollars per MWh, because fast protons make up almost 2 % of it for free. In our own 3D simulation (WarpX,
+    kinetic ions, S\* = 10, length 1.2 times the diameter) it turned over after about 5 Alfvén times. With 5 % isotropic fast protons on orbits
+    several times larger relative to the plasma than in the plant it lasted about half an Alfvén time longer without a close wall, and
+    no longer with one. Coarse grid, one run each. A beam along the current did not save it here either, although published
+    runs with better prepared beams did, so this is strong evidence, not proof.
 - **A cage that a single collision opens is out.** Even without turbulence a deuteron is deflected 8 to 40 times (at 160 to
   60 keV) before it has paid its share of the losses. Plain mirrors, cusps and probably straight high-beta traps, whose
   particles leave as soon as their direction changes, therefore miss by about a factor of 10. What remains are closed
