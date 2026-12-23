@@ -1,6 +1,6 @@
-"""Published stellarator designs at reactor size: plasma edge and coils from one JSON file each in `data/designs`.
+"""Stellarator designs at reactor size: plasma edge and coils from one JSON file each in `data/designs`.
 
-Source: XCoil dataset (https://doi.org/10.5281/zenodo.25127497, CC BY 4.0), which rescales the QUASR database.
+`hot8` is our own. Source of the published ones: XCoil dataset (https://doi.org/10.5281/zenodo.25127497, CC BY 4.0), which rescales the QUASR database.
 """
 import json
 

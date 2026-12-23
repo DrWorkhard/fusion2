@@ -2,6 +2,29 @@
 
 Only findings that later work depends on. Newest first. One entry per question, updated in place when the answer changes.
 
+## Coils must be designed for the hot plasma, not for the empty field (2026-12-23)
+A quasi-axisymmetric plasma drives its own current. It adds twist, moves the surfaces and tears them where the twist
+meets a low rational such as 2/3. Central pressure 3e5 Pa, mean beta 1.1 %, 5.7 T, minor radius 1.7 m, 8 coils each.
+Reproduce with `scripts/operating_point.py hot8`.
+
+| Design | Symmetry error at the edge, empty | hot | Own current | Alphas lost in 10 ms |
+| --- | --- | --- | --- | --- |
+| `quasr_0890088`, optimised empty | 0.3 % | 1.7 % | 1.3 MA | 16 % |
+| `hot8`, own, optimised hot | 1.0 % | 0.3 % | 1.1 MA | 1 % |
+
+- At 2 % beta none of ten leading published designs kept good surfaces and alphas (7 to 29 % lost in 5 ms with torn
+  surfaces, or no surfaces found). How perfect the empty field was made no difference.
+- `hot8`: R = 6.9 m, 502 m of coil, 2.3 m between coil and plasma, 1.0 m between coils, 200 MN/m.
+- With 5 cm coil errors, repaired by moving the 8 coils rigidly to restore the bounce action of trapped alphas, two
+  builds lost 1.3 % and 2.7 % in 10 ms, and 3 % and 9 % in 30 ms (perfect coils: 1.3 %). Rigid realignment itself is
+  known (Wechsung et al. 2022).
+- The same family fails above about 1.4 % beta: the twist climbs to 0.65 and islands eat the edge.
+- VMEC++ gives the same beta and, within 20 %, the same axis shift.
+
+Limits: fixed profiles, no collisions, plasma response to coil errors frozen, start-up path not studied. The outer half
+is probably unstable by the Mercier criterion (checked on a predecessor). At this beta, `hamming/power_balance.py` gives
+only about 40 MW of fusion at 5.7 T and 300 MW at 9.2 T, where the coil forces are 2.6 times higher. Not a power plant yet.
+
 ## Flat, strongly twisted ribbons keep their alphas despite 5 to 10 cm coil errors (2026-12-23)
 About 500 published coil sets, scaled to a minor radius of 1.7 m and 5.7 T, each with random coil errors and then
 surveyed. Share of alphas (born at 25 % of the flux) lost within 5 ms, 200 to 300 alphas and 2 to 3 builds per point.
@@ -18,7 +41,7 @@ Reproduce with `scripts/alpha_losses.py quasr_0890088`.
 - Random errors are forgiven, systematic ones are not: coils simplified in the usual way lose 25 % with the same plasma.
 - A symmetry error computed from the plasma edge alone misleads. The coils themselves must be traced.
 
-Limits: vacuum field, no collisions, 5 ms instead of the full slowing-down time. Open problem: large coil forces, about
+Limits: empty field (see the entry above, the plasma changes the ranking), no collisions, 5 ms instead of the full slowing-down time. Open problem: large coil forces, about
 390 MN/m with 8 coils.
 
 ## Choosing correction loops cleverly does not help (2026-12-22)

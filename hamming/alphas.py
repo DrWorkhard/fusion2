@@ -1,7 +1,8 @@
 """Fusion alpha particles in the vacuum field of a coil set: how many leave the plasma, and how fast.
 
 The guiding centre is followed directly in the field of the (possibly badly built) coils, so magnetic islands and
-chaotic field lines are included. All quantities are in SI units at reactor size. No collisions, no plasma pressure.
+chaotic field lines are included. All quantities are in SI units at reactor size. No collisions. The field can include
+the plasma current (`hamming/plasma.py`); the drift from the pressure gradient itself is neglected.
 """
 import numba as nb
 import numpy as np
@@ -150,7 +151,8 @@ class AlphaTracer:
         planes = int(np.ceil(2 * np.pi * coarse[0].max() / nfp / (2 * spacing)))
         margin = 8 * spacing
         r = np.arange(coarse[0].min() - margin, coarse[0].max() + margin, spacing)
-        z = np.arange(coarse[1].min() - margin, coarse[1].max() + margin, spacing)
+        half = int(np.ceil((np.abs(coarse[1]).max() + margin) / spacing))
+        z = spacing * np.arange(-half, half + 1)  # symmetric, like the device
         self.nfp, self.frame = nfp, np.array([r[0], z[0], spacing])
         self.phi = 2 * np.pi * np.arange(planes * nfp) / (planes * nfp)
 
@@ -169,8 +171,9 @@ class AlphaTracer:
                                np.broadcast_to(zz, self.edge.shape)]).reshape(3, -1).astype(np.float32)
         self.boundary0 = np.stack(boundary(theta, np.zeros(len(theta))), 1)
 
+        self.particles, self.birth_flux, self.seed = particles, birth_flux, seed
         self.design_grid = self.grid(design)
-        self._launch(self.design_grid, particles, birth_flux, np.random.default_rng(seed))
+        self.launch(self.design_grid)
 
     def grid(self, coils):
         """Field, its strength and gradient, and the distance to the edge on the cylindrical grid."""
@@ -184,13 +187,19 @@ class AlphaTracer:
         out = np.empty((*self.edge.shape, 8), np.float32)
         for channel, value in ((BR, bx * cos + by * sin), (BPHI, by * cos - bx * sin), (BZ, bz), (B, strength), (EDGE, self.edge)):
             out[..., channel] = value
+        return self.add_gradient(out)
+
+    def add_gradient(self, grid):
+        """Fill in the derivatives of the field strength."""
+        strength = grid[..., B]
         for channel, axis, step in ((DB_DPHI, 0, self.phi[1]), (DB_DR, 1, self.frame[2]), (DB_DZ, 2, self.frame[2])):
             near, far = (np.roll(strength, -k, axis) - np.roll(strength, k, axis) for k in (1, 2))
-            out[..., channel] = (8 * near - far) / (12 * step)
-        return out
+            grid[..., channel] = (8 * near - far) / (12 * step)
+        return grid
 
-    def _launch(self, grid, particles, birth_flux, rng):
-        """Place the alphas uniformly in volume on the design's flux surface, with isotropic velocities."""
+    def launch(self, grid):
+        """Place the alphas uniformly in volume on a flux surface of this field, with isotropic velocities."""
+        rng = np.random.default_rng(self.seed)
         per_turn = 2 * len(self.phi)
         r, z = self.boundary0.T
         midplane = r[z * np.roll(z, -1) <= 0]
@@ -208,19 +217,22 @@ class AlphaTracer:
                 p = p[np.argsort(np.arctan2(p[:, 1], p[:, 0] - centre))]
                 flux[k] = _flux(p[:, 0], p[:, 1]) / _flux(r, z)
         closed = np.isfinite(flux)
-        start = centre + np.interp(birth_flux, np.maximum.accumulate(flux[closed]), offsets[closed])
+        start = centre + np.interp(self.birth_flux, np.maximum.accumulate(flux[closed]), offsets[closed])
         line = _field_lines(grid, self.frame, np.array([[start, 0.0]]), 200, per_turn)[0]
         if not np.isfinite(line).all():
             raise ValueError("the design has no closed flux surface at the birth position")
         volume = np.cumsum(line[:, 0] ** 2)  # volume per step is dl / B = R dphi / B_phi, and B_phi ~ 1 / R
-        k = np.searchsorted(volume / volume[-1], rng.uniform(size=particles))
-        pitch = rng.uniform(-1, 1, particles)
+        k = np.searchsorted(volume / volume[-1], rng.uniform(size=self.particles))
+        pitch = rng.uniform(-1, 1, self.particles)
         self.start = np.stack([line[k, 0], 2 * np.pi * k / per_turn, line[k, 1], SPEED * pitch], 1)
         self.mu = SPEED**2 * (1 - pitch**2) / (2 * line[k, 2])
 
     def loss_times(self, coils=None, duration=0.005):
         """Time at which each alpha leaves the plasma [s]; infinity if it stays."""
-        grid = self.design_grid if coils is None else self.grid(coils)
+        return self.follow(self.design_grid if coils is None else self.grid(coils), duration)
+
+    def follow(self, grid, duration):
+        """Same for any field on the grid, for example one that includes the plasma current."""
         highest = grid[..., B][self.edge < 0].max()
         reflected = np.flatnonzero(self.mu * highest > 0.985 * SPEED**2 / 2)  # all others circulate and stay confined
         lost = np.full(len(self.mu), np.inf)
