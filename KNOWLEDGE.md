@@ -90,6 +90,23 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
 - **A stellarator is not the cheap way to the first burning plasma.** For its core to cost what a tokamak of SPARC's size
   costs in the same model (about 300 million dollars, against 1,700), its confinement would have to triple.
 
+## Which cage could burn deuterium only?
+Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma itself. D-T with steam costs 78.
+
+| Cage | What the calculation shows | Dollars per MWh |
+| --- | --- | --- |
+| Stellarator at beta 5 %, tokamak | Too little pressure: at beta 15 % and 2.5 times normal confinement still | 94 |
+| Spherical tokamak | High beta, but a weak field: only 2.5 % of the field pressure at the coil. Radiation and the density limit do the rest | 104 or more |
+| Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
+| Field-reversed configuration, 2.3 m radius, 10 m long, 8.8 T | Uses the field almost fully, exhaust leaves at the ends, magnets under 300 million dollars | 26, pessimistic 58 |
+| Tandem mirror | Not calculated; the plugs would have to hold about three times the ion temperature as a voltage | |
+
+- **Compare pressure with the field at the coil, not with the field in the plasma.** That is what the magnet costs.
+- The field-reversed plasma would have to keep its heat for 2 s, about 100 times better than gyro-Bohm turbulence allows,
+  and stay stable at 75 ion orbits across. Normally it tilts over.
+- **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
+  to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
+
 ## The public plasma shapes
 193,348 stellarator shapes with coils (161,192 QUASR, 32,156 ConStellaration, both in Zenodo 25127497), sorted into 118
 groups and looked at, plus 158,685 ConStellaration shapes with up to 5 % pressure. All values are medians of the computed
