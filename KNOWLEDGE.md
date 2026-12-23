@@ -115,6 +115,13 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     18 were stable only with beams and a close metal shell (IAEA FEC 2006, TH/P3-16). Which share a large plasma needs is unknown.
   - The plasma's own fusion products cannot replace the beams: at 10 T a 14.7 MeV proton circles with 6 cm radius, so both
     directions stay confined and hardly any net current is left (estimate).
+- **A cage that a single collision opens is out.** Even without turbulence a deuteron is deflected 8 to 40 times (at 160 to
+  60 keV) before it has paid its share of the losses. Plain mirrors, cusps and probably straight high-beta traps, whose
+  particles leave as soon as their direction changes, therefore miss by about a factor of 10. What remains are closed
+  field lines or a voltage of several temperatures at the ends. Spinning the plasma for that voltage takes about 24
+  million volts across half a metre at 8 T.
+- **A pinch without coils is too strong to run steadily.** At the 1.5 to 3 million amperes it needs, a flow of a tenth of the
+  thermal speed carries 50 to 200 GW through the electrodes, whatever its radius. That leaves short pulses.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 
