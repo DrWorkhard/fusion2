@@ -2,24 +2,30 @@
 
 Only findings that later work depends on. Newest first. One entry per question, updated in place when the answer changes.
 
-## Coils must be designed for the hot plasma, not for the empty field (2026-12-23)
-A quasi-axisymmetric plasma drives its own current. It adds twist, moves the surfaces and tears them where the twist
-meets a low rational such as 2/3. Central pressure 3e5 Pa, mean beta 1.1 %, 5.7 T, minor radius 1.7 m, 8 coils each.
+## A design optimised empty can fail when hot; optimising it hot fixes this (2026-12-23)
+Plasma pressure moves the magnetic surfaces, and a quasi-axisymmetric plasma also drives its own current, which adds
+twist. Central pressure 3e5 Pa, 5.7 T, minor radius 1.7 m, 8 coils each. Alphas born at 25 % of the flux.
 Reproduce with `scripts/operating_point.py hot8`.
 
-| Design | Symmetry error at the edge, empty | hot | Own current | Alphas lost in 10 ms |
-| --- | --- | --- | --- | --- |
-| `quasr_0890088`, optimised empty | 0.3 % | 1.7 % | 1.3 MA | 16 % |
-| `hot8`, own, optimised hot | 1.0 % | 0.3 % | 1.1 MA | 1 % |
+| Design | Beta | Own current | Symmetry error at the edge, empty | hot | Lost in 10 ms |
+| --- | --- | --- | --- | --- | --- |
+| `quasr_0890088`, optimised empty | 1.2 % | 1.3 MA | 0.3 % | 1.7 % | about 15 % |
+| `hot8`, own, optimised hot | 1.1 % | 1.05 MA | 1.0 % | 0.3 % | 1 % |
 
-- At 2 % beta none of ten leading published designs kept good surfaces and alphas (7 to 29 % lost in 5 ms with torn
-  surfaces, or no surfaces found). How perfect the empty field was made no difference.
+- `hot8` is robust: 0.3 to 1.3 % lost for all solver settings and seeds tried. Weighted by the fusion rate over all birth
+  positions it loses about 2.3 %.
+- The failure of `quasr_0890088` is certain, its size is not: 14 to 25 % depending on flux and solver settings, with half
+  of the shells torn. Pressure alone already tears it above 0.9 % beta. VMEC++ does not converge for it.
+- At 2 % beta, in a quick survey with coarse convergence, none of ten leading published designs kept good surfaces and
+  alphas: 7 to 29 % lost in 5 ms with torn surfaces, or no surfaces found. How perfect the empty field was made no
+  difference.
 - `hot8`: R = 6.9 m, 502 m of coil, 2.3 m between coil and plasma, 1.0 m between coils, 200 MN/m.
 - With 5 cm coil errors, repaired by moving the 8 coils rigidly to restore the bounce action of trapped alphas, two
   builds lost 1.3 % and 2.7 % in 10 ms, and 3 % and 9 % in 30 ms (perfect coils: 1.3 %). Rigid realignment itself is
   known (Wechsung et al. 2022).
-- The same family fails above about 1.4 % beta: the twist climbs to 0.65 and islands eat the edge.
-- VMEC++ gives the same beta and, within 20 %, the same axis shift.
+- The same family degrades above about 1.4 % beta: the twist climbs towards 2/3 and islands eat the edge.
+- Checks: J x B equals grad p to 0.1 % on all shells. VMEC++ agrees on beta, on the twist outside the core, and within
+  20 % on the axis shift.
 
 Limits: fixed profiles, no collisions, plasma response to coil errors frozen, start-up path not studied. The outer half
 is probably unstable by the Mercier criterion (checked on a predecessor). At this beta, `hamming/power_balance.py` gives
