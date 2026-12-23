@@ -2,6 +2,25 @@
 
 Only findings that later work depends on. Newest first. One entry per question, updated in place when the answer changes.
 
+## A flat temperature does not switch turbulence off, the shape does most of the work (2026-12-23)
+Fastest growing wave (unit: thermal speed over minor radius) at half the flux, 1 to 2 % average beta, for four public
+quasi-isodynamic shapes picked for good properties and one tokamak. Total gradient 3 (minor radius over decay length).
+
+| Gradient in | Four stellarators | Tokamak |
+| --- | --- | --- |
+| Density only | 0.08 to 0.19 | 0.44 |
+| Half and half | 0.04 to 0.15 | 0.21 |
+| Temperature only | 0.08 to 0.12 | 0.19 |
+
+- Pure density gradients are not better in the stellarators and clearly worse in the tokamak. Even at total gradient 1
+  they still drive weak growth (0.04 to 0.10) in all four stellarators, while the even mix shows none in three of them.
+- Known limits: linear waves only, no collisions, electrostatic, one radius, one or two field lines and 2 to 4
+  wavelengths per shape. Slow modes can be missed.
+- **Open doubt about the solver.** Two own programs with different numerics agree (growth 0.155 and 0.157 in the standard
+  tokamak case with electron mass 1/400). Spectrax-GK 1.7.0 gives 0.40 there, and its reference table for the real mass
+  is 1.1 to 2.4 times higher. With electrons that respond instantly all agree within about 15 %.
+  Resolve this before using absolute numbers. The solver is not in the repository for that reason.
+
 ## Quasi-helical shapes carry more pressure, but also need hot optimisation (2026-12-23)
 Published QUASR coil sets with 16 to 24 coils, heated with their own current at 5.7 T and 1.7 m minor radius.
 

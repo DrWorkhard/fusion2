@@ -46,6 +46,22 @@ Charged particles follow field lines, field lines need a cage, and each cage mov
    in 8,600 published coil sets a constant pull along the coil balances only a small part of the load (median
    remainder 72 %, best 25 %; `hot8` 90 %).
 
+## What each limit is worth
+Own rough cost model: remove one limit, optimise the plant again, compare the cost of electricity. Good for ranking only.
+
+| Limit removed | 1 GW plant | 300 MW plant |
+| --- | --- | --- |
+| Heat loss of the plasma | 1.06 times cheaper | 1.7 |
+| Pressure limit (beta 20 %) | 1.0 | not computed |
+| Distance from plasma to coil, 0.3 m | 1.4 | 1.8 |
+| Coils for free | 1.25 | 1.5 |
+| Wall that never wears out, four times the load | 1.3 | not computed |
+| All plasma limits together | 2.1 | 3.0 (including aspect ratio 2.5) |
+
+- **No single plasma breakthrough makes a large plant much cheaper.** Turbine, buildings and indirect costs dominate.
+- **The first burning machine is different.** Three times better confinement makes its core about 6 times cheaper at
+  gain 10 (1,690 to 287 million dollars, 20 T coils). Whether such a small machine holds its alphas is unchecked.
+
 ## The public plasma shapes
 193,348 stellarator shapes with coils (161,192 QUASR, 32,156 ConStellaration, both in Zenodo 25127497), sorted into 118
 groups and looked at, plus 158,685 ConStellaration shapes with up to 5 % pressure. All values are medians of the computed

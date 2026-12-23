@@ -27,3 +27,4 @@ toroidal coils (2610.14396 a); coils and supports optimised together (2607.05749
 | Aim the realignment at the alpha orbits instead of the field | No better than matching the field |
 | Few-coil quasi-isodynamic, where the ripple of 10 to 12 shaped coils is the mirror this type needs | Effective ripple 5 to 10 % after a short search, needed about 1 % |
 | Few-coil quasi-helical, optimised hot (16 coils) | Works better than `hot8`, but below the bar: a better stellarator, not a new kind of power plant. See the log |
+| Switch turbulence off: keep the temperature flat and let only the density fall off, in a maximum-J stellarator | On paper about 6 times cheaper for a first burning machine, if confinement triples. But the flat temperature is not what helps: no consistent gain over a temperature gradient of the same size. The shape helps, and that is known. See the log |
