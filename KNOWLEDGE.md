@@ -73,6 +73,9 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   25 cm closer, wall lasting twice as long, factory-built standard plant (lower indirect costs, half the buildings),
   cheaper turbine side. Alone each gives 1.0 to 1.5, factory building the most. Together: 2.3 for 1 GW, 3.0 for 300 MW.
   The size of each step is a guess.
+- **Steam sets a floor.** If the whole fusion core were free, 1 GW would still cost 38 instead of 78 dollars per MWh, only
+  2.1 times cheaper (300 MW: 3.0). Without the steam plant the floor falls to 15. So a winner must drop the steam plant
+  *and* have a cheap core, or sell something else than heat. D-T alone cannot: 80 % of its energy leaves as neutrons.
 - **Outside the plasma the levers are longer.** Same model, 1 GW, cost of electricity:
 
   | Assumption turned round | Cheaper by |
