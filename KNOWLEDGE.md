@@ -189,8 +189,14 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     wall at 2.2 radii. With guide field 0.8 weakly unstable (0.2), at 0.5 strongly (0.5 to 0.9), and with a half-flat core also unstable
     (0.4 to 0.5). So the bulge above is not an ideal mode. The grid needs a penalty on its finest waves, otherwise it invents modes.
   - Resistivity is not the cause either: in the linear code a resistive n = 1 mode grows with roughly its cube root (0.26 per Alfvén time
-    at 1e-3), but in 3D the bulge grows at about 0.3 whether the artificial resistivity is four times larger or four times smaller. So it
-    comes from the ion orbits, the thin edge outside the plasma or the simulation itself.
+    at 1e-3), but in 3D the bulge grows at about 0.3 whether the artificial resistivity is four times larger or four times smaller. It is
+    no noise either (three times more particles, same growth), and it sits in the hot core.
+  - Likely cause: the 3D run does not keep the designed plasma. Within a fraction of an Alfvén time the guide field in the core falls
+    to 0.6 of its edge value instead of 0.8, and the pressure rounds off. The ideal code finds such plasmas unstable at 0.25 to 0.4,
+    which fits. The grid (one cell per ion skin depth) hardly resolves the edge, so part of this is numerical.
+  - The stable window is narrow at guide field 1.1: a slightly more peaked core (hollow 0.7 instead of 0.9) or a deeper dip of the guide
+    field already makes n = 1 unstable. At 1.4 the half-flat core (0.5) is just stable, at 1.7 clearly. But that needs a post field
+    of 28 or 34 T instead of 22, or a thicker post, and the price is not worked out for that.
   - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
     post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
   - Own current: with a constant F the pressure drives 40 % (temperature gradient) to 70 % (density gradient) of what the shape needs. If
