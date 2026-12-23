@@ -98,7 +98,7 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Stellarator at beta 5 %, tokamak | Too little pressure: at beta 15 % and 2.5 times normal confinement still | 94 |
 | Spherical tokamak | High beta, but a weak field: only 2.5 % of the field pressure at the coil. Radiation and the density limit do the rest | 104 or more |
 | Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
-| Field-reversed configuration, 2.3 m radius, 10 m long, 8.8 T | Uses the field almost fully, exhaust leaves at the ends, magnets under 300 million dollars | 26, pessimistic 58 |
+| Field-reversed configuration, 2.3 m radius, 10 m long, 8.8 T | Uses the field almost fully, exhaust leaves at the ends, magnets under 300 million dollars | 26, with a poor converter and full buildings 58 |
 | Tandem mirror | Not calculated; the plugs would have to hold about three times the ion temperature as a voltage | |
 
 - **Compare pressure with the field at the coil, not with the field in the plasma.** That is what the magnet costs.
