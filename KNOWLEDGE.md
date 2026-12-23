@@ -98,12 +98,23 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Stellarator at beta 5 %, tokamak | Too little pressure: at beta 15 % and 2.5 times normal confinement still | 94 |
 | Spherical tokamak | High beta, but a weak field: only 2.5 % of the field pressure at the coil. Radiation and the density limit do the rest | 104 or more |
 | Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
-| Field-reversed configuration, 2.3 m radius, 10 m long, 8.8 T | Uses the field almost fully, exhaust leaves at the ends, magnets under 300 million dollars | 26, with a poor converter and full buildings 58 |
+| Field-reversed configuration, 1.7 m radius, 15 m long, 10 T | Uses the field almost fully, exhaust leaves at the ends, magnets about 300 million dollars | 26 if it needs no beams, 32 to 55 with them (below); 58 without beams but with a poor converter and full buildings |
 | Tandem mirror | Not calculated; the plugs would have to hold about three times the ion temperature as a voltage | |
 
 - **Compare pressure with the field at the coil, not with the field in the plasma.** That is what the magnet costs.
-- The field-reversed plasma would have to keep its heat for 2 s, about 100 times better than gyro-Bohm turbulence allows,
-  and stay stable at 75 ion orbits across. Normally it tilts over.
+- **The field-reversed plasma fails on the tilt, not on the heat.** S\* is its radius in ion skin depths, E its length over
+  its diameter. All costs include the pressure of the fast fusion products (20 to 30 % of the total).
+  - Heat: the plant needs losses 100 to 130 times below gyro-Bohm. TAE's Norman is already there by a rough estimate (50 to
+    100 times: 13 kJ, at most 6.5 MW, about 1 keV, 0.42 m, 0.1 T), but only about 6 ion orbits across. Its core is quiet
+    because field lines are short and orbits large (Nature Communications 13860, sun.ps.uci.edu/zlin/bib/lau19.pdf).
+  - Tilt: experiments were stable up to S\*/E of 3 to 4, the plant sits at about 30. Staying within the limit takes a needle of
+    0.75 m radius and 30 m length (27 dollars per MWh). But the same simulations find turbulence once the plasma is
+    stretched by more than about five, and the needle needs losses 770 times below gyro-Bohm.
+  - Beams: in Norman they carry about half the current (0.59 in one fit) and hold the plasma. If a plant needs the same
+    share, 1 MeV beams of 250 MW raise the price to 55; a quarter of the current gives 41, a tenth 32. Simulations at S\*/E of
+    18 were stable only with beams and a close metal shell (IAEA FEC 2006, TH/P3-16). Which share a large plasma needs is unknown.
+  - The plasma's own fusion products cannot replace the beams: at 10 T a 14.7 MeV proton circles with 6 cm radius, so both
+    directions stay confined and hardly any net current is left (estimate).
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 
