@@ -45,3 +45,38 @@ Charged particles follow field lines, field lines need a cage, and each cage mov
 9. **Loads want to be carried in tension.** Tokamak coils are D-shaped so that they do not bend. Stellarator coils bend:
    in 8,600 published coil sets a constant pull along the coil balances only a small part of the load (median
    remainder 72 %, best 25 %; `hot8` 90 %).
+
+## The public plasma shapes
+193,348 stellarator shapes with coils (161,192 QUASR, 32,156 ConStellaration, both in Zenodo 25127497), sorted into 118
+groups and looked at, plus 158,685 ConStellaration shapes with up to 5 % pressure. All values are medians of the computed
+fields unless a range is given.
+
+**It is one family.** Every shape is a flattened tube that turns while it goes round the ring. What differs is where the
+twist of the field comes from and where the tube is bent:
+
+| | Quasi-axisymmetric | Quasi-helical | Quasi-isodynamic |
+| --- | --- | --- | --- |
+| Look | Almost flat ring, the ellipse rolls over | Corkscrew: the centre line itself winds, the ellipse follows it | Polygon: straight pieces joined by bent, flat corners |
+| Twist per field period | 0.10 to 0.15, 0.4 for one period | 0.3 to 0.5 | 0.2 |
+| Field strength | Weak on the outside, like a tokamak | Weak side winds round with the corkscrew | Strong in the corners, weak in the straights |
+| Pays with | Low pressure limit, own current | Hard coils, length | Many coils, stretched sections (6 to 1) |
+| Fewest coils with a good field | 8 (4 with a 4 % symmetry error) | 8 to 16 | 24, or 12 with one period |
+
+**Laws visible across all of them**
+- *The pressure limit follows the effective twist, not the twist.* In a quasi-symmetric shape the pressure shift scales as
+  A² d / N², with aspect ratio A, field ripple d and effective twist N = twist for the axisymmetric kind, but
+  N = periods − twist for the helical kind. A helical shape with four periods has N = 2.6 and should carry about five times
+  the pressure of `hot8`'s family. A helical shape whose twist approaches its number of periods loses that gift, however
+  impressive the twist looks. (Estimate, calibrated on `hot8`; not yet confirmed by a hot calculation.)
+- *An empty plasma almost never sits in a magnetic well.* 0.7 % of the QUASR shapes do. Among those with a symmetry error below 1 %
+  the well costs a cross-section stretched 7 to 10 times, or a helical shape with a long corkscrew.
+- *High pressure sorts the quasi-isodynamic shapes.* Of 158,685 only 26,729 still have a computed equilibrium at 5 %: 0 % of those
+  with one period, 33 % with four, 48 % with five. Low twist fails, as expected, but so do shapes with much twist per period
+  (above 0.3) and strongly varying field. Those that survive keep their quality, and the pressure itself digs most of
+  the missing well (median −10 % at 1 % pressure, −2 % at 5 %).
+- *Scaled to a power plant* (1.5 m for blanket and shield, 20 T at the coil, rough confinement scaling), 44 % of
+  the helical shapes pass, but only 2 % of the axisymmetric ones; major radius from 5.6 m, 12 to 30 coils.
+
+**What these databases do not contain:** a quasi-isodynamic shape with fewer than 12 coils; coils that are linked with each other (the
+databases forbid it, although the four-coil CNT family is built that way and has a well); one coil system around two
+plasma strands.
