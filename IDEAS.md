@@ -18,6 +18,9 @@ with one line on why, so that nobody tries it again. "a" after an arXiv number: 
 Mirrors linked by stellarator corners (2610.33529 a, 2610.06085 a); gold made from mercury in the blanket as extra income
 (2604.02590 a); irregular fields that localise turbulence (2604.08321); coils further out (2611.20601 a) and reversed
 toroidal coils (2610.14396 a); coils and supports optimised together (2607.05749 a).
+Machines whose coils are all the same part: 22,560 coil sets in Zenodo 25127497 have one coil shape (the mirrored coil is
+the same part turned over). Best with a strong twist: `QUASR_0802433`, 6 coils, twist 0.9, 3.1 m from the plasma at 1.7 m
+minor radius, symmetry error 3 %, probably too high as it stands. Simple to make, but it saves only part of the coil cost.
 
 ## Dead
 | Idea | Why |
@@ -28,3 +31,5 @@ toroidal coils (2610.14396 a); coils and supports optimised together (2607.05749
 | Few-coil quasi-isodynamic, where the ripple of 10 to 12 shaped coils is the mirror this type needs | Effective ripple 5 to 10 % after a short search, needed about 1 % |
 | Few-coil quasi-helical, optimised hot (16 coils) | Works better than `hot8`, but below the bar: a better stellarator, not a new kind of power plant. See the log |
 | Switch turbulence off: keep the temperature flat and let only the density fall off, in a maximum-J stellarator | On paper about 6 times cheaper for a first burning machine, if confinement triples. But the flat temperature is not what helps: no consistent gain over a temperature gradient of the same size. The shape helps, and that is known. See the log |
+| Many small plants from a factory instead of few large ones | In our cost model 300 MW plants stay 1.25 to 1.6 times dearer per kWh than 1 GW plants for the same fleet, even if costs fall 25 % with every doubling of the units built; with 15 % it is 1.6 to 2.0 |
+| First burning machine as a cheap stellarator | A tokamak of SPARC's size costs a fifth in the same model |
