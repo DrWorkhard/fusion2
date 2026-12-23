@@ -87,6 +87,11 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   Only the by-product clears the bar alone. Gold from mercury would bring about 2 t per GW and year (2507.13461), at
   160,000 dollars/kg (2512.09242) 320 million dollars. Our figure leaves out enriching and handling the mercury, and the
   price would fall with many plants. The model demands ignition, so it cannot judge fission hybrids.
+- **What a D-T neutron earns, compared with its electricity at 50 dollars per MWh:** gold 1.7 times as much, helium-3 from
+  surplus tritium 1.9 times (0.3 surplus tritons per neutron, 20 million dollars/kg), fission fuel about the same (0.6
+  atoms per neutron and 70,000 dollars/kg, both guesses). Medical isotopes earn up to thousands of times more, but one 10 MW machine would
+  supply the world (2603.00835). One GW would make 17 kg of helium-3 a year; the world supply is below 4 kg (Belfer Center,
+  October 2026). So only gold has both a high price and a large market.
 - **A stellarator is not the cheap way to the first burning plasma.** For its core to cost what a tokamak of SPARC's size
   costs in the same model (about 300 million dollars, against 1,700), its confinement would have to triple.
 
@@ -97,10 +102,14 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | --- | --- | --- |
 | Stellarator at beta 5 %, tokamak | Too little pressure: at beta 15 % and 2.5 times normal confinement still | 94 |
 | Spherical tokamak | High beta, but a weak field: only 2.5 % of the field pressure at the coil. Radiation and the density limit do the rest | 104 or more |
+| Compact stellarator with very high beta | A family with a high stability limit was published in 2002 (Ware, PRL 89(12), abstract without a number). If it held 20, 25, 30 % and lost heat 3 to 3.6 times more slowly than normal | 63, 50, 43 |
 | Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
+| Reversed-field pinch, spheromak | The coil sees only the plasma's edge field, but most of the field sits inside: at beta 10 % radiation eats the gain, at 20 % four fifths of it. 140 to 180 MA of own current | no net power, 208 or more; 48 at beta 40 % |
 | Field-reversed configuration, 1.7 m radius, 15 m long, 10 T | Uses the field almost fully, exhaust leaves at the ends, magnets about 300 million dollars | 26 if it needs no beams, 32 to 55 with them (below); 58 without beams but with a poor converter and full buildings |
 | Tandem mirror | Not calculated; the plugs would have to hold about three times the ion temperature as a voltage | |
 
+- **No known cage brings the factor of 3.** The best torus stops at 2.7 even with beta 80 %, and the one cage below 27 dollars
+  is the field-reversed plasma.
 - **Compare pressure with the field at the coil, not with the field in the plasma.** That is what the magnet costs.
 - **The field-reversed plasma fails on the tilt, not on the heat.** S\* is its radius in ion skin depths, E its length over
   its diameter. All costs include the pressure of the fast fusion products (20 to 30 % of the total).
