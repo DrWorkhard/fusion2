@@ -195,8 +195,9 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     to 0.6 of its edge value instead of 0.8, and the pressure rounds off. The ideal code finds such plasmas unstable at 0.25 to 0.4,
     which fits. The grid (one cell per ion skin depth) hardly resolves the edge, so part of this is numerical.
   - The stable window is narrow at guide field 1.1: a slightly more peaked core (hollow 0.7 instead of 0.9) or a deeper dip of the guide
-    field already makes n = 1 unstable. At 1.4 the half-flat core (0.5) is just stable, at 1.7 clearly. But that needs a post field
-    of 28 or 34 T instead of 22, or a thicker post, and the price is not worked out for that.
+    field already makes n = 1 unstable. At 1.4 the half-flat core (0.5) is just stable, at 1.7 clearly. Price at 1 GW
+    with a thicker post at 22 T: 35 dollars per MWh at 1.4 and 39 at 1.7 (32 at 1.0). With everything middling: 68 and 76 (60 at
+    1.0), so the reserve eats most of the gain. The pressure and stability of plasmas with posts above 0.35 radii are assumed, not computed.
   - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
     post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
   - Own current: with a constant F the pressure drives 40 % (temperature gradient) to 70 % (density gradient) of what the shape needs. If
