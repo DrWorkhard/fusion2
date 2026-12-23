@@ -188,9 +188,9 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     growth 1.3 per Alfvén time): with guide field 1.1 and a flat core, n = 1, 2, 3, 4, 6 and 8 are stable, n = 1 and 2 also with the
     wall at 2.2 radii. With guide field 0.8 weakly unstable (0.2), at 0.5 strongly (0.5 to 0.9), and with a half-flat core also unstable
     (0.4 to 0.5). So the bulge above is not an ideal mode. The grid needs a penalty on its finest waves, otherwise it invents modes.
-  - With resistivity an n = 1 mode grows, roughly with the cube root of it: 0.5 per Alfvén time at 1e-2 (in units of radius times
-    Alfvén speed), 0.26 at 1e-3, 0.13 with the artificial resistivity of our 3D runs. A power plant has about 1e-12. Extrapolated,
-    that is about 1 ms growth time, so it exists, but the layer it needs is thin. The harm it does there is not calculated.
+  - Resistivity is not the cause either: in the linear code a resistive n = 1 mode grows with roughly its cube root (0.26 per Alfvén time
+    at 1e-3), but in 3D the bulge grows at about 0.3 whether the artificial resistivity is four times larger or four times smaller. So it
+    comes from the ion orbits, the thin edge outside the plasma or the simulation itself.
   - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
     post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
   - Own current: with a constant F the pressure drives 40 % (temperature gradient) to 70 % (density gradient) of what the shape needs. If
