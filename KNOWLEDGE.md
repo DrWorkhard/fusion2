@@ -70,6 +70,18 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
 | All of the above except free coils | 2.1 | 3.0 |
 
 - **No single plasma breakthrough makes a large plant much cheaper.** Turbine, buildings and indirect costs dominate.
+- **No two free items are enough for D-T either.** At 1 GW, with coils and turbine for free, 39 dollars per MWh are left; with
+  buildings and turbine 38; with coils and buildings 47. Only all three together (23) clear the factor of 3.
+- **The first plant is different: there the plasma decides.** Capital of the cheapest stellarator that delivers net electricity,
+  same model:
+
+  | Assumption | Capital, billion dollars | Net power |
+  | --- | --- | --- |
+  | Normal heat loss (H 1.2) | 4.2 | 540 MW |
+  | Half the heat loss (H 2.4) | 1.8 | 140 MW |
+  | Also blanket and shield 0.9 instead of 1.5 m | 1.4 | 90 MW |
+  | H 5, 0.7 m, beta 20 %, twice the wall load | 0.9 | 20 MW |
+
 - **A factor of 3 needs many improvements at once.** Assumed package: 1.6 times the confinement, coils at half price and
   25 cm closer, wall lasting twice as long, factory-built standard plant (lower indirect costs, half the buildings),
   cheaper turbine side. Alone each gives 1.0 to 1.5, factory building the most. Together: 2.3 for 1 GW, 3.0 for 300 MW.
