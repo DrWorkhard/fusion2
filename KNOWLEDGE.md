@@ -108,7 +108,7 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
 | Reversed-field pinch, spheromak | The coil sees only the plasma's edge field, but most of the field sits inside: at beta 10 % radiation eats the gain, at 20 % four fifths of it. 140 to 180 MA of own current | no net power, 208 or more; 48 at beta 40 % |
 | Field-reversed configuration, 1.7 m radius, 15 m long, 10 T | Uses the field almost fully, exhaust leaves at the ends, magnets about 300 million dollars | 26 if it needs no beams, 32 to 55 with them (below); 58 without beams but with a poor converter and full buildings |
-| Tandem mirror | Not calculated; the plugs would have to hold about three times the ion temperature as a voltage | |
+| Tandem mirror: a long straight tube, held at the ends by the voltage of dense plugs | Needs 40 T end magnets, 80 % efficient beams and about 1 km length for 1 GW. The plugs eat a third of the fusion power. With 60 % efficient beams no net power was found | 300 or more |
 
 - **No known cage brings the factor of 3.** The best torus stops at 2.7 even with beta 80 %, and the one cage below 27 dollars
   is the field-reversed plasma.
@@ -121,6 +121,12 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   field at the plasma's peak and the plant gets dearer (100 against 79 dollars per MWh). The edge itself stays stable up to
   the known pressure slope (ideal theory, many short waves around the ring; beta 1). The shaping coils of LDX already showed
   the effect on the edge (LDX proposal 2007).
+- **What a new cage would have to do:** hold about 8 MPa or more for 2 to 6 s, with a plasma pressure of at least 40 % of the
+  field pressure at the coil, with less than about 5 % of the fusion power spent on beams, and without a solid part inside
+  the hot plasma. Mechanics does not forbid it: by the virial theorem the structure for 5 GJ of plasma energy needs only
+  about 160 t of steel at 500 MPa, or a few times that. Only instabilities and collisions stand in the way.
+- **A leaky cage does not get away with recycling its losses.** A simple mirror would have to recover and reinject the lost
+  energy with a round-trip efficiency of 93 to 98 % at 60 to 150 keV. Neutral beams alone are at 60 to 80 %.
 - **Compare pressure with the field at the coil, not with the field in the plasma.** That is what the magnet costs.
 - **The field-reversed plasma fails on the tilt, not on the heat.** S\* is its radius in ion skin depths, E its length over
   its diameter. All costs include the pressure of the fast fusion products (20 to 30 % of the total).
