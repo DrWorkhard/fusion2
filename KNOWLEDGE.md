@@ -181,8 +181,19 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   - Tilt (3D simulation, kinetic ions, S\* = 10): bare plasma lost after 5 Alfvén times. Post and guide field 0.6 with a peaked
     pressure: still lost, after 6. Thick post, flat core and guide field 1.1: the n = 1 mode grows from 3 to only 5 % of the field in 12
     Alfvén times. Runs with a close wall show no single mode in 18, only growing noise. Coarse grid, small plasma.
+  - A larger plasma does worse (S\* = 16, twice as fine relative to the ion orbits, current driven by the pressure alone): a slow
+    n = 1 bulge starts after about 6 Alfvén times and reaches 12 % of the field at 12. With a wall at 1.25 instead of 1.6 radii it also
+    reaches 13 %. With guide field 1.7 it is at 4 % after 8, against 5 % otherwise. Not known whether this is a real ideal mode or
+    comes from the resistivity and the grid.
   - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
     post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
+  - Own current: with a constant F the pressure drives 40 % (temperature gradient) to 70 % (density gradient) of what the shape needs. If
+    F may dip by 10 to 20 % in the core, equilibria exist that need no driven current at all, and at guide field 1.1 they are
+    ballooning stable with 50 to 60 % more mean pressure than the outer field has.
+  - Post (rough): vertical pull about 0.8 GN on 1.6 m2, so an outer frame must share the load. With 0.5 m of shield the
+    superconductor lasts an estimated 1.5 to 5 years.
+  - A disruption releases about 5 GJ of heat, 20 MJ per m2 of wall, plus 10 to 20 GJ from the current. Tungsten melts at a tenth
+    of that within a millisecond. It must never happen, or the wall must be a thick liquid film.
   - Price at 1 GW: 33 dollars per MWh. Converter at 50 % and dearer: 44. Full nuclear buildings: 42. Half the pressure: 45. Wall heat
     limited to 1.5 instead of 3 MW/m2: 43. Copper post: 45. Everything middling: 63. D-T with steam: 78.
   - Needed confinement: 1.1 to 2.4 times the tokamak scaling, far outside its data. A published study of beta-1 tokamaks finds weaker
