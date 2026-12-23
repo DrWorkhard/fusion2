@@ -134,6 +134,18 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 
+## Dense pellets that slow down their own neutrons
+The one known way round both steam and lithium with D-T physics. Not a cage: the fuel holds itself for less than a nanosecond.
+
+- A ball of deuterium with 1 % tritium and an areal density (density times radius) of 15 to 20 g/cm2 lets only 7 to 11 % of its
+  energy out as neutrons and regains about 85 % of its tritium. Our burn model is crude (uniform ball, one temperature; for
+  D-T at 3 g/cm2 it burns 30 %, the usual formula says 33 %). At 10 g/cm2 it does not light with 1 % tritium.
+- Logan proposed the whole plant in 2007 (OSTI 928304): heavy-ion driver, 10 g/cm2, 86 % of the yield caught in target and
+  shell, MHD generator, 29 dollars per MWh by his own model. Never built or tested.
+- In our cost model with a 6 dollars per joule pulser: 60 dollars per MWh at gain 100, 52 at gain 200, 36 if everything goes
+  well. Expendable parts and the MHD generator dominate, not the driver. With a laser at 100 dollars per joule: 177 or more.
+- Nobody has shown such densities with a cheap pulser.
+
 ## The public plasma shapes
 193,348 stellarator shapes with coils (161,192 QUASR, 32,156 ConStellaration, both in Zenodo 25127497), sorted into 118
 groups and looked at, plus 158,685 ConStellaration shapes with up to 5 % pressure. All values are medians of the computed
