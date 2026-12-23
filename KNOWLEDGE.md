@@ -46,6 +46,16 @@ Charged particles follow field lines, field lines need a cage, and each cage mov
    in 8,600 published coil sets a constant pull along the coil balances only a small part of the load (median
    remainder 72 %, best 25 %; `hot8` 90 %).
 
+## What theory settled in autumn 2026
+Preprints, abstracts read, none checked by us. Several were written with AI help.
+
+- **Smooth equilibria without any symmetry exist.** Grad's conjecture of 1967 is refuted several times (2609.24739,
+  2609.26742 a, 2611.21574 a for every knot type), partly with explicit formulas that can test equilibrium codes.
+- **Perfect quasisymmetry exists only in a tokamak.** Two preprints claim the proof (2612.23286 a, 2612.27180 a). Every
+  quasisymmetric stellarator is therefore an approximation; the question is how small the error can get for a given shape.
+  First steps: 2612.28015 a.
+- Such questions now fall within weeks. Search arXiv again before starting on one.
+
 ## What each limit is worth
 Own rough cost model: remove one limit, optimise the plant again, compare the cost of electricity. Good for ranking only.
 
