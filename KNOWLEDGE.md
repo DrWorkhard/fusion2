@@ -73,6 +73,17 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   25 cm closer, wall lasting twice as long, factory-built standard plant (lower indirect costs, half the buildings),
   cheaper turbine side. Alone each gives 1.0 to 1.5, factory building the most. Together: 2.3 for 1 GW, 3.0 for 300 MW.
   The size of each step is a guess.
+- **Outside the plasma the levers are longer.** Same model, 1 GW, cost of electricity:
+
+  | Assumption turned round | Cheaper by |
+  | --- | --- |
+  | Also sell a by-product worth 200 million dollars per GW of fusion and year | 3.3 times |
+  | Move into an old coal plant: turbine side free, half the buildings (and lower indirect costs) | 1.7 (2.0) |
+  | Capital at 4.5 % instead of 8 % a year | 1.4 |
+
+  Only the by-product clears the bar alone. Gold from mercury would bring about 2 t per GW and year (2507.13461), at
+  160,000 dollars/kg (2512.09242) 320 million dollars. Our figure leaves out enriching and handling the mercury, and the
+  price would fall with many plants. The model demands ignition, so it cannot judge fission hybrids.
 - **A stellarator is not the cheap way to the first burning plasma.** For its core to cost what a tokamak of SPARC's size
   costs in the same model (about 300 million dollars, against 1,700), its confinement would have to triple.
 

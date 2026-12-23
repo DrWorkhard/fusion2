@@ -16,7 +16,8 @@ with one line on why, so that nobody tries it again. "a" after an arXiv number: 
 
 ## Known elsewhere, useful as ingredients
 Mirrors linked by stellarator corners (2610.33529 a, 2610.06085 a); gold made from mercury in the blanket as extra income
-(2604.02590 a); irregular fields that localise turbulence (2604.08321); coils further out (2611.20601 a) and reversed
+(2507.13461, 2604.02590 a), the only single lever we found that clears the bar, but Marathon Fusion works on it; small
+stellarators as neutron sources for isotopes (Eos by Thea Energy); irregular fields that localise turbulence (2604.08321); coils further out (2611.20601 a) and reversed
 toroidal coils (2610.14396 a); coils and supports optimised together (2607.05749 a).
 Machines whose coils are all the same part: 22,560 coil sets in Zenodo 25127497 have one coil shape (the mirrored coil is
 the same part turned over). Best with a strong twist: `QUASR_0802433`, 6 coils, twist 0.9, 3.1 m from the plasma at 1.7 m
