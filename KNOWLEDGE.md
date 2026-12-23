@@ -108,7 +108,7 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
 | Reversed-field pinch, spheromak | The coil sees only the plasma's edge field, but most of the field sits inside: at beta 10 % radiation eats the gain, at 20 % four fifths of it. 140 to 180 MA of own current | no net power, 208 or more; 48 at beta 40 % |
 | Field-reversed configuration, 1.7 m radius, 15 m long, 10 T | Uses the field almost fully, exhaust leaves at the ends, magnets about 300 million dollars | 26 if it needs no beams, 32 to 55 with them (below); 58 without beams but with a poor converter and full buildings |
-| Tandem mirror: a long straight tube, held at the ends by the voltage of dense plugs | Needs 40 T end magnets, 80 % efficient beams and about 1 km length for 1 GW. The plugs eat a third of the fusion power. With 60 % efficient beams no net power was found | 300 or more |
+| Tandem mirror: a long straight tube, held at the ends by the voltage of dense plugs | Needs 40 T end magnets, 80 % efficient beams and about 1 km length for 1 GW. The plugs eat a third of the fusion power. With 60 % efficient beams no net power was found. A design study for D-He-3 agrees that pure deuterium does not close (2612.35571 a) | 300 or more |
 
 - **No known cage brings the factor of 3.** The best torus stops at 2.7 even with beta 80 %, and the one cage below 27 dollars
   is the field-reversed plasma.
