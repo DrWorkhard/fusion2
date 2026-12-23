@@ -82,6 +82,9 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   | Also blanket and shield 0.9 instead of 1.5 m | 1.4 | 90 MW |
   | H 5, 0.7 m, beta 20 %, twice the wall load | 0.9 | 20 MW |
 
+  But an ordinary pulsed tokamak costs 2.2 in the same model (20 MW) or 2.7 (300 MW), and about 0.7 are fixed costs. So a
+  factor of 3 against the tokamak is out of reach here too.
+
 - **A factor of 3 needs many improvements at once.** Assumed package: 1.6 times the confinement, coils at half price and
   25 cm closer, wall lasting twice as long, factory-built standard plant (lower indirect costs, half the buildings),
   cheaper turbine side. Alone each gives 1.0 to 1.5, factory building the most. Together: 2.3 for 1 GW, 3.0 for 300 MW.
@@ -123,7 +126,7 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Tandem mirror: a long straight tube, held at the ends by the voltage of dense plugs | Needs 40 T end magnets, 80 % efficient beams and about 1 km length for 1 GW. The plugs eat a third of the fusion power. With 60 % efficient beams no net power was found. A design study for D-He-3 agrees that pure deuterium does not close (2612.35571 a) | 300 or more |
 
 - **No known cage brings the factor of 3.** The best torus stops at 2.7 even with beta 80 %, and the one cage below 27 dollars
-  is the field-reversed plasma.
+  is the bare field-reversed plasma, which tilts. Closest is a field-reversed plasma around a post (2.3, below).
 - **What sizes a dipole is its edge.** The plasma stays calm only if pressure falls no faster than (flux-tube volume)^(-5/3),
   so the vessel must be about three times as wide as the ring for the plasma to cool down.
 - **Never judge a high-beta cage by its empty field.** A field null at the edge, made by outer coils, seemed to shrink the
@@ -171,6 +174,19 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   tubes at a local beta of 80 %, joined by slim corners that hold 10 to 15 %, look like a cheap way out (linked mirrors, 2610.33529,
   2610.06085; old name: Drakon). But a deuterium-only plant needs about 50 MPa on the axis of such a slim tube, so the
   corners need 30 to 35 T: 62 to 73 dollars per MWh, and 116 or more if heat is lost no more than 3 times slower than normal.
+- **A post with current and a flat core can hold a field-reversed plasma.** The axis of such a plasma lies on its edge, so a post
+  there does not touch the hot part. Its field (F/r) leaves the equilibrium unchanged. "Guide field" is its value at 0.7 of
+  the plasma radius, relative to the outer field; post radius 0.2 to 0.35 of the plasma's. A flat core pressure means little current in
+  the core, so the twist q stays above 2.7 even there.
+  - Tilt (3D simulation, kinetic ions, S\* = 10): bare plasma lost after 5 Alfvén times. Post and guide field 0.6 with a peaked
+    pressure: still lost, after 6. Thick post, flat core and guide field 1.1: the n = 1 mode grows from 3 to only 5 % of the field in 12
+    Alfvén times. Runs with a close wall show no single mode in 18, only growing noise. Coarse grid, small plasma.
+  - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
+    post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
+  - Price at 1 GW: 33 dollars per MWh. Converter at 50 % and dearer: 44. Full nuclear buildings: 42. Half the pressure: 45. Wall heat
+    limited to 1.5 instead of 3 MW/m2: 43. Copper post: 45. Everything middling: 63. D-T with steam: 78.
+  - Needed confinement: 1.1 to 2.4 times the tokamak scaling, far outside its data. A published study of beta-1 tokamaks finds weaker
+    turbulence towards the edge and more in the core, which would itself flatten the core (2208.05435).
 - **Pulsing does not save the field-reversed plasma for deuterium only.** We gave it 95 % energy recovery and copper coils. Within
   the known tilt limit it breaks even only with pulses longer than about 0.5 s at 20 to 40 T and losses thousands of times
   below gyro-Bohm. With three times that limit: 0.1 to 1 s and 100 to 300 times. Helion's pulses last milliseconds or less.
