@@ -183,8 +183,14 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     Alfvén times. Runs with a close wall show no single mode in 18, only growing noise. Coarse grid, small plasma.
   - A larger plasma does worse (S\* = 16, twice as fine relative to the ion orbits, current driven by the pressure alone): a slow
     n = 1 bulge starts after about 6 Alfvén times and reaches 12 % of the field at 12. With a wall at 1.25 instead of 1.6 radii it also
-    reaches 13 %. With guide field 1.7 it is at 4 % after 8, against 5 % otherwise. Not known whether this is a real ideal mode or
-    comes from the resistivity and the grid.
+    reaches 13 %. With guide field 1.7 it is at 4 % after 8, against 5 % otherwise.
+  - Ideal modes with low n (own energy principle code, grid up to 120 x 360; checked on an analytic kink and on the bare plasma,
+    growth 1.3 per Alfvén time): with guide field 1.1 and a flat core, n = 1, 2, 3, 4, 6 and 8 are stable, n = 1 and 2 also with the
+    wall at 2.2 radii. With guide field 0.8 weakly unstable (0.2), at 0.5 strongly (0.5 to 0.9), and with a half-flat core also unstable
+    (0.4 to 0.5). So the bulge above is not an ideal mode. The grid needs a penalty on its finest waves, otherwise it invents modes.
+  - With resistivity an n = 1 mode grows, roughly with the cube root of it: 0.5 per Alfvén time at 1e-2 (in units of radius times
+    Alfvén speed), 0.26 at 1e-3, 0.13 with the artificial resistivity of our 3D runs. A power plant has about 1e-12. Extrapolated,
+    that is about 1 ms growth time, so it exists, but the layer it needs is thin. The harm it does there is not calculated.
   - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
     post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
   - Own current: with a constant F the pressure drives 40 % (temperature gradient) to 70 % (density gradient) of what the shape needs. If
