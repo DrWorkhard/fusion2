@@ -20,7 +20,8 @@ Reproduce with `scripts/operating_point.py hot8`.
   alphas: 7 to 29 % lost in 5 ms with torn surfaces, or no surfaces found. How perfect the empty field was made no
   difference.
 - `hot8`: R = 6.9 m, 502 m of coil, 2.3 m between coil and plasma, 1.0 m between coils, 200 MN/m.
-- The optimiser is `scripts/design_coils.py`. A second family with a twist of 0.69 to 0.90 got no further than 1 % beta.
+- The optimiser is `scripts/design_coils.py`. Two other twist windows did no better:
+  0.69 to 0.90 stopped at 1.0 % beta, and 0.505 to 0.568 at 1.2 %, where the island chain at 4/7 tears the plasma.
 - The same family degrades above about 1.4 % beta: the twist climbs towards 2/3 and islands eat the edge.
 - Checks: J x B equals grad p to 0.1 % on all shells. VMEC++ agrees on beta, on the twist outside the core, and within
   20 % on the axis shift.
