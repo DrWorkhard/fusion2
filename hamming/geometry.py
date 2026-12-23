@@ -73,3 +73,17 @@ def correction_loops(samples=60):
     points = centres[:, None] + LOOP_RADIUS * (cos * u[:, None] + sin * v[:, None])
     tangents = 2 * np.pi * LOOP_RADIUS * (cos * v[:, None] - sin * u[:, None])
     return Coils(points, tangents, np.zeros(len(centres)))
+
+
+def reactor_boundary(minor_radius=1.7):
+    """Plasma edge of the reference design as a function (theta, phi) -> (R, Z), and its major radius [m]."""
+    surface = SurfaceRZFourier.from_vmec_input(str(VMEC_INPUT))
+    scale = minor_radius / surface.minor_radius()
+    m, n = np.meshgrid(np.arange(surface.mpol + 1), np.arange(-surface.ntor, surface.ntor + 1), indexing="ij")
+    rc, zs = scale * surface.rc, scale * surface.zs
+
+    def boundary(theta, phi):
+        angle = np.multiply.outer(theta, m) - surface.nfp * np.multiply.outer(phi, n)
+        return (np.cos(angle) * rc).sum((-2, -1)), (np.sin(angle) * zs).sum((-2, -1))
+
+    return boundary, scale

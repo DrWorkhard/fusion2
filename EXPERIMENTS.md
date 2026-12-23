@@ -2,6 +2,25 @@
 
 Only findings that later work depends on. Newest first. One entry per question, updated in place when the answer changes.
 
+## Flat, strongly twisted ribbons keep their alphas despite 5 to 10 cm coil errors (2026-12-23)
+About 500 published coil sets, scaled to a minor radius of 1.7 m and 5.7 T, each with random coil errors and then
+surveyed. Share of alphas (born at 25 % of the flux) lost within 5 ms, 200 to 300 alphas and 2 to 3 builds per point.
+Reproduce with `scripts/alpha_losses.py quasr_0890088`.
+
+| Design | Coils | R [m] | Perfect | 5 cm | 10 cm |
+| --- | --- | --- | --- | --- | --- |
+| `quasr_0890088`, quasi-axisymmetric, transform 0.7 | 8 | 8.4 | 0 % | 1 % | 4 % |
+| Reference design of the first study | 16 | 10.1 | 13 % | not run | 24 % |
+
+- Quasi-axisymmetric shapes need a transform of 0.6 or more, which comes with a mean elongation above 4.
+- Quasi-helical shapes with 4 to 5 periods and quasi-isodynamic shapes with 3 periods can be as tolerant, but need 16
+  to 48 coils and are larger.
+- Random errors are forgiven, systematic ones are not: coils simplified in the usual way lose 25 % with the same plasma.
+- A symmetry error computed from the plasma edge alone misleads. The coils themselves must be traced.
+
+Limits: vacuum field, no collisions, 5 ms instead of the full slowing-down time. Open problem: large coil forces, about
+390 MN/m with 8 coils.
+
 ## Choosing correction loops cleverly does not help (2026-12-22)
 Greedy selection from the 72 loops that clear the main coils is no better than random selection. Loop count and loop
 strength trade against each other: 24 loops at a 10 % limit match 96 loops at 2 %. Linear model, one design, one loop

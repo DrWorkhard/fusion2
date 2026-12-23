@@ -7,4 +7,5 @@ A search for stellarator designs that can be repaired after an imprecise build. 
 pip install -e .[test]
 pytest
 python scripts/evaluate_correction.py --builds 2
+python scripts/alpha_losses.py quasr_0890088 --builds 2
 ```
