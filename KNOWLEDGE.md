@@ -147,6 +147,14 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     several times larger relative to the plasma than in the plant it lasted about half an Alfvén time longer without a close wall, and
     no longer with one. Coarse grid, one run each. A beam along the current did not save it here either, although published
     runs with better prepared beams did, so this is strong evidence, not proof.
+- **For a deuterium-only stellarator the heat loss is the limit, not the pressure.** With losses three times below normal a 1 GW
+  plant never uses more than beta 25 % (53 dollars per MWh), even if 50 % is allowed.
+- **How much pressure a corkscrew shape can hold** (expansion around the axis, 3 to 8 field periods). Interchange modes can be avoided
+  up to a central beta of 60 to 80 %: a fast twist weakens the harmful term and the pressure digs its own well. But the
+  ballooning drive then is about ten times the usual first limit. Rule of thumb: central beta = alpha (N/A)^2 / (2 d), with N effective
+  twist, A aspect ratio, d field ripple at the edge, alpha about 0.5. That gives 6 to 8 % for these shapes; reaching
+  80 % would take a very fast twist and hardly any ripple. The full equilibrium code confirms twist and well of a thin tube. Its geodesic
+  Mercier term is numerical noise at the resolution we used, so it neither confirms nor refutes the 60 to 80 %.
 - **Along a field line the pressure is the same everywhere, so a closed cage is as strong as its weakest stretch.** Two straight
   tubes at a local beta of 80 %, joined by slim corners that hold 10 to 15 %, look like a cheap way out (linked mirrors, 2610.33529,
   2610.06085; old name: Drakon). But a deuterium-only plant needs about 50 MPa on the axis of such a slim tube, so the
