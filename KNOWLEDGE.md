@@ -56,7 +56,7 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
 | Distance from plasma to coil, 0.3 m | 1.4 | 1.8 |
 | Coils for free | 1.25 | 1.5 |
 | Wall that never wears out, four times the load | 1.3 | not computed |
-| All plasma limits together | 2.1 | 3.0 (including aspect ratio 2.5) |
+| All of the above except free coils | 2.1 | 3.0 |
 
 - **No single plasma breakthrough makes a large plant much cheaper.** Turbine, buildings and indirect costs dominate.
 - **A factor of 3 needs many improvements at once.** Assumed package: 1.6 times the confinement, coils at half price and
