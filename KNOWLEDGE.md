@@ -50,7 +50,8 @@ Charged particles follow field lines, field lines need a cage, and each cage mov
 Preprints, abstracts read, none checked by us. Several were written with AI help.
 
 - **Smooth equilibria without any symmetry exist.** Grad's conjecture of 1967 is refuted several times (2609.24739,
-  2609.26742 a, 2611.21574 a for every knot type), partly with explicit formulas that can test equilibrium codes.
+  2609.26742, 2611.21574 for every knot type), partly with explicit formulas that can test equilibrium codes. None of the
+  papers treats stability or coils.
 - **Perfect quasisymmetry exists only in a tokamak.** Two preprints claim the proof (2612.23286 a, 2612.27180 a). Every
   quasisymmetric stellarator is therefore an approximation; the question is how small the error can get for a given shape.
   First steps: 2612.28015 a.
@@ -103,6 +104,7 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Stellarator at beta 5 %, tokamak | Too little pressure: at beta 15 % and 2.5 times normal confinement still | 94 |
 | Spherical tokamak | High beta, but a weak field: only 2.5 % of the field pressure at the coil. Radiation and the density limit do the rest | 104 or more |
 | Compact stellarator with very high beta | A family with a high stability limit was published in 2002 (Ware, PRL 89(12), abstract without a number). If it held 20, 25, 30 % and lost heat 3 to 3.6 times more slowly than normal | 63, 50, 43 |
+| Levitated dipole: a superconducting ring floats inside the plasma | High beta without a tilt problem, shown at small scale (RT-1: local beta 70 %, cold ions). Plain: 47 to 61 with an edge of 2 to 5 keV if the ring may radiate 3 MW/m2, 47 to 91 with 2 MW/m2. With a field null at the edge, see below | 34 to 45 |
 | Torus with beta 40 to 80 % | No steady version known without a coil inside the plasma | 29 to 35 |
 | Reversed-field pinch, spheromak | The coil sees only the plasma's edge field, but most of the field sits inside: at beta 10 % radiation eats the gain, at 20 % four fifths of it. 140 to 180 MA of own current | no net power, 208 or more; 48 at beta 40 % |
 | Field-reversed configuration, 1.7 m radius, 15 m long, 10 T | Uses the field almost fully, exhaust leaves at the ends, magnets about 300 million dollars | 26 if it needs no beams, 32 to 55 with them (below); 58 without beams but with a poor converter and full buildings |
@@ -110,6 +112,14 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 
 - **No known cage brings the factor of 3.** The best torus stops at 2.7 even with beta 80 %, and the one cage below 27 dollars
   is the field-reversed plasma.
+- **What sizes a dipole is its edge.** The plasma stays calm only if pressure falls no faster than (flux-tube volume)^(-5/3).
+  A plain dipole therefore needs a vessel about 3.3 times the ring radius to cool down to the edge. A second coil pair outside
+  (about 0.1 to 0.3 of the ring current each) that makes a field null at the outboard edge lets the flux tubes swell there. At
+  a 2 keV edge the vessel radius shrinks from 25 to about 13 m, the building volume 6 to 10 times, and the price from 91 to
+  43 dollars per MWh. Then the ring sets the limit: it can only radiate away the X-rays and neutrons it catches (2 MW/m2
+  means about 2,400 K even for a perfectly black surface).
+  Model: field without plasma, peak local beta 3, any heat confinement allowed (2.8 to 4.2 s needed). It meets the fusion power of
+  Kesner's published design (603 against 610 MW) but gives a third less pressure and half the heat on the ring.
 - **Compare pressure with the field at the coil, not with the field in the plasma.** That is what the magnet costs.
 - **The field-reversed plasma fails on the tilt, not on the heat.** S\* is its radius in ion skin depths, E its length over
   its diameter. All costs include the pressure of the fast fusion products (20 to 30 % of the total).
@@ -133,6 +143,8 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   thermal speed carries 50 to 200 GW through the electrodes, whatever its radius. That leaves short pulses.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
+- **Strong 3D shaping does not help either.** Close to a line where the field vanishes, the plasma is a pinch without a
+  guide field, which always kinks in ideal theory (Kadomtsev), whatever the shape further out. Only large ion orbits save it.
 
 ## Dense pellets that slow down their own neutrons
 The one known way round both steam and lithium with D-T physics. Not a cage: the fuel holds itself for less than a nanosecond.
