@@ -110,7 +110,15 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   October 2026). So only gold has both a high price and a large market.
 - **For a first burning machine pressure hardly matters, current does.** With the tokamak heat-loss law (H98 = 1) the size for a gain of 5
   changes by only 7 % when the pressure drops eightfold, while the heating power falls from 500 to 11 MW. What makes a
-  machine small is much current in little space, so elongation and closeness to the axis count, not beta.
+  machine small in this law is much current in little space.
+- **But the law must not be stretched to very tall plasmas.** At elongation 3.5 instead of 1.8 it promises 6 to 30 times less magnet
+  energy. Yet heat leaves sideways, through the thin direction: beyond elongation 2 or so, extra height adds current and
+  volume but no confinement time (at most a factor of 1.3 by geometry). TCV measured just that: between 2.2 and 2.7
+  no dependence on elongation, and above 2.3 no higher current (ResearchGate 231102033, read only in part).
+  If both are taken at face value, nothing is left of the gain at 3.5 and about a factor of 2 at 2.5.
+- **A close conducting shell does make tall plasmas ideally stable.** Own calculation, aspect ratio 3, shell at 1.12 plasma radii, elongation
+  4: n = 0 to 3 stable down to an edge twist q of 1.5 and up to normalised beta 3; unstable at 4.6. Current per radius and field is six
+  times that of a nearly round plasma. Useful if a concept ever needs much current rather than long confinement.
 - **A stellarator is not the cheap way to the first burning plasma.** For its core to cost what a tokamak of SPARC's size
   costs in the same model (about 300 million dollars, against 1,700), its confinement would have to triple.
 
