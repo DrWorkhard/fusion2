@@ -108,6 +108,9 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   atoms per neutron and 70,000 dollars/kg, both guesses). Medical isotopes earn up to thousands of times more, but one 10 MW machine would
   supply the world (2603.00835). One GW would make 17 kg of helium-3 a year; the world supply is below 4 kg (Belfer Center,
   October 2026). So only gold has both a high price and a large market.
+- **For a first burning machine pressure hardly matters, current does.** With the tokamak heat-loss law (H98 = 1) the size for a gain of 5
+  changes by only 7 % when the pressure drops eightfold, while the heating power falls from 500 to 11 MW. What makes a
+  machine small is much current in little space, so elongation and closeness to the axis count, not beta.
 - **A stellarator is not the cheap way to the first burning plasma.** For its core to cost what a tokamak of SPARC's size
   costs in the same model (about 300 million dollars, against 1,700), its confinement would have to triple.
 
@@ -126,7 +129,7 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 | Tandem mirror: a long straight tube, held at the ends by the voltage of dense plugs | Needs 40 T end magnets, 80 % efficient beams and about 1 km length for 1 GW. The plugs eat a third of the fusion power. With 60 % efficient beams no net power was found. A design study for D-He-3 agrees that pure deuterium does not close (2612.35571 a) | 300 or more |
 
 - **No known cage brings the factor of 3.** The best torus stops at 2.7 even with beta 80 %, and the one cage below 27 dollars
-  is the bare field-reversed plasma, which tilts. Closest is a field-reversed plasma around a post (2.3, below).
+  is the bare field-reversed plasma, which tilts. Closest was a field-reversed plasma around a post (2.3 at best, but it bulges in 3D, below).
 - **What sizes a dipole is its edge.** The plasma stays calm only if pressure falls no faster than (flux-tube volume)^(-5/3),
   so the vessel must be about three times as wide as the ring for the plasma to cool down.
 - **Never judge a high-beta cage by its empty field.** A field null at the edge, made by outer coils, seemed to shrink the
@@ -191,9 +194,12 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   - Resistivity is not the cause either: in the linear code a resistive n = 1 mode grows with roughly its cube root (0.26 per Alfvén time
     at 1e-3), but in 3D the bulge grows at about 0.3 whether the artificial resistivity is four times larger or four times smaller. It is
     no noise either (three times more particles, same growth), and it sits in the hot core.
-  - Likely cause: the 3D run does not keep the designed plasma. Within a fraction of an Alfvén time the guide field in the core falls
+  - Possible cause: the 3D run does not keep the designed plasma. Within a fraction of an Alfvén time the guide field in the core falls
     to 0.6 of its edge value instead of 0.8, and the pressure rounds off. The ideal code finds such plasmas unstable at 0.25 to 0.4,
     which fits. The grid (one cell per ion skin depth) hardly resolves the edge, so part of this is numerical.
+  - A stronger post field does not cure it in 3D: at 1.4 the bulge starts later (4 % of the field after 11 Alfvén times instead of 9 %) but
+    then grows just as fast, again in the core. So drifting out of the ideal window explains at most part of it, and the cause is open.
+    With Alfvén times of about a microsecond any such growth is far too fast unless it saturates. Verdict: not a power plant we can defend.
   - The stable window is narrow at guide field 1.1: a slightly more peaked core (hollow 0.7 instead of 0.9) or a deeper dip of the guide
     field already makes n = 1 unstable. At 1.4 the half-flat core (0.5) is just stable, at 1.7 clearly. Price at 1 GW
     with a thicker post at 22 T: 35 dollars per MWh at 1.4 and 39 at 1.7 (32 at 1.0). With everything middling: 68 and 76 (60 at
