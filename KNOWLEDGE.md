@@ -108,10 +108,14 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   plant in our model, income over cost: 0.65 without gold, 1.55 with gold sold at once, 1.25 after 5 years, 0.94 after 14.
   So gold clears the bar only if somebody pays nearly the full price for gold that stays locked away. Marathon Fusion
   reported first atoms in October 2026, without a published yield.
-- **The only stack that clears the bar without new plasma physics** is an ordinary D-T machine in an old power plant plus gold.
-  Dollars per MWh at 1 GW, against 78 today: old plant alone 42, gold after 14 years alone 56, both together 19. If the old plant
-  replaces only 70 % of the turbine side and 30 % of the buildings: 34. With half the gold price, 18 years, less yield and dearer handling as
-  well: 52. Neither part is new (Type One Energy at an old coal plant, Marathon Fusion), and both cover only a limited number of plants.
+- **Gold in an old power plant fails on safety, not on physics.** Dollars per MWh at 1 GW, against 78 today: old plant alone 42, gold
+  after 14 years alone 56, both 19; 34 if the old plant replaces only 70 % of the turbine side and 30 % of the buildings. One blanket can make fuel and
+  gold (1.19 tritons per neutron at 2 t of gold per GW and year, 2507.13461). Keeping the mercury free of Hg-196 could cut the wait to about 9
+  years (our estimate). But every gold atom is first a radioactive Hg-197 atom with a half-life of 64 hours: 4e20 Bq sit in the mercury of
+  such a plant. Breathed in, that is 20 to 30 times the dose of all iodine-131 in a fission reactor of about 1 GW (dose factors 4.4e-9 and 2.0e-8 Sv/Bq,
+  ICRP 119), and mercury boils at 357 °C. Less than a millionth may escape. With a fission-grade building (1.5 times today's fusion building, a
+  guess) the price is 47, or 35 after the shorter wait. Dissolving the mercury in lithium lowers its vapour pressure; how far is unchecked.
+  We found no published figure for this hazard.
 - **What a D-T neutron earns, compared with its electricity at 50 dollars per MWh:** gold 1.7 times as much, helium-3 from
   surplus tritium 1.9 times (0.3 surplus tritons per neutron, 20 million dollars/kg), fission fuel about the same (0.6
   atoms per neutron and 70,000 dollars/kg, both guesses). Medical isotopes earn up to thousands of times more, but one 10 MW machine would
