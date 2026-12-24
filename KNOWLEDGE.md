@@ -235,6 +235,21 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   million volts across half a metre at 8 T.
 - **A pinch without coils is too strong to run steadily.** At the 1.5 to 3 million amperes it needs, a flow of a tenth of the
   thermal speed carries 50 to 200 GW through the electrodes, whatever its radius. That leaves short pulses.
+- **A pulsed pinch without coils is the first idea whose price clears the bar, but only on paper and only if everything goes well.**
+  Deuterium only, no steam, own balance: 8 to 20 MA through a thread 0.07 to 0.15 mm thin and 5 to 50 cm long, 30 to 50 shots a second.
+  - Heat loss is no obstacle (30 times gyro-Bohm still gives net power). The plasma lasts as long as it needs to flow out.
+  - Price at 1 GW: 32 to 39 dollars per MWh; all good 18 to 20; everything middling 155; flow as fast as the ions, at 1e5 GPa, 84.
+  - Pressure: 1e5 GPa or more. At 1e4 it costs 107. Zap Energy reported 2.4 GPa in December 2026, about 40,000 times less.
+  - Stability: at least 30, better 45 to 120 ion orbits across the thread, against roughly 10 in today's machines (our estimate for
+    0.5 MA and 2 keV). Theory finds that only a flow near the Alfvén speed stops the kink, that this flow brings its own
+    instabilities, and that what is left rests on large orbits (2608.00291 a; 2011.02767 a finds no full linear stability either).
+  - Electrodes lose 0.01 to 0.1 mg per coulomb (2511.00354 a), which is tolerable.
+- **Coil-free plasmas share one wall: the number of ion orbits across.** Field-reversed plasmas and pinches are calm in
+  experiments with few orbits, and a deuterium-only plant needs several to ten times more. Whoever finds what calms a
+  high-pressure plasma with many orbits opens both.
+- **A pulser must fire a billion times.** One joule of stored energy that brings one joule of electricity per shot earns 1.4e-8
+  dollars at 50 dollars per MWh. At 10 dollars per joule it takes 7e8 shots to pay for itself, before interest. With a life of
+  1e8 shots the pinch above costs 319 dollars per MWh. Either the gain per shot is far above 1 or the pulser hardly wears.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 - **Strong 3D shaping does not help either.** Close to a line where the field vanishes, the plasma is a pinch without a
