@@ -178,6 +178,12 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   - Beams: in Norman they carry about half the current (0.59 in one fit) and hold the plasma. If a plant needs the same
     share, 1 MeV beams of 250 MW raise the price to 55; a quarter of the current gives 41, a tenth 32. Simulations at S\*/E of
     18 were stable only with beams and a close metal shell (IAEA FEC 2006, TH/P3-16). Which share a large plasma needs is unknown.
+  - Best evidence so far that beams hold a larger plasma: TAE's 3D simulation of 2025 (Groenewald, Physics of Plasmas 32, 072503) stays calm
+    for hundreds of Alfvén times at S\*/E = 4.3 (S\* = 16). That is just above the known limit of 3; the plant needs about 30. Even if
+    it scaled, the beams cost too much: 29 dollars per MWh with 5 % of the current in beams, 27 if they have 3 MeV and cost half.
+  - Other calming agents in the literature do not reach the plant: in the Large s Experiment (1 to 8 ion orbits) confinement followed the
+    density profile, not the size (OSTI 5835551 a); at large size simulations see the tilt slow down but not stop (OSTI 820209 a); flow around the
+    axis at half the sound speed only delays it (2506.20443 a).
   - The plasma's own fusion products cannot replace the beams: at 10 T a 14.7 MeV proton circles with 6 cm radius, so both
     directions stay confined and hardly any net current is left (estimate).
   - Nor do they stop the tilt by their mere presence. A short, thick plasma (length 1 to 1.5 times the diameter) would cost only
