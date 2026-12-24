@@ -103,6 +103,15 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
   Only the by-product clears the bar alone. Gold from mercury would bring about 2 t per GW and year (2507.13461), at
   160,000 dollars/kg (2512.09242) 320 million dollars. Our figure leaves out enriching and handling the mercury, and the
   price would fall with many plants. The model demands ignition, so it cannot judge fission hybrids.
+  The gold is slightly radioactive (Au-195, half-life 186 days) and counts as ordinary goods only after 14 to 18 years; each
+  tenfold removal of Hg-196 saves 1.7 years (2507.13461). At 8 % interest that wait eats two thirds of its value. Best 2.5 GW (heat)
+  plant in our model, income over cost: 0.65 without gold, 1.55 with gold sold at once, 1.25 after 5 years, 0.94 after 14.
+  So gold clears the bar only if somebody pays nearly the full price for gold that stays locked away. Marathon Fusion
+  reported first atoms in October 2026, without a published yield.
+- **The only stack that clears the bar without new plasma physics** is an ordinary D-T machine in an old power plant plus gold.
+  Dollars per MWh at 1 GW, against 78 today: old plant alone 42, gold after 14 years alone 56, both together 19. If the old plant
+  replaces only 70 % of the turbine side and 30 % of the buildings: 34. With half the gold price, 18 years, less yield and dearer handling as
+  well: 52. Neither part is new (Type One Energy at an old coal plant, Marathon Fusion), and both cover only a limited number of plants.
 - **What a D-T neutron earns, compared with its electricity at 50 dollars per MWh:** gold 1.7 times as much, helium-3 from
   surplus tritium 1.9 times (0.3 surplus tritons per neutron, 20 million dollars/kg), fission fuel about the same (0.6
   atoms per neutron and 70,000 dollars/kg, both guesses). Medical isotopes earn up to thousands of times more, but one 10 MW machine would
@@ -247,9 +256,16 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 - **Coil-free plasmas share one wall: the number of ion orbits across.** Field-reversed plasmas and pinches are calm in
   experiments with few orbits, and a deuterium-only plant needs several to ten times more. Whoever finds what calms a
   high-pressure plasma with many orbits opens both.
+- **Many thin threads do not get round it.** A plant made of many pinches with at most 30 ion orbits across costs at least 41
+  dollars per MWh with everything going well; with 20 it makes no net power. About 40 orbits are needed. Radio waves, moving metal walls and the
+  plasma's own fusion products were also considered as calming agents and dropped by estimate.
 - **A pulser must fire a billion times.** One joule of stored energy that brings one joule of electricity per shot earns 1.4e-8
   dollars at 50 dollars per MWh. At 10 dollars per joule it takes 7e8 shots to pay for itself, before interest. With a life of
   1e8 shots the pinch above costs 319 dollars per MWh. Either the gain per shot is far above 1 or the pulser hardly wears.
+- **Ring plasmas without a post trade pressure for stability.** Our search kept shapes close to a spheromak: pressure up to
+  36 % of the nearby field passes the large modes n = 1 to 3 and 5 but not the fine ones; with both tests on, 8 % of the coil field's
+  pressure is the best. Measure pressure against the strongest outside field: the search first "won" by placing a weak spot
+  where we measured. Deuterium-only price: 132 dollars per MWh at 10 %, 43 at 40 %, 36 at 70 %, 31 at 120 %.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 - **Strong 3D shaping does not help either.** Close to a line where the field vanishes, the plasma is a pinch without a
