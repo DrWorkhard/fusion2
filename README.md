@@ -12,3 +12,9 @@ python scripts/alpha_losses.py quasr_0890088 --builds 2
 python scripts/operating_point.py hot8 --builds 0 1
 python scripts/design_coils.py hot8 my_design --rounds 5 --pressure 3e5 3e5 0
 ```
+
+The search for calm large plasmas without coils in the middle runs on the GPU of a Mac (`pip install -e .[fluid]`):
+
+```
+python scripts/breed_plasma.py result.json --hours 8
+```
