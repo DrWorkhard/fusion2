@@ -17,10 +17,13 @@ struct S {
   R h, gam, rf, pf, vamax;
   std::vector<R> U[5], b[3], W[8], F[3][5], Ef[3][2], Ee[3], U0[5], b0[3];
   std::vector<R> sink;
-  std::vector<R> Em[3];
+  std::vector<char> metal;
+  std::vector<R> Em[3], Er[3], held[3];  // 0 on edges at metal; resistivity of the metal there; field its coils hold
+  R resist;
 };
 static inline size_t ID(const S& s, int i, int j, int k) { return ((size_t)(i + G) * s.m[1] + (j + G)) * s.m[2] + (k + G); }
-static void bc(S& s) {  // reflecting ghosts for cell values, copied field
+// Ghost cells: a conductor lets no electric field along its surface, so the plasma is at rest there wherever field lines enter.
+static void bc(S& s) {
   for (int d = 0; d < 3; d++) {
     int a = (d + 1) % 3, c = (d + 2) % 3;
 #pragma omp parallel for
@@ -35,7 +38,7 @@ static void bc(S& s) {  // reflecting ghosts for cell values, copied field
             size_t q = ID(s, x[0], x[1], x[2]);
             x[d] = side ? s.n[d] - 1 - g : g;
             size_t p = ID(s, x[0], x[1], x[2]);
-            for (int w = 0; w < 8; w++) s.W[w][q] = s.W[w][p] * ((w == 1 + d) ? -1.f : 1.f);
+            for (int w = 0; w < 8; w++) s.W[w][q] = s.W[w][p] * (w >= 1 && w <= 3 ? -1.f : 1.f);
           }
   }
 }
@@ -200,6 +203,27 @@ static void flux(S& s) {
           for (int k = nk; k < nk + 16; k++) wl[k] = wr[k] = 1;
         }
         for (int k = nk; k < nk + 16; k++) bn[k] = 1;
+        if (!s.metal.empty()) {  // the same at metal inside the box: mirror the plasma cell, no slopes across the surface
+          const char* t = &s.metal[o];
+          for (int k = 0; k < nk; k++) {
+            bool A = t[k - (ptrdiff_t)(2 * sd)], B = t[k - (ptrdiff_t)sd], C = t[k], D = t[k + sd];
+            if (!(A | B | C | D) || (B && C)) continue;
+            for (int m = 0; m < 7; m++) {
+              const R* p = &s.W[map[m]][o + k];
+              R turn = m >= 1 && m <= 3 ? -1.f : 1.f;
+              if (B) {
+                w[0][m][k] = turn * p[0];
+                w[1][m][k] = p[0];
+              } else if (C) {
+                w[0][m][k] = p[-(ptrdiff_t)sd];
+                w[1][m][k] = turn * p[-(ptrdiff_t)sd];
+              } else {
+                if (A) w[0][m][k] = p[-(ptrdiff_t)sd];
+                if (D) w[1][m][k] = p[0];
+              }
+            }
+          }
+        }
         hlld(nk, s.gam, w, bn, f);
         for (int m = 0; m < 5; m++) memcpy(&s.F[d][map[m]][o], f[m], nk * sizeof(R));
         memcpy(&s.Ef[d][0][o], f[6], nk * sizeof(R));
@@ -237,6 +261,18 @@ static void flux(S& s) {
           size_t q = ID(s, i, j, 0);
           for (int k = 0; k < hi[2]; k++) E[q + k] *= M_[q + k];
         }
+      if (s.resist > 0) {  // in metal the electric field is resistivity times the current beyond that of the coils
+        const R *Z = s.Er[c].data(), *Ba = s.b[a].data(), *Bd = s.b[d].data(), *Ha = s.held[a].data(), *Hd = s.held[d].data();
+#pragma omp parallel for
+        for (int i = 0; i < hi[0]; i++)
+          for (int j = 0; j < hi[1]; j++) {
+            size_t q = ID(s, i, j, 0);
+            for (int k = 0; k < hi[2]; k++) {
+              size_t p = q + k;
+              E[p] += Z[p] / s.h * ((Ba[p] - Ha[p]) - (Ba[p - sd] - Ha[p - sd]) - (Bd[p] - Hd[p]) + (Bd[p - sa] - Hd[p - sa]));
+            }
+          }
+      }
     }
     // perfectly conducting wall: tangential E = 0
     for (int w = 0; w < 2; w++) {
@@ -303,10 +339,10 @@ static R dtmax(S& s, R cfl) {
         mx = mx2(mx, 3 * c + fabsf(s.W[1][p]) + fabsf(s.W[2][p]) + fabsf(s.W[3][p]));
       }
     }
-  return cfl * 3 * s.h / mx / 1.f;
+  return std::min(cfl * 3 * s.h / mx, s.resist > 0 ? s.h * s.h / (8 * s.resist) : 1e9f);
 }
 extern "C" int run(int nx, int ny, int nz, R h, R gam, R rf, R pf, R vamax, R cfl, R t1, int maxstep, R* U, R* b, const R* sink,
-                   R* tout) {  // U: 5 x nx x ny x nz conserved; b: 3 face arrays of (nx+1)(ny+1)(nz+1)
+                   const R* eta, const R* held, R* tout) {  // U: 5 x nx x ny x nz conserved; b: 3 face arrays of (nx+1)(ny+1)(nz+1)
   S s;
   int n[3] = {nx, ny, nz};
   for (int d = 0; d < 3; d++) {
@@ -322,6 +358,9 @@ extern "C" int run(int nx, int ny, int nz, R h, R gam, R rf, R pf, R vamax, R cf
   s.rf = rf;
   s.pf = pf;
   s.vamax = vamax;
+  s.resist = 0;
+  for (size_t q = 0; q < (size_t)nx * ny * nz; q++)
+    if (sink[q] < 0) s.resist = std::max(s.resist, eta[q]);
   for (int m = 0; m < 5; m++) {
     s.U[m].assign(s.N, 0);
     s.U0[m].assign(s.N, 0);
@@ -331,6 +370,7 @@ extern "C" int run(int nx, int ny, int nz, R h, R gam, R rf, R pf, R vamax, R cf
   for (int d = 0; d < 3; d++) {
     s.b[d].assign(s.N, 0);
     s.b0[d].assign(s.N, 0);
+    s.held[d].assign(s.N, 0);
     s.Ee[d].assign(s.N, 0);
     s.Ef[d][0].assign(s.N, 0);
     s.Ef[d][1].assign(s.N, 0);
@@ -343,9 +383,10 @@ extern "C" int run(int nx, int ny, int nz, R h, R gam, R rf, R pf, R vamax, R cf
           size_t q = ((size_t)i * (ny + 1) + j) * (nz + 1) + k;
           size_t Q = (size_t)(nx + 1) * (ny + 1) * (nz + 1);
           for (int d = 0; d < 3; d++) {
-            if (in)
+            if (in) {
               s.b[d][p] = b[d * Q + q];
-            else
+              s.held[d][p] = held[d * Q + q];
+            } else
               b[d * Q + q] = s.b[d][p];
           }
           if (i < nx && j < ny && k < nz) {
@@ -363,22 +404,36 @@ extern "C" int run(int nx, int ny, int nz, R h, R gam, R rf, R pf, R vamax, R cf
   {
     bool any = false;
     for (size_t q = 0; q < (size_t)nx * ny * nz; q++) any |= sink[q] < 0;
-    if (any)
+    if (any) {
+      s.metal.assign(s.N, 0);
+      for (int i = 0; i < nx; i++)
+        for (int j = 0; j < ny; j++)
+          for (int k = 0; k < nz; k++) s.metal[ID(s, i, j, k)] = sink[((size_t)i * ny + j) * nz + k] < 0;
       for (int c = 0; c < 3; c++) {
         s.Em[c].assign(s.N, 1.f);
+        s.Er[c].assign(s.N, 0.f);
         int d = (c + 1) % 3, a = (c + 2) % 3;
         for (int i = 0; i <= nx; i++)
           for (int j = 0; j <= ny; j++)
-            for (int k = 0; k <= nz; k++)
+            for (int k = 0; k <= nz; k++) {
+              int metal = 0;
+              size_t p = ID(s, i, j, k);
               for (int u = 0; u < 2; u++)
                 for (int v = 0; v < 2; v++) {
                   int x[3] = {i, j, k};
                   x[d] -= u;
                   x[a] -= v;
                   if (x[0] < 0 || x[1] < 0 || x[2] < 0 || x[0] >= nx || x[1] >= ny || x[2] >= nz) continue;
-                  if (sink[((size_t)x[0] * ny + x[1]) * nz + x[2]] < 0) s.Em[c][ID(s, i, j, k)] = 0;
+                  size_t o = ((size_t)x[0] * ny + x[1]) * nz + x[2];
+                  if (sink[o] >= 0) continue;
+                  s.Em[c][p] = 0;
+                  s.Er[c][p] += eta[o];
+                  metal++;
                 }
+              if (metal) s.Er[c][p] /= metal;
+            }
       }
+    }
   }
   prim(s);
   R t = 0;

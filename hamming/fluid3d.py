@@ -3,7 +3,7 @@
 The solver is fluid3d.cpp; it is compiled with g++ on first use. About 20 million cell updates per second on 4 cores.
 
 The walls conduct perfectly: the field that crosses them is frozen. Plasma that reaches cells with `sink` > 0 is absorbed;
-cells with `sink` < 0 are solid metal. Density is raised where a wave would exceed the speed `fastest`.
+cells with `sink` < 0 are solid metal, perfectly conducting unless they are given a resistivity. Density is raised where a wave would exceed the speed `fastest`.
 Units: mu_0 = 1, so pressure and B^2/2 compare directly.
 """
 import ctypes
@@ -31,23 +31,25 @@ def _library():
         part.replace(target)
     library = ctypes.CDLL(str(target))
     array = np.ctypeslib.ndpointer(np.float32, flags="C")
-    library.run.argtypes = [ctypes.c_int] * 3 + [ctypes.c_float] * 7 + [ctypes.c_int] + [array] * 3 + [ctypes.POINTER(ctypes.c_float)]
+    library.run.argtypes = [ctypes.c_int] * 3 + [ctypes.c_float] * 7 + [ctypes.c_int] + [array] * 5 + [ctypes.POINTER(ctypes.c_float)]
     return library
 
 
-def run(u, b, sink, h, duration, gamma=5 / 3, density_floor=0.05, pressure_floor=2e-3, fastest=3.0, courant=0.3):
+def run(u, b, sink, h, duration, gamma=5 / 3, density_floor=0.05, pressure_floor=2e-3, fastest=3.0, courant=0.3, eta=None, held=None):
     """Advance one box and return the new u and b. The number of threads follows OMP_NUM_THREADS.
 
     u: conserved density, momentum (3) and energy, shape (5, nx, ny, nz)
     b: field through the lower face of every cell, shape (3, nx + 1, ny + 1, nz + 1)
     sink: absorption rate, negative in metal, shape (nx, ny, nz); h: cell size
+    eta: resistivity of the metal cells, shape (nx, ny, nz); held: field that outside coils keep up against it, like b
     """
     if sink.shape[2] > LONGEST:
         raise ValueError(f"at most {LONGEST} cells along z")
     u, b = u.astype(np.float32, order="C"), b.astype(np.float32, order="C")
     reached = ctypes.c_float(0)
     _library().run(*sink.shape, h, gamma, density_floor, pressure_floor, fastest, courant, duration, 10 ** 7, u, b,
-                   np.ascontiguousarray(sink, np.float32), ctypes.byref(reached))
+                   *[np.ascontiguousarray(x, np.float32) for x in (sink, 0 * sink if eta is None else eta, 0 * b if held is None else held)],
+                   ctypes.byref(reached))
     if reached.value < 0.999 * duration or not np.isfinite(u).all():
         raise FloatingPointError("the time step collapsed")
     return u, b
@@ -56,10 +58,10 @@ def run(u, b, sink, h, duration, gamma=5 / 3, density_floor=0.05, pressure_floor
 class Box:
     """Grid of nx x nx x nz cubic cells of size h around the origin, with an absorbing layer at the walls.
 
-    radius: of a round metal tube along z inside the box, or None for a square one
+    radius, height: inner size of a round metal can inside the box; None: up to the box
     """
 
-    def __init__(self, nx, nz, h, radius=None):
+    def __init__(self, nx, nz, h, radius=None, height=None):
         self.shape, self.h, self.width, self.height = (nx, nx, nz), h, nx * h, nz * h
         self.faces = [(np.arange(n + 1) - n / 2) * h for n in self.shape]
         self.centres = [x[:-1] + h / 2 for x in self.faces]
@@ -67,6 +69,8 @@ class Box:
         self.to_wall = np.min([n * h / 2 - abs(x) for n, x in zip(self.shape, self.cells)], axis=0)
         if radius is not None:
             self.to_wall = np.minimum(self.to_wall, radius - np.hypot(*self.cells[:2]))
+        if height is not None:
+            self.to_wall = np.minimum(self.to_wall, height / 2 - abs(self.cells[2]))
         self.sink = np.where(self.to_wall < 1.6 * h, 5.0, 0.0)
         self.sink[self.to_wall < 0] = -50.0
 

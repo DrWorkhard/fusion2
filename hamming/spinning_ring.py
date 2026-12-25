@@ -1,4 +1,4 @@
-"""A plasma ring in a round metal can, kept calm by twist, a close wall and driven rotation, in ideal 3D magnetohydrodynamics.
+"""A plasma ring in a round metal can, kept calm by twist, a close wall and driven rotation, in 3D magnetohydrodynamics.
 
 Lengths are in plasma radii. Time is in Alfven times of one radius in the mean field at the start with density 1.
 """
@@ -13,22 +13,42 @@ FLOOR = 2e-3   # pressure of the empty space
 RANGES = {
     "twist": (0.1, 0.9), "p_edge": (0, 3), "p_hollow": (0, 1.4), "f_edge": (0, 3), "f_hollow": (-1, 1.6), "height": (0.3, 0.75),
     "length": (0.18, 0.6), "wall": (1.08, 1.5), "rotation": (-3, 3), "shear": (-3, 3), "along": (-1, 1), "density": (0, 1), "mirror": (-0.3, 0.3)}
-# the simplest calm ring: a bred one without the genes that turned out not to matter
-CALM = dict(twist=0.43, p_edge=1.58, p_hollow=0.0, f_edge=0.40, f_hollow=0.33, height=0.69, length=0.25, wall=1.08, rotation=-2.6,
+# the best calm ring so far: bred, then without the genes that turned out not to matter
+CALM = dict(twist=0.2, p_edge=1.58, p_hollow=0.0, f_edge=0.40, f_hollow=0.33, height=0.69, length=0.25, wall=1.08, rotation=-1.3,
             shear=0.0, along=0.0, density=0.0, mirror=0.0)
 
 
+def fourfold(b):
+    """Mean of the field and its quarter turns: keeps the axisymmetric part and removes n = 1, 2, 3, 5 exactly."""
+    total, turned = b.copy(), b
+    for _ in range(3):
+        old, turned = turned, np.zeros_like(b)
+        turned[0][:, :-1] = -old[1][:-1, ::-1].swapaxes(0, 1)
+        turned[1][:-1] = old[0][:, -2::-1].swapaxes(0, 1)
+        turned[2][:-1, :-1] = old[2][:-1, -2::-1].swapaxes(0, 1)
+        total += turned
+    return total / 4
+
+
 class SpinningRing:
-    def __init__(self, genes, cells, push=1.0):
-        """Raises ValueError if there is no equilibrium. push: strength of the first kick, 1 is a tenth of the sound speed."""
+    def __init__(self, genes, cells, push=1.0, wall_time=None, shell=0.14, gap=0.4):
+        """Raises ValueError if there is no equilibrium. push: strength of the first kick, 1 is a tenth of the sound speed.
+
+        wall_time: radius times thickness over resistivity of the can, None for a perfect conductor. Behind a resistive can of
+        thickness `shell` follow a gap and a perfect conductor. Outside coils hold the axisymmetric part of the field.
+        """
         g = genes
         h = 2 * g["wall"] / (cells - 2)
         nz = int(np.clip(2 * round(cells * g["height"] / 2), 12, LONGEST))
         ring = solve_ring(g["twist"], nz * h, g["mirror"], (g["p_edge"], g["p_hollow"]), (g["f_edge"], g["f_hollow"]), g["length"])
         if ring is None:
             raise ValueError("no equilibrium")
-        self.box = box = Box(cells, nz, h, g["wall"])
+        extra = round((shell + gap) / h) if wall_time else 0
+        self.box = box = Box(cells + 2 * extra, nz + 2 * extra, h, g["wall"], nz * h)
         self.x, self.y, z = box.cells
+        self.eta = None
+        if wall_time:   # the gap: as resistive as the time step allows
+            self.eta = np.where(box.to_wall > -shell, g["wall"] * shell / wall_time, 1.5 * h)
         r = np.hypot(self.x, self.y)
         b = box.curl(ring_potential(ring, box))
         field = cell_field(b)
@@ -48,7 +68,7 @@ class SpinningRing:
         self.b, self.time, self.work = b * scale, 0.0, 0.0
         self.room, self.core = box.to_wall > 0, box.to_wall > 0.12
         middle = abs(z) < h
-        self.radii = box.centres[0][cells // 2:]
+        self.radii = box.centres[0][box.shape[0] // 2:]
         self.radii = self.radii[self.radii < g["wall"]]
         self.rings = [(abs(r - q) < h) & middle for q in self.radii]
         self.start = self.measure()
@@ -103,9 +123,10 @@ class SpinningRing:
 
     def advance(self, duration, drive=0.0, mass=0.0):
         """drive: angular momentum per mass to hold, over that at the start (0: let it coast); mass: refuel to at least this mass."""
-        step = 0.25 if drive or mass else duration
+        step = 0.25 if drive or mass or self.eta is not None else duration
         for _ in range(round(duration / step)):
-            self.u, self.b = run(self.u, self.b, self.box.sink, self.box.h, step, pressure_floor=FLOOR)
+            held = None if self.eta is None else fourfold(self.b)
+            self.u, self.b = run(self.u, self.b, self.box.sink, self.box.h, step, pressure_floor=FLOOR, eta=self.eta, held=held)
             if mass:
                 self._refuel(mass)
             if drive:
