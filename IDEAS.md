@@ -27,6 +27,9 @@ minor radius, symmetry error 3 %, probably too high as it stands. Simple to make
 ## Dead
 | Idea | Why |
 | --- | --- |
+| D-T pinch without coils whose blanket glows onto thermophotovoltaic cells: the cheapest known core without a steam plant | 32 to 35 dollars per MWh if everything goes well, 69 to 82 with middling assumptions. The pulser wears out too fast. See KNOWLEDGE.md |
+| Turn the neutrons into light in a gas and the light into electricity (Prelas, "photon-intermediate conversion") | About 40 % hoped for, no better than glowing blankets, and the cells face the same price limit |
+| Fusion core that drives a fission blanket | Keeps the steam plant (38 dollars per MWh even with a free core) and adds the buildings of a fission plant |
 | Spinning ring: a plasma ring without inner coils, slightly twisted, close to a metal wall and kept in rotation, as a cage for deuterium only | Holds 40 to 47 % of the field pressure, but tilts after 40 to 70 Alfven times (tens of microseconds in a plant) even with a perfect wall. At 40 % it would cost 43 dollars per MWh anyway, before paying for spin and control. Mostly known since 1990 (Ban and Katsurai). See EXPERIMENTS.md |
 | Vary the currents in time so that errors average out | No gain over the best constant setting |
 | Necklace: 8 to 12 identical round coils on a twisted chain | With twist the effective ripple stays at 12 to 25 %, about 20 times too high; without twist it is a bumpy torus |

@@ -92,6 +92,11 @@ Own rough cost model: remove one limit, optimise the plant again, compare the co
 - **Steam sets a floor.** If the whole fusion core were free, 1 GW would still cost 38 instead of 78 dollars per MWh, only
   2.1 times cheaper (300 MW: 3.0). Without the steam plant the floor falls to 15. So a winner must drop the steam plant
   *and* have a cheap core, or sell something else than heat. D-T alone cannot: 80 % of its energy leaves as neutrons.
+- **What a core may cost if a 1 GW plant is to reach 26 dollars per MWh.** Without a steam plant, converter at 0.3 dollars per watt for D-T:
+  85 million dollars for the whole core with full buildings, 235 million with half the buildings. For deuterium only 530 million, converter
+  included. The magnets of a tokamak of SPARC's size alone cost more than the D-T figure. So no D-T core clears the bar by its physics.
+  - This rests on our price for the steam side, 1 dollar per watt. A [published estimate](https://1cfe.substack.com/p/direct-energy-conversion-for-fusion)
+    puts a CO2 turbine set at about 0.17 and finds that direct conversion saves nothing; buildings and financing dominate there.
 - **Outside the plasma the levers are longer.** Same model, 1 GW, cost of electricity:
 
   | Assumption turned round | Cheaper by |
@@ -241,6 +246,10 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
 - **Many thin threads do not get round it.** A plant made of many pinches with at most 30 ion orbits across costs at least 41
   dollars per MWh with everything going well; with 20 it makes no net power. About 40 orbits are needed. Radio waves, moving metal walls and the
   plasma's own fusion products were also considered as calming agents and dropped by estimate.
+- **The same pinch with D-T needs far less pressure, but its pulser still eats the gain.** At 1.5 MA it has about 10 ion orbits across, as today's
+  calm pinches do, and needs about 1,000 GPa instead of 1e5. But the field around the thread stores more energy than the thread, so one shot returns only 2 to 8
+  times what the pulser gives. With thermophotovoltaic cells instead of steam: 32 to 35 dollars per MWh if everything goes well (10 dollars per joule,
+  3e9 shots, pulses of 10 or more flow-through times), 69 to 82 with middling assumptions.
 - **A pulser must fire a billion times.** One joule of stored energy that brings one joule of electricity per shot earns 1.4e-8
   dollars at 50 dollars per MWh. At 10 dollars per joule it takes 7e8 shots to pay for itself, before interest. With a life of
   1e8 shots the pinch above costs 319 dollars per MWh. Either the gain per shot is far above 1 or the pulser hardly wears.
