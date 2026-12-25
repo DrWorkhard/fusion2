@@ -39,7 +39,9 @@ Limits: no heat or momentum losses, no ion orbits, no answer yet on how to drive
 grid's. A check with a second, independent code is under way.
 
 Known before: rotation at 2.4 times the sound speed does not calm a flat ring without twist (PPPL-3500); a close shell plus
-a fast beam calms the large modes (PPPL-4150). The combination with twist was not found in a short search.
+a fast beam calms the large modes (PPPL-4150). Closest: a Japanese simulation of 1990 with Katsurai as co-author, whose title says that
+rotation stabilises the tilt of a spheromak in a conducting vessel (J. Japan Soc. Plasma Sci. Nucl. Fusion Res. 63, 177; full text
+not read yet). So twist, wall and rotation together are probably known. Possibly new: the high pressure, the finer modes, the wall with resistance.
 
 Trap: a conductor lets no electric field along its surface, so the plasma must stand still where field lines enter it. Letting it
 slide there passes energy through the wall.
