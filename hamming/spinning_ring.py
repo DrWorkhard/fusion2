@@ -1,4 +1,4 @@
-"""A plasma ring in a round metal can, kept calm by twist, a close wall and driven rotation, in 3D magnetohydrodynamics.
+"""A plasma ring in a round metal can, whose tilt is delayed by twist, a close wall and driven rotation, in 3D magnetohydrodynamics.
 
 Lengths are in plasma radii. Time is in Alfven times of one radius in the mean field at the start with density 1.
 """
@@ -13,7 +13,7 @@ FLOOR = 2e-3   # pressure of the empty space
 RANGES = {
     "twist": (0.1, 0.9), "p_edge": (0, 3), "p_hollow": (0, 1.4), "f_edge": (0, 3), "f_hollow": (-1, 1.6), "height": (0.3, 0.75),
     "length": (0.18, 0.6), "wall": (1.08, 1.5), "rotation": (-3, 3), "shear": (-3, 3), "along": (-1, 1), "density": (0, 1), "mirror": (-0.3, 0.3)}
-# the best calm ring so far: bred, then without the genes that turned out not to matter
+# the longest-lived ring so far: bred, then without the genes that turned out not to matter
 CALM = dict(twist=0.2, p_edge=1.58, p_hollow=0.0, f_edge=0.40, f_hollow=0.33, height=0.69, length=0.25, wall=1.08, rotation=-1.3,
             shear=0.0, along=0.0, density=0.0, mirror=0.0)
 

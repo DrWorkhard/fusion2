@@ -1,7 +1,7 @@
 # Hamming
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
-machine. Current work: a ring plasma without inner coils that stays calm because it is twisted, spinning and close to a wall.
+machine. None found yet; every candidate so far is recorded with the reason why it failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs

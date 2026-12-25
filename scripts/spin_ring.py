@@ -1,6 +1,6 @@
 """Follow one spinning plasma ring and print whether it stays calm.
 
-  python scripts/spin_ring.py --drive 1.3 --mass 2.5                    # the calm ring
+  python scripts/spin_ring.py --drive 1.3 --mass 2.5                    # the longest-lived ring
   python scripts/spin_ring.py --drive 1.3 --mass 2.5 twist=0            # the same without twist
   python scripts/spin_ring.py --drive 1.3 --mass 2.5 --wall-time 300    # behind a wall with resistance
 """

@@ -2,46 +2,61 @@
 
 Our own simulations, as far as later work depends on them. Newest first, one entry per question, updated in place when the
 answer changes. What was discarded is in the git history.
+A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A ring plasma without inner coils stays calm if it is twisted, spinning and close to a wall (2026-12-25)
-Ideal 3D fluid theory. A ring plasma in a metal can, slightly twisted, kept in rotation and refuelled:
+## Spinning a twisted ring plasma near a wall delays its tilt but does not stop it (2026-12-25)
+Ideal 3D fluid theory. A ring plasma without inner coils in a metal can, slightly twisted, kept in rotation and refuelled:
 `python scripts/spin_ring.py --drive 1.3 --mass 2.5`. "Held" is its pressure over the strongest field pressure at the wall.
 Times are in Alfven times.
 
-**It holds 43 to 47 % up to time 40, with 85 % of its trapped flux left** (72 cells, after a triple push). Each part is needed
-(48 cells, 24 Alfven times):
+**It holds 40 to 47 % for a while, then tilts.** How long depends on the grid without a trend, so the lifetime is only known roughly.
+We first called this ring calm because no run had gone beyond time 44.
+
+| Cells across | 64 | 72 | 96 |
+| --- | --- | --- | --- |
+| Tilt runs away at | 70 | not by 44 | 40 |
+
+At 96 cells a sudden loss of a sixth of the trapped flux at time 25 comes first.
+The mean pressure is 58 % of the mean field pressure (72 cells, time 44). Without rotation theory allows about 7 % (OSTI 5182572 a).
+
+Each part is needed (48 cells, 24 Alfven times):
 
 | Change | Result |
 | --- | --- |
-| None | Calm: 89 % of the flux, holds 46 % |
+| None | Keeps 89 % of the flux, holds 46 % |
 | No twist, same energy of motion | Lost after 3 |
 | No rotation | Lost after 15 |
 | Rotation not driven | Tilts slowly |
 | Rotation 0.8 instead of 1.3 | Loses a third of its flux |
-| Twist 0.1; 0.43 (with double rotation) instead of 0.2 | Keeps 36 % of the flux; calm but holds only 32 % |
+| Twist 0.1; 0.43 (with double rotation) instead of 0.2 | Keeps 36 % of the flux; holds only 32 % |
 | Wall at 1.2; 1.35; 1.5 plasma radii instead of 1.08 | Lost after 21; 15; 12. At 1.2 more rotation helps |
 
-- It tips when the energy of motion falls below about a third of the heat.
-- Two or three-fold coils and a helical field made it worse. Sheared flow and flow along the field changed little.
+Two or three-fold coils and a helical field made it worse. Sheared flow and flow along the field changed little.
 
-**Behind a wall with resistance it tilts again, slowly** (40 cells, the axisymmetric field held by coils). Wall time is
+**A second, independent code agrees** (astronomix 0.6.6: fifth-order finite differences instead of our finite volumes; 32 cells).
+
+| Case | Lost after, second code | Lost after, ours |
+| --- | --- | --- |
+| No twist | 3 | 3 |
+| No rotation | 8 | 12 |
+| Wall at 1.35 | 9 | 10 |
+
+The full ring agrees within a few percent up to time 6, once the metal in the second code is made tight. With a slightly leaky wall
+it tilted at once.
+
+**Behind a wall with resistance it tilts sooner** (40 cells, the axisymmetric field held by coils). Wall time is
 radius times thickness over resistivity.
 
-| Wall time | 30 | 100 | 300 | 1000 | Perfect wall |
-| --- | --- | --- | --- | --- | --- |
-| Growth per Alfven time | 0.26 | 0.19 | 0.12 | 0.07 | about 0.01 |
+| Wall time | 30 | 100 | 300 | 1000 |
+| --- | --- | --- | --- | --- |
+| Growth per Alfven time | 0.26 | 0.19 | 0.12 | 0.07 |
 
-- That is about 5 times the square root of the resistivity in units of radius times Alfven speed. Stretched by five powers of
-  ten to copper, 2 m and 5 T, it would grow within milliseconds. More rotation delays it but does not stop it. Tokamaks
-  catch motions of that speed with controlled coils; for this ring that is not simulated.
+That is about 5 times the square root of the resistivity in units of radius times Alfven speed.
 
-Limits: no heat or momentum losses, no ion orbits, no answer yet on how to drive the spin. The slow loss of flux and mass is partly the
-grid's. A check with a second, independent code is under way.
-
-Known before: rotation at 2.4 times the sound speed does not calm a flat ring without twist (PPPL-3500); a close shell plus
-a fast beam calms the large modes (PPPL-4150). Closest: a Japanese simulation of 1990 with Katsurai as co-author, whose title says that
-rotation stabilises the tilt of a spheromak in a conducting vessel (J. Japan Soc. Plasma Sci. Nucl. Fusion Res. 63, 177; full text
-not read yet). So twist, wall and rotation together are probably known. Possibly new: the high pressure, the finer modes, the wall with resistance.
+**Mostly known.** Ban and Katsurai simulated a spinning spheromak in a metal can in 1990 (J. Japan Soc. Plasma Sci. Nucl. Fusion Res. 63, 177; read):
+rotation near the Alfven speed makes it live up to four times longer but never stops the tilt, and faster rotation brings a new
+instability. They cite the idea from 1980 (Mohri) and rotation with resistive coils from 1985 (Zweibel and Pomphrey). Their plasma was tall, had no
+pressure gradient and was not driven. Ours is flat, driven and holds much more pressure, with the same outcome.
 
 Trap: a conductor lets no electric field along its surface, so the plasma must stand still where field lines enter it. Letting it
 slide there passes energy through the wall.

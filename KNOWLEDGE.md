@@ -248,8 +248,8 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   36 % of the nearby field passes the large modes n = 1 to 3 and 5 but not the fine ones; with both tests on, 8 % of the coil field's
   pressure is the best. Measure pressure against the strongest outside field: the search first "won" by placing a weak spot
   where we measured. Deuterium-only price: 132 dollars per MWh at 10 %, 43 at 40 %, 36 at 70 %, 31 at 120 %.
-- **Twist, a close wall and driven rotation together keep a ring calm in ideal fluid theory; none of them does alone.** It holds 43 to 47 %
-  of the strongest field pressure at the wall. Behind a wall with resistance it tilts again, slowly. See EXPERIMENTS.md.
+- **Twist, a close wall and driven rotation together delay the tilt of a ring, but do not stop it.** In ideal fluid theory it holds 40 to 47 %
+  of the strongest field pressure at the wall for 40 to 70 Alfven times, several times longer than without rotation. See EXPERIMENTS.md.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 - **Strong 3D shaping does not help either.** Close to a line where the field vanishes, the plasma is a pinch without a
