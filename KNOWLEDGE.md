@@ -276,6 +276,21 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   36 % of the nearby field passes the large modes n = 1 to 3 and 5 but not the fine ones; with both tests on, 8 % of the coil field's
   pressure is the best. Measure pressure against the strongest outside field: the search first "won" by placing a weak spot
   where we measured. Deuterium-only price: 132 dollars per MWh at 10 %, 43 at 40 %, 36 at 70 %, 31 at 120 %.
+- **Twist, a close wall and driven rotation together keep a large ring calm in ideal fluid theory; none of them does alone.** Own 3D
+  simulation (`scripts/spin_ring.py`, twist gene 0.2, rotation gene -1.3, drive 1.3, mass 2.5): the ring holds 42 to 44 % of the
+  strongest field pressure at the wall for 40 Alfven times, with 83 % of its trapped flux left, on 72 cells and after a triple
+  push. Leaving things out (48 cells, 1.3 to 1.5 times the starting spin per mass):
+  - no twist: lost within 4 Alfven times, also with the same energy of motion; no rotation: lost by 14; rotation not driven: lost by 28
+    to 42, depending on the grid;
+  - too little rotation: it tips where the energy of motion falls below about a third of the heat;
+  - too much twist costs pressure (28 % at 0.43), too much rotation costs flux;
+  - **the wall is the weak spot:** at 1.08 plasma radii calm, at 1.2 calm only with more rotation, at 1.35 falling apart, at 1.5 lost.
+    The simulated wall conducts perfectly. Whether rotation also saves the ring behind a real wall is not calculated.
+  - Coils with two or three-fold symmetry and a helical field made it worse; sheared flow and flow along the field changed little.
+  - Not in the model: heat and momentum losses, ion orbits, real resistivity, how to drive the spin. The slow loss of flux and mass is
+    partly the grid's. 40 Alfven times are far less than a pulse.
+  - Known before: rotation at 2.4 times the sound speed does not calm a flat ring without twist (PPPL-3500), and a close shell
+    plus a fast beam calms the large modes (PPPL-4150). The combination with twist was not found in a short search.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 - **Strong 3D shaping does not help either.** Close to a line where the field vanishes, the plasma is a pinch without a
