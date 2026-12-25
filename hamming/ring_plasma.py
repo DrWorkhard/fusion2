@@ -76,7 +76,10 @@ def solve_ring(twist, height, mirror=0.0, pressure_shape=(1.0, 0.0), field_shape
         new = np.where((psi < 0) & (rr < 1.6) & ~edge, new, 0)
         current = new if current is None else 0.6 * current + 0.4 * new
         plasma = solve(rr * current)
-        scale = -np.interp(1.0, r, vacuum[:, 0]) / np.interp(1.0, r, plasma[:, 0])
+        at_edge = np.interp(1.0, r, plasma[:, 0])
+        if at_edge == 0:   # the plasma has vanished
+            return None
+        scale = -np.interp(1.0, r, vacuum[:, 0]) / at_edge
         target = vacuum + scale * plasma
         error = abs(target - psi).max()
         if not np.isfinite(error):

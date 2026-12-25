@@ -122,13 +122,13 @@ def main():
             while len(jobs) < 2 * args.batch:
                 genes = offspring(rng, population, seeds)
                 jobs.append((genes, pool.apply_async(build, (genes, args.cells))))
-            for job in [j for j in jobs if j[1].ready()]:
-                jobs.remove(job)
-                built = job[1].get()
+            done, jobs = [j for j in jobs if j[1].ready()], [j for j in jobs if not j[1].ready()]
+            for genes, job in done:
+                built = job.get()
                 if built is None:
                     failed += 1
                 else:
-                    waiting.setdefault(built[0].shape, []).append((job[0], built))
+                    waiting.setdefault(built[0].shape, []).append((genes, built))
             shape = max(waiting, key=lambda k: len(waiting[k]), default=None)
             if shape is None or len(waiting[shape]) < args.batch:
                 time.sleep(0.02)
