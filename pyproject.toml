@@ -18,7 +18,9 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]
-fluid = ["mlx"]
 
 [tool.setuptools]
 packages = ["hamming"]
+
+[tool.setuptools.package-data]
+hamming = ["*.cpp"]

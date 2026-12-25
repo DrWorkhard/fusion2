@@ -13,8 +13,9 @@ python scripts/operating_point.py hot8 --builds 0 1
 python scripts/design_coils.py hot8 my_design --rounds 5 --pressure 3e5 3e5 0
 ```
 
-The search for calm large plasmas without coils in the middle runs on the GPU of a Mac (`pip install -e .[fluid]`):
+Calm large plasmas without coils in the middle, in ideal 3D fluid theory (needs `g++` on an x86 Linux machine):
 
 ```
-python scripts/breed_plasma.py result.json --hours 8
+python scripts/spin_ring.py --drive 1.3 --mass 2.5            # follow one spinning ring
+python scripts/breed_plasma.py result.json --minutes 60       # search for better ones
 ```
