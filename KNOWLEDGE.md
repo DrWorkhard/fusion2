@@ -1,8 +1,8 @@
 # What the known fusion concepts teach
 
-Working memory for the search for a new concept: principles, not designs. Ideas that
-come out of it are in [IDEAS.md](IDEAS.md), our own calculations in [EXPERIMENTS.md](EXPERIMENTS.md). Numbers with a link or an arXiv number were read there (a = abstract only); the rest is
-textbook knowledge and must be checked before anything is built on it.
+Working memory for the search for a new concept: principles, not designs, with our own estimates on paper. Ideas that come
+out of it are in [IDEAS.md](IDEAS.md), our own simulations in [EXPERIMENTS.md](EXPERIMENTS.md). Numbers with a link or an arXiv
+number were read there (a = abstract only); the rest is textbook knowledge and must be checked before anything is built on it.
 
 ## Every concept pays somewhere
 Charged particles follow field lines, field lines need a cage, and each cage moves the difficulty to a different place.
@@ -11,7 +11,7 @@ Charged particles follow field lines, field lines need a cage, and each cage mov
 | --- | --- | --- | --- |
 | Tokamak | Simple coils, best confinement so far | A large plasma current must be driven and can break off | Symmetry confines orbits for free |
 | Spherical tokamak | High beta, small | No room for shield and coil in the centre | Good curvature dominates when the hole is small |
-| Stellarator, quasi-axisymmetric | Compact, no driven current | Own current grows with pressure and moves the twist (our main problem) | Only the strength of the field must be symmetric |
+| Stellarator, quasi-axisymmetric | Compact, no driven current | Own current grows with pressure and moves the twist | Only the strength of the field must be symmetric |
 | Stellarator, quasi-isodynamic (W7-X, Stellaris) | Almost no own current; 15 kA in a [SQuID](https://conferences.iaea.org/event/392/contributions/36282/attachments/20255/34311/Plunk_TH_C.pdf) | Large, 40 or more complex coils, beta target only 2 % | Turbulence is weak where trapped particles sit in good curvature (maximum J) |
 | Planar-coil stellarator (Helios, 2512.08027) | 12 large convex coils, 324 small ones as actuators, sectors come out between the coils | 20 T at the coil, 6.6 % of the alpha power hits the wall | Put the shape into software |
 | Tandem mirror (Hammir, 2411.06644) | Straight, round coils, beta about 0.55 | Q 6 to 9 needs 25 T plugs and 15 to 20 MW of beams; flute stability assumed | Power scales with length, not with radius |
@@ -204,46 +204,18 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   tubes at a local beta of 80 %, joined by slim corners that hold 10 to 15 %, look like a cheap way out (linked mirrors, 2610.33529,
   2610.06085; old name: Drakon). But a deuterium-only plant needs about 50 MPa on the axis of such a slim tube, so the
   corners need 30 to 35 T: 62 to 73 dollars per MWh, and 116 or more if heat is lost no more than 3 times slower than normal.
-- **A post with current and a flat core can hold a field-reversed plasma.** The axis of such a plasma lies on its edge, so a post
-  there does not touch the hot part. Its field (F/r) leaves the equilibrium unchanged. "Guide field" is its value at 0.7 of
-  the plasma radius, relative to the outer field; post radius 0.2 to 0.35 of the plasma's. A flat core pressure means little current in
-  the core, so the twist q stays above 2.7 even there.
-  - Tilt (3D simulation, kinetic ions, S\* = 10): bare plasma lost after 5 Alfvén times. Post and guide field 0.6 with a peaked
-    pressure: still lost, after 6. Thick post, flat core and guide field 1.1: the n = 1 mode grows from 3 to only 5 % of the field in 12
-    Alfvén times. Runs with a close wall show no single mode in 18, only growing noise. Coarse grid, small plasma.
-  - A larger plasma does worse (S\* = 16, twice as fine relative to the ion orbits, current driven by the pressure alone): a slow
-    n = 1 bulge starts after about 6 Alfvén times and reaches 12 % of the field at 12. With a wall at 1.25 instead of 1.6 radii it also
-    reaches 13 %. With guide field 1.7 it is at 4 % after 8, against 5 % otherwise.
-  - Ideal modes with low n (own energy principle code, grid up to 120 x 360; checked on an analytic kink and on the bare plasma,
-    growth 1.3 per Alfvén time): with guide field 1.1 and a flat core, n = 1, 2, 3, 4, 6 and 8 are stable, n = 1 and 2 also with the
-    wall at 2.2 radii. With guide field 0.8 weakly unstable (0.2), at 0.5 strongly (0.5 to 0.9), and with a half-flat core also unstable
-    (0.4 to 0.5). So the bulge above is not an ideal mode. The grid needs a penalty on its finest waves, otherwise it invents modes.
-  - Resistivity is not the cause either: in the linear code a resistive n = 1 mode grows with roughly its cube root (0.26 per Alfvén time
-    at 1e-3), but in 3D the bulge grows at about 0.3 whether the artificial resistivity is four times larger or four times smaller. It is
-    no noise either (three times more particles, same growth), and it sits in the hot core.
-  - Possible cause: the 3D run does not keep the designed plasma. Within a fraction of an Alfvén time the guide field in the core falls
-    to 0.6 of its edge value instead of 0.8, and the pressure rounds off. The ideal code finds such plasmas unstable at 0.25 to 0.4,
-    which fits. The grid (one cell per ion skin depth) hardly resolves the edge, so part of this is numerical.
-  - A stronger post field does not cure it in 3D: at 1.4 the bulge starts later (4 % of the field after 11 Alfvén times instead of 9 %) but
-    then grows just as fast, again in the core. So drifting out of the ideal window explains at most part of it, and the cause is open.
-    With Alfvén times of about a microsecond any such growth is far too fast unless it saturates. Verdict: not a power plant we can defend.
-  - The stable window is narrow at guide field 1.1: a slightly more peaked core (hollow 0.7 instead of 0.9) or a deeper dip of the guide
-    field already makes n = 1 unstable. At 1.4 the half-flat core (0.5) is just stable, at 1.7 clearly. Price at 1 GW
-    with a thicker post at 22 T: 35 dollars per MWh at 1.4 and 39 at 1.7 (32 at 1.0). With everything middling: 68 and 76 (60 at
-    1.0), so the reserve eats most of the gain. The pressure and stability of plasmas with posts above 0.35 radii are assumed, not computed.
-  - Ballooning modes (ideal, infinitely short waves): stable on every surface tested from guide field 0.8 (thin post) to 1.0 (thick
-    post), at a mean pressure 1.35 times that of the outer field. At 0.6 unstable, and with a peaked pressure even at 1.0.
-  - Own current: with a constant F the pressure drives 40 % (temperature gradient) to 70 % (density gradient) of what the shape needs. If
-    F may dip by 10 to 20 % in the core, equilibria exist that need no driven current at all, and at guide field 1.1 they are
-    ballooning stable with 50 to 60 % more mean pressure than the outer field has.
-  - Post (rough): vertical pull about 0.8 GN on 1.6 m2, so an outer frame must share the load. With 0.5 m of shield the
-    superconductor lasts an estimated 1.5 to 5 years.
-  - A disruption releases about 5 GJ of heat, 20 MJ per m2 of wall, plus 10 to 20 GJ from the current. Tungsten melts at a tenth
-    of that within a millisecond. It must never happen, or the wall must be a thick liquid film.
-  - Price at 1 GW: 33 dollars per MWh. Converter at 50 % and dearer: 44. Full nuclear buildings: 42. Half the pressure: 45. Wall heat
-    limited to 1.5 instead of 3 MW/m2: 43. Copper post: 45. Everything middling: 63. D-T with steam: 78.
-  - Needed confinement: 1.1 to 2.4 times the tokamak scaling, far outside its data. A published study of beta-1 tokamaks finds weaker
-    turbulence towards the edge and more in the core, which would itself flatten the core (2208.05435).
+- **A post with current and a flat core nearly holds a field-reversed plasma, but not well enough.** The axis of such a plasma lies on its
+  edge, so a post there does not touch the hot part. "Guide field" is the post's field at 0.7 of the plasma radius, relative to the outer field.
+  - Ideal theory: with guide field 1.1 and a flat core all modes tested (n = 1 to 4, 6, 8, and ballooning) are stable. The window is
+    narrow: at 0.8, or with a slightly more peaked core, n = 1 grows again.
+  - In 3D (WarpX, kinetic ions, S\* = 10 and 16) the bare plasma is lost after 5 Alfven times. With the post a slow n = 1 bulge still grows
+    in the core, at about 0.3 per Alfven time in the larger plasma. Resistivity, noise, wall distance and a stronger post do not explain or
+    cure it. The plasma drifting out of the narrow window explains at most part of it; the cause is open.
+  - Own current: equilibria without any driven current exist if the guide field may dip by 10 to 20 % in the core.
+  - Engineering: vertical pull on the post about 0.8 GN on 1.6 m2, superconductor life 1.5 to 5 years, and a disruption
+    releases 5 GJ of heat plus 10 to 20 GJ from the current, ten times what tungsten survives.
+  - Price at 1 GW: 33 dollars per MWh, 42 to 45 with any one assumption worse, 63 with everything middling. Needed confinement: 1.1
+    to 2.4 times the tokamak scaling, far outside its data.
 - **Pulsing does not save the field-reversed plasma for deuterium only.** We gave it 95 % energy recovery and copper coils. Within
   the known tilt limit it breaks even only with pulses longer than about 0.5 s at 20 to 40 T and losses thousands of times
   below gyro-Bohm. With three times that limit: 0.1 to 1 s and 100 to 300 times. Helion's pulses last milliseconds or less.
@@ -276,25 +248,8 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
   36 % of the nearby field passes the large modes n = 1 to 3 and 5 but not the fine ones; with both tests on, 8 % of the coil field's
   pressure is the best. Measure pressure against the strongest outside field: the search first "won" by placing a weak spot
   where we measured. Deuterium-only price: 132 dollars per MWh at 10 %, 43 at 40 %, 36 at 70 %, 31 at 120 %.
-- **Twist, a close wall and driven rotation together keep a large ring calm in ideal fluid theory; none of them does alone.** Own 3D
-  simulation (`scripts/spin_ring.py --drive 1.3 --mass 2.5`): the ring holds 43 to 47 % of the strongest field pressure at the
-  wall up to 40 Alfven times, with 85 % of its trapped flux left, on 72 cells and after a triple push. Leaving things out (48 cells,
-  24 Alfven times):
-  - no twist: lost after 3, also with the same energy of motion; no rotation: lost after 15; rotation not driven: tilts slowly;
-  - too little rotation: it tips where the energy of motion falls below about a third of the heat;
-  - much twist costs pressure (32 % at 0.43), very little (0.1) does not hold; too much rotation costs flux;
-  - at a wall 1.08 plasma radii away calm, at 1.2 only with more rotation, at 1.35 and 1.5 lost;
-  - two or three-fold coils and a helical field made it worse; sheared flow and flow along the field changed little.
-- **Behind a wall with resistance the ring tilts again, slowly.** The tilt grows per Alfven time by 0.26, 0.19, 0.12, 0.07 for wall times
-  (radius times thickness over resistivity) of 30, 100, 300, 1000, by about 0.01 behind a perfect wall (40 cells, the axisymmetric
-  field held by coils). That is about 5 times the square root of the resistivity in units of radius times Alfven speed. More
-  rotation delays it but does not stop it. Stretched by five powers of ten to copper, 2 m and 5 T, it would grow within
-  milliseconds. Tokamaks catch motions of that speed with controlled coils; for this ring that is not simulated.
-  - Not in the model: heat and momentum losses, ion orbits, how to drive the spin. The slow loss of flux and mass is partly the grid's.
-  - Known before: rotation at 2.4 times the sound speed does not calm a flat ring without twist (PPPL-3500), and a close shell
-    plus a fast beam calms the large modes (PPPL-4150). The combination with twist was not found in a short search.
-  - Trap: a conductor lets no electric field along its surface, so the plasma must stand still where field lines enter it. Letting it slide
-    there passed energy through the wall.
+- **Twist, a close wall and driven rotation together keep a ring calm in ideal fluid theory; none of them does alone.** It holds 43 to 47 %
+  of the strongest field pressure at the wall. Behind a wall with resistance it tilts again, slowly. See EXPERIMENTS.md.
 - **Weak 3D shaping cannot cure a tilt.** The tilt has two equal directions. A small non-axisymmetric field splits them, so
   to first order one always becomes more unstable. The cure must come from fast ions, rotation or conductors nearby.
 - **Strong 3D shaping does not help either.** Close to a line where the field vanishes, the plasma is a pinch without a

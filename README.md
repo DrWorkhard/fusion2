@@ -1,21 +1,30 @@
 # Hamming
 
-A search for stellarator designs that can be repaired after an imprecise build. The plan (in German) is
-[here](https://claude.ai/artifact/9oV1RJmNvwYQhPoUeKb49o). Findings are in [EXPERIMENTS.md](EXPERIMENTS.md),
-the principles behind all known concepts and shapes in [KNOWLEDGE.md](KNOWLEDGE.md), new ideas in [IDEAS.md](IDEAS.md).
+A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
+machine. Current work: a ring plasma without inner coils that stays calm because it is twisted, spinning and close to a wall.
+
+- [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
+- [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs
+- [IDEAS.md](IDEAS.md): every idea so far, alive and dead
+- [Plan](https://claude.ai/artifact/9oV1RJmNvwYQhPoUeKb49o), in German
 
 ```
 pip install -e .[test]
 pytest
-python scripts/evaluate_correction.py --builds 2
-python scripts/alpha_losses.py quasr_0890088 --builds 2
-python scripts/operating_point.py hot8 --builds 0 1
-python scripts/design_coils.py hot8 my_design --rounds 5 --pressure 3e5 3e5 0
 ```
 
-Calm large plasmas without coils in the middle, in ideal 3D fluid theory (needs `g++` on an x86 Linux machine):
+The spinning ring, in ideal 3D fluid theory (needs `g++` on an x86 Linux machine):
 
 ```
-python scripts/spin_ring.py --drive 1.3 --mass 2.5            # follow one spinning ring
+python scripts/spin_ring.py --drive 1.3 --mass 2.5            # follow one ring
 python scripts/breed_plasma.py result.json --minutes 60       # search for better ones
+```
+
+Stellarators (parked):
+
+```
+python scripts/operating_point.py hot8 --builds 0 1           # hot plasma, with and without building errors
+python scripts/design_coils.py hot8 my_design --rounds 5 --pressure 3e5 3e5 0
+python scripts/alpha_losses.py quasr_0890088 --builds 2       # empty field only
+python scripts/evaluate_correction.py --builds 2              # correction loops
 ```

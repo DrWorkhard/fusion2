@@ -1,116 +1,78 @@
 # Experiment log
 
-Only findings that later work depends on. Newest first. One entry per question, updated in place when the answer changes.
+Our own simulations, as far as later work depends on them. Newest first, one entry per question, updated in place when the
+answer changes. What was discarded is in the git history.
 
-## A flat temperature does not switch turbulence off, the shape does most of the work (2026-12-23)
-Fastest growing wave (unit: thermal speed over minor radius) at half the flux, 1 to 2 % average beta, for four public
-quasi-isodynamic shapes picked for good properties and one tokamak. Total gradient 3 (minor radius over decay length).
+## A ring plasma without inner coils stays calm if it is twisted, spinning and close to a wall (2026-12-25)
+Ideal 3D fluid theory. A ring plasma in a metal can, slightly twisted, kept in rotation and refuelled:
+`python scripts/spin_ring.py --drive 1.3 --mass 2.5`. "Held" is its pressure over the strongest field pressure at the wall.
+Times are in Alfven times.
 
-| Gradient in | Four stellarators | Tokamak |
-| --- | --- | --- |
-| Density only | 0.08 to 0.19 | 0.44 |
-| Half and half | 0.04 to 0.15 | 0.21 |
-| Temperature only | 0.08 to 0.12 | 0.19 |
+**It holds 43 to 47 % up to time 40, with 85 % of its trapped flux left** (72 cells, after a triple push). Each part is needed
+(48 cells, 24 Alfven times):
 
-- Pure density gradients are not better in the stellarators and clearly worse in the tokamak. Even at total gradient 1
-  they still drive weak growth (0.04 to 0.10) in all four stellarators, while the even mix shows none in three of them.
-- Known limits: linear waves only, no collisions, electrostatic, one radius, one or two field lines and 2 to 4
-  wavelengths per shape. Slow modes can be missed.
-- **Open doubt about the solver.** Two own programs with different numerics agree (growth 0.155 and 0.157 in the standard
-  tokamak case with electron mass 1/400). Spectrax-GK 1.7.0 gives 0.40 there, and its reference table for the real mass
-  is 1.1 to 2.4 times higher. With electrons that respond instantly all agree within about 15 %.
-  Resolve this before using absolute numbers. The solver is not in the repository for that reason.
+| Change | Result |
+| --- | --- |
+| None | Calm: 89 % of the flux, holds 46 % |
+| No twist, same energy of motion | Lost after 3 |
+| No rotation | Lost after 15 |
+| Rotation not driven | Tilts slowly |
+| Rotation 0.8 instead of 1.3 | Loses a third of its flux |
+| Twist 0.1; 0.43 (with double rotation) instead of 0.2 | Keeps 36 % of the flux; calm but holds only 32 % |
+| Wall at 1.2; 1.35; 1.5 plasma radii instead of 1.08 | Lost after 21; 15; 12. At 1.2 more rotation helps |
 
-## Quasi-helical shapes carry more pressure, but also need hot optimisation (2026-12-23)
-Published QUASR coil sets with 16 to 24 coils, heated with their own current at 5.7 T and 1.7 m minor radius.
+- It tips when the energy of motion falls below about a third of the heat.
+- Two or three-fold coils and a helical field made it worse. Sheared flow and flow along the field changed little.
 
-- Empty, five of five lose no alphas in 10 ms. Hot, the own current lowers the twist (it raises it in the axisymmetric
-  kind): from 1.30 to between 1.25 and 1.18 at 1.2 % beta. Surfaces tear once the twist meets 1 or 8/7.
-- With enough twist in reserve the surfaces of two 16-coil sets survive 2.0 % beta almost whole, and pressure digs the
-  magnetic well: from -4 % empty to about 0 at 2 % beta.
-- The alphas do not survive that easily: 13 and 21 % lost in 10 ms at 1.2 % beta. A few rounds of `scripts/design_coils.py`
-  on `QUASR_2527652` (16 coils, 4 periods, aspect ratio 6) brought this down to 2.2 % at 1.1 % beta.
-- Stopped there: a better stellarator, but no new kind of power plant. Continue here if a stellarator is needed after all.
+**Behind a wall with resistance it tilts again, slowly** (40 cells, the axisymmetric field held by coils). Wall time is
+radius times thickness over resistivity.
 
-## A design optimised empty can fail when hot; optimising it hot fixes this (2026-12-23)
-Plasma pressure moves the magnetic surfaces, and a quasi-axisymmetric plasma also drives its own current, which adds
-twist. Central pressure 3e5 Pa, 5.7 T, minor radius 1.7 m, 8 coils each. Alphas born at 25 % of the flux.
-Reproduce with `scripts/operating_point.py hot8`.
-
-| Design | Beta | Own current | Symmetry error at the edge, empty | hot | Lost in 10 ms |
+| Wall time | 30 | 100 | 300 | 1000 | Perfect wall |
 | --- | --- | --- | --- | --- | --- |
-| `quasr_0890088`, optimised empty | 1.2 % | 1.3 MA | 0.3 % | 1.7 % | about 15 % |
-| `hot8`, own, optimised hot | 1.1 % | 1.05 MA | 1.0 % | 0.3 % | 1 % |
+| Growth per Alfven time | 0.26 | 0.19 | 0.12 | 0.07 | about 0.01 |
 
-- `hot8` is robust: 0.3 to 1.3 % lost for all solver settings and seeds tried. Weighted by the fusion rate over all birth
-  positions it loses about 2.3 %.
-- The failure of `quasr_0890088` is certain, its size is not: 14 to 25 % depending on flux and solver settings, with half
-  of the shells torn. Pressure alone already tears it above 0.9 % beta. VMEC++ does not converge for it.
-- At 2 % beta, in a quick survey with coarse convergence, none of ten leading published designs kept good surfaces and
-  alphas: 7 to 29 % lost in 5 ms with torn surfaces, or no surfaces found. How perfect the empty field was made no
-  difference.
-- `hot8`: R = 6.9 m, 502 m of coil, 2.3 m between coil and plasma, 1.0 m between coils, 200 MN/m.
-- The optimiser is `scripts/design_coils.py`. Two other twist windows did no better:
-  0.69 to 0.90 stopped at 1.0 % beta, and 0.505 to 0.568 at 1.2 %, where the island chain at 4/7 tears the plasma.
-- The same family degrades above about 1.4 % beta: the twist climbs towards 2/3 and islands eat the edge.
-- Checks: J x B equals grad p to 0.1 % on all shells. VMEC++ agrees on beta, on the twist outside the core, and within
-  20 % on the axis shift.
+- That is about 5 times the square root of the resistivity in units of radius times Alfven speed. Stretched by five powers of
+  ten to copper, 2 m and 5 T, it would grow within milliseconds. More rotation delays it but does not stop it. Tokamaks
+  catch motions of that speed with controlled coils; for this ring that is not simulated.
 
-Limits: fixed profiles, no collisions, plasma response to coil errors frozen, start-up path not studied. The outer half
-is probably unstable by the Mercier criterion (checked on a predecessor). At this beta, `hamming/power_balance.py` gives
-only about 40 MW of fusion at 5.7 T and 300 MW at 9.2 T, where the coil forces are 2.6 times higher. Not a power plant yet.
+Limits: no heat or momentum losses, no ion orbits, no answer yet on how to drive the spin. The slow loss of flux and mass is partly the
+grid's. A check with a second, independent code is under way.
 
-## A hot 8-coil plasma tolerates 5 to 10 cm coil errors if the coils are realigned (2026-12-23)
-`hot8` at the operating point above, random coil errors, then the coils moved rigidly. "Surveyed": best geometric fit.
-"Realigned": the field inside the plasma is matched as well as possible, with moves of up to 24 cm. Mean loss of alphas
-born at 25 % of the flux. Reproduce with `scripts/operating_point.py hot8 --error 0.05 --builds 0 1 2 3 4 5`.
+Known before: rotation at 2.4 times the sound speed does not calm a flat ring without twist (PPPL-3500); a close shell plus
+a fast beam calms the large modes (PPPL-4150). The combination with twist was not found in a short search.
 
-| Coil error, builds | Surveyed, 10 ms | Realigned, 10 ms | Surveyed, 30 ms | Realigned, 30 ms |
+Trap: a conductor lets no electric field along its surface, so the plasma must stand still where field lines enter it. Letting it
+slide there passes energy through the wall.
+
+## Stellarators: what we would start from if we needed one (2026-12-22 to 23)
+Parked, because a better stellarator is not a new kind of power plant (see the bar in [IDEAS.md](IDEAS.md)).
+Alphas are born at 25 % of the flux, 5.7 T, minor radius 1.7 m.
+
+**Optimise the hot plasma, not the empty field.** Pressure moves the magnetic surfaces and the plasma's own current changes the
+twist. Reproduce with `scripts/operating_point.py hot8`.
+
+| Design, 8 coils | Beta | Symmetry error at the edge, empty | hot | Alphas lost in 10 ms |
 | --- | --- | --- | --- | --- |
-| none | 1.0 % | | 2.3 % | |
-| 5 cm (0.7 % of R), 6 | 5.5 % | 2.4 % (worst 3.7 %) | 12 % | 5.6 % (worst 8.7 %) |
-| 10 cm (1.4 % of R), 5 | 17 % | 5.1 % (worst 7.3 %) | not run | not run |
+| `quasr_0890088`, optimised empty | 1.2 % | 0.3 % | 1.7 % | about 15 % (14 to 25 % by solver settings) |
+| `hot8`, own, optimised hot with `scripts/design_coils.py` | 1.1 % | 1.0 % | 0.3 % | 1 % |
 
-- Realignment is known (Wechsung et al. 2022, for errors of 0.1 % of R). New here are the hot plasma and the large errors.
-- Aiming the realignment at the bounce action of trapped alphas is not better than matching the field: 3.1 % against
-  2.8 % lost in five builds. Dropped.
-- Assumed: exactly measured coil shapes, and a plasma that does not respond to the errors.
+- `hot8`: R = 6.9 m, 2.3 m between coil and plasma, about 40 MW of fusion at 5.7 T, 300 MW at 9.2 T. Above 1.4 % beta islands eat
+  the edge. At 2 % beta none of ten leading published designs kept good surfaces and alphas (quick survey).
+- Quasi-helical sets with 16 coils keep their surfaces up to 2 % beta, but lose 13 to 21 % of the alphas until they too are
+  optimised hot (then 2.2 %).
 
-## Flat, strongly twisted ribbons keep their alphas despite 5 to 10 cm coil errors (2026-12-23)
-About 500 published coil sets, scaled to a minor radius of 1.7 m and 5.7 T, each with random coil errors and then
-surveyed. Share of alphas (born at 25 % of the flux) lost within 5 ms, 200 to 300 alphas and 2 to 3 builds per point.
-Reproduce with `scripts/alpha_losses.py quasr_0890088`.
+**Flat, strongly twisted shapes forgive building errors.** With coils 5 cm off (0.7 % of R) `hot8` loses 5.5 % of its alphas in
+10 ms, or 2.4 % if the coils are moved rigidly to match the field; with 10 cm 17 and 5.1 %. Systematic errors are
+not forgiven. Realignment is known (Wechsung et al. 2022, for smaller errors).
 
-| Design | Coils | R [m] | Perfect | 5 cm | 10 cm |
-| --- | --- | --- | --- | --- | --- |
-| `quasr_0890088`, quasi-axisymmetric, transform 0.7 | 8 | 8.4 | 0 % | 1 % | 4 % |
-| Reference design of the first study | 16 | 10.1 | 13 % | not run | 24 % |
+**Correction loops add little.** Aimed at the harmful error they cut it from 0.15 to 0.05 % of the field
+(`scripts/evaluate_correction.py`, reference design), but in a shape that forgives errors they are not needed. Choosing the loops
+cleverly is no better than choosing them at random.
 
-- Quasi-axisymmetric shapes need a transform of 0.6 or more, which comes with a mean elongation above 4.
-- Quasi-helical shapes with 4 to 5 periods and quasi-isodynamic shapes with 3 periods can be as tolerant, but need 16
-  to 48 coils and are larger.
-- Random errors are forgiven, systematic ones are not: coils simplified in the usual way lose 25 % with the same plasma.
-- A symmetry error computed from the plasma edge alone misleads. The coils themselves must be traced.
+**A flat temperature does not switch turbulence off.** In four quasi-isodynamic shapes waves grow at 0.08 to 0.19 (thermal
+speed over minor radius) with a pure density gradient and 0.08 to 0.12 with a pure temperature gradient; the shape does most
+of the work. Open doubt: in the standard tokamak case with heavy electrons (ion mass over 400)
+Spectrax-GK gives 2.5 times the growth of our solver, so ours is not in the repository.
 
-Limits: empty field (see the entry above, the plasma changes the ranking), no collisions, 5 ms instead of the full slowing-down time. Open problem: large coil forces, about
-390 MN/m with 8 coils.
-
-## Choosing correction loops cleverly does not help (2026-12-22)
-Greedy selection from the 72 loops that clear the main coils is no better than random selection. Loop count and loop
-strength trade against each other: 24 loops at a 10 % limit match 96 loops at 2 %. Linear model, one design, one loop
-size, selected on 4 builds and tested on 4. Consequence: look for gains in the plasma shape, not in the loops.
-
-## Aimed correction repairs most of the harmful error (2026-12-22)
-Reference design with coil errors of 0.3 % of R per axis and correlation length 0.25. Median long-wave symmetry error
-over 8 builds, in percent of the field. Reproduce with `scripts/evaluate_correction.py`.
-
-| State | Fitted surfaces | Held-out surfaces |
-| --- | --- | --- |
-| As built | 0.24 | 0.26 |
-| Surveyed | 0.14 | 0.15 |
-| Surveyed, conventional correction (normal field) | 0.11 | 0.12 |
-| Surveyed, aimed correction | 0.033 | 0.054 |
-| Perfect coils | 0.016 | 0.038 |
-
-An independent method (`hamming/boozer_check.py`) agrees within 10 %. Limits: vacuum field, near-ideal measurement, no
-alpha losses yet, and the ripple of the single coils (0.11 %) is not corrected. Most loops run at their current limit.
+Limits of all entries: fixed profiles, no collisions, plasma response to coil errors frozen. The outer half of `hot8` is probably
+unstable by the Mercier criterion (checked on a predecessor).
