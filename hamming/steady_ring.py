@@ -14,7 +14,7 @@ from hamming.spinning_ring import CALM, FLOOR, SpinningRing, fourfold
 # towards a line from pitch_edge to pitch_centre and gets part of the way. The spin is spin_edge in the outer fifth and rises to spin_centre:
 # the sliding layers calm fine ripples and most large deformations.
 STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.09, "f_hollow": 0.98, "height": 0.65, "length": 0.45,
-          "rotation": -1.3, "heat": 2.4, "mass": 2.53, "spin_edge": -0.6, "spin_centre": -0.9, "pitch_edge": 0.60, "pitch_centre": 1.0}
+          "rotation": -1.3, "heat": 2.4, "mass": 2.53, "spin_edge": -0.65, "spin_centre": -1.05, "pitch_edge": 0.60, "pitch_centre": 1.0}
 STEP = 0.05
 STIFF = 0.2         # depth of the outer layer that turns like a solid body
 POLOIDAL = 1.05     # share of the starting flux that is held

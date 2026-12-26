@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A ring whose core spins faster than its edge holds 40 % pressure but still needs two controllers (2026-12-26)
+## A ring whose core spins faster than its edge holds 33 to 38 % pressure with two controllers (2026-12-26)
 Ideal fluid theory, same can as in the next entry. What leaks away is restored: fuel, heat, spin, trapped flux and pitch. That stands for
 fuelling, current drive and beams. "Coil" is the pressure over the strongest field pressure at the wall, which decides the cost. Pitch: turns the
 short way per turn the long way. Spin in radians per Alfven time; times in Alfven times. `python scripts/steady_ring.py run --cells 64`
@@ -30,14 +30,20 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
 - **A flatter or a taller can is worse.** At 0.77 and 1.15 times the height, 36 to 39 % and spin 0.6 to 0.9, tilt and oval grow at 0.15 to 0.29 after 20 Alfven
   times.
 - **A pitch above 0.6 everywhere** removes the layer at 1/2 where the oval lives.
-- **After a kick of 2 %** the ring in bold keeps its pressure for 100 Alfven times without a controller. Oval and triangle vanish, the tilt creeps
-  from 1.6 to 2.6 %. A gentle controller for the tilt is still needed.
-- **96 cells:** all 11 layers are calm too. In the 3D run, kicked and with the controller for the tilt, the tilt falls from 0.6 to 0.1 % in 65 Alfven
-  times, but the oval comes back at 0.05 per Alfven time, from 0.04 to 0.2 %. A controller for the oval, taught at 64 cells, does not stop it: 0.5 %
-  after 40 more. Coil is only 33 % there, with the same pressure, because the field peaks at one spot of the lid.
-- **Faster spin, 0.65 to 1.05:** at 96 cells everything falls for 20 Alfven times, then the tilt grows at 0.1, from 0.01 to 0.07 % at 40; the oval at 0.03. With more
-  heat it holds 43 % at 64 cells, where tilt and oval then grow at 0.06. So more spin alone does not replace the controllers.
-- **Second code** (32 cells, no controller): the pressure holds for 40 Alfven times. The oval grows to 0.6 % and stops there, the tilt rises to 0.3 % at the end.
+- **With spin 0.65 to 1.05 and both controllers, after a kick of 2 %** (`run --model model.npz`, controllers taught on this ring):
+
+  | Cells | Coil | Time | What happens |
+  | --- | --- | --- | --- |
+  | 64 | 38 % | 90 | tilt 0.2 to 0.3 %, oval and triangle 0.02 %, pressure constant |
+  | 96, no controller | 33 % | 45 | ripples calm in all 11 layers; oval and triangle small, tilt creeps from 0.3 to 1.3 % |
+  | 96, then both switched on | 33 % | 55 | tilt falls to 0.3 to 0.5 %, oval 0.4 %, but the triangle, which has no controller, creeps from 0.1 to 0.8 % |
+  | 96, then pitch 0.73 at the edge | 29 % | 35 | without a layer at 2/3 the triangle stops at 0.7 %; tilt and oval move between 0.3 and 1 % |
+
+  In these 135 Alfven times at 96 cells the pressure changes only with the pitch. Coil is lower there because the field peaks at one spot of the lid.
+- **With spin 0.6 to 0.9 the controllers are not enough at 96 cells:** the tilt stays below 1 %, but the oval creeps to 0.9 % in 100 Alfven times.
+- **More pressure ripples the edge.** At 43 % and spin 0.65 to 1.05 the outer two layers grow at 0.06 to 0.11.
+- **Second code** (32 cells, no controller): the pressure holds for 40 Alfven times at spin 0.6 to 0.9 (oval 0.6 %, tilt 0.3 %) and for 32 so far at 0.65 to 1.05
+  (tilt 0.4 %, triangle 0.5 %, both still growing at 0.05 to 0.1). Too coarse to settle more.
 - **Known elsewhere:** sheared rotation stops tilt and oval in a spheromak experiment and its simulation
   ([2025](https://iopscience.iop.org/article/10.1088/1361-6587/ada1f9), which gives no pressure), and calms ripples in tokamaks
   ([OSTI 42829](https://www.osti.gov/biblio/42829) a). Rings without spin: over 10 % in theory with a dented can
@@ -46,7 +52,8 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
 **What it does not show.** No orbits, no turbulence, a perfectly conducting wall at 1.08 radii, the second code only on a coarse grid. How profiles and spin could be
 held, and at what power, is assumed. A spin that rises inwards needs a push in the core: beams, or momentum that flows inwards by itself as in tokamaks.
 
-**Price** of a deuterium-only plant at 40 %; the motion is 22 % of the heat. A D-T steam plant costs 78 dollars per MWh. Spin at 0.2 dollars per W, as
+**Price** of a deuterium-only plant at 40 %, for a motion of 22 % of the heat (spin 0.6 to 0.9). At 0.65 to 1.05 it is 29 %, which costs about
+85 instead of 65 dollars (interpolated) and makes the first column impossible. A D-T steam plant costs 78 dollars per MWh. Spin at 0.2 dollars per W, as
 for a voltage at the edge; beams cost ten times that.
 
 | Momentum stays, compared with heat | as long (usual) | twice as long | five times as long | no spin needed |
