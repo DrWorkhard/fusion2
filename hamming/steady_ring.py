@@ -14,16 +14,18 @@ from hamming.spinning_ring import CALM, FLOOR, SpinningRing, fourfold
 # towards a line from pitch_edge to pitch_centre and gets part of the way. The spin is spin_edge in the outer fifth and rises to spin_centre:
 # the sliding layers calm fine ripples and most large deformations.
 STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.09, "f_hollow": 0.98, "height": 0.65, "length": 0.45,
-          "rotation": -1.3, "heat": 2.4, "mass": 2.53, "spin_edge": -0.65, "spin_centre": -1.05, "pitch_edge": 0.60, "pitch_centre": 1.0}
+          "rotation": -1.3, "heat": 2.4, "mass": 2.53, "spin_edge": -0.65, "spin_centre": -1.05, "pitch_edge": 0.60, "pitch_centre": 0.8}
 STEP = 0.05
 STIFF = 0.2         # depth of the outer layer that turns like a solid body
 POLOIDAL = 1.05     # share of the starting flux that is held
 PITCH_RATE = 0.1    # largest relative change per Alfven time that the drive of the pitch makes
 DEPTHS = (0, 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1)   # from the edge of the closed surfaces to their centre
 PRESSURE = (0.5, 0.8, 0.8, 0.8, 0.8, 0.95, 1.1, 1.25, 1.4, 1.5, 1.55, 1.55)   # held there, relative; density is even
-FOLDS = {"tilt": 1, "oval": 2}                                 # waves around the axis; one controller for each
-COILS = {"tilt": ("transverse", "slanted"), "oval": ("stretching", "twisting")}   # what the controller can do
-PUSHES = {"tilt": ("tilt", "shift"), "oval": ("stretch", "twist")}                # what else it is taught
+FOLDS = {"tilt": 1, "oval": 2, "triangle": 3}                                # waves around the axis; one controller for each
+COILS = {"tilt": ("transverse", "slanted"), "oval": ("stretching", "twisting"),
+         "triangle": ("pressing", "wringing")}                                    # what the controller can do
+PUSHES = {"tilt": ("tilt", "shift"), "oval": ("stretch", "twist"), "triangle": ("press", "wring")}   # what else it is taught
+ORDER = {"tilt": 12, "oval": 12, "triangle": 8}                              # of the linear model; higher ones find a triangle that is not there
 
 
 class SteadyRing(SpinningRing):
@@ -164,7 +166,7 @@ class SteadyRing(SpinningRing):
     # --- what the controller sees and does ------------------------------------------------------------------------------------------
     def _make_coils(self):
         """Currents in the metal wall. `transverse` makes the uniform field (1, 0, 0), `slanted` (z, 0, x), `stretching` (x, -y, 0),
-        `twisting` one that also changes sign with z. Each comes in two directions."""
+        `twisting` one that also changes sign with z; `pressing` and `wringing` are the same with three waves. Each comes in two directions."""
         metal, on = self.box.sink < 0, []
         for c in range(3):
             q = np.zeros([n + (i != c) for i, n in enumerate(metal.shape)], bool)
@@ -175,14 +177,17 @@ class SteadyRing(SpinningRing):
                     at[a], at[b] = slice(i, metal.shape[a] + i), slice(j, metal.shape[b] + j)
                     q[tuple(at)] |= metal
             on.append(q)
-        (x0, y0, z0), (x1, y1, z1), (x2, y2, _) = [self.box.edges(c) for c in range(3)]
-        curl = self.box.curl
+        (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = [self.box.edges(c) for c in range(3)]
+        curl, cube = self.box.curl, (x2 + 1j * y2) ** 3 / 3 * on[2]
+        none = [0 * x0, 0 * x1]
         self.coils = {
             "transverse": (curl([0 * x0, 0 * x1, y2 * on[2]]), curl([0 * x0, 0 * x1, -x2 * on[2]])),
             "slanted": (curl([0 * x0, (x1 ** 2 - z1 ** 2) / 2 * on[1], 0 * x2]), curl([-(y0 ** 2 - z0 ** 2) / 2 * on[0], 0 * x1, 0 * x2])),
             "stretching": (curl([0 * x0, 0 * x1, x2 * y2 * on[2]]), curl([0 * x0, 0 * x1, (y2 ** 2 - x2 ** 2) / 2 * on[2]])),
             "twisting": (curl([(y0 ** 3 / 3 - y0 * z0 ** 2) * on[0], (x1 ** 3 / 3 - x1 * z1 ** 2) * on[1], 0 * x2]),
-                         curl([(x0 * z0 ** 2 - x0 * y0 ** 2 / 2) * on[0], (x1 ** 2 * y1 / 2 - y1 * z1 ** 2) * on[1], 0 * x2]))}
+                         curl([(x0 * z0 ** 2 - x0 * y0 ** 2 / 2) * on[0], (x1 ** 2 * y1 / 2 - y1 * z1 ** 2) * on[1], 0 * x2])),
+            "pressing": (curl([*none, cube.imag]), curl([*none, -cube.real])),
+            "wringing": (curl([*none, z2 * cube.imag]), curl([*none, -z2 * cube.real]))}
 
     def push(self, coil, amount):
         """Change the current of a coil set by `amount` (complex, in units of the field at the wall)."""
@@ -217,12 +222,14 @@ class SteadyRing(SpinningRing):
             return self.tilt_and_shift()
         x, y, z = self.box.cells
         p = np.maximum(pressure(self.u, self.b) - FLOOR, 0) * self.core
-        p = p / p.sum() * (x + 1j * y) ** 2
+        p = p / p.sum() * (x + 1j * y) ** FOLDS[kind]
         return np.array([p.sum() / 0.3, (p * z).sum() / 0.1])
 
     def shove(self, name, speed):
         x, y, z = self.box.cells
-        v = {"tilt": (z, 0 * x, -x), "shift": (1 + 0 * x, 0 * x, 0 * x), "stretch": (x, -y, 0 * x), "twist": (2 * x * z, -2 * y * z, x * x - y * y)}[name]
+        w = (x + 1j * y) ** 2
+        v = {"press": (w.real, -w.imag, 0 * x), "wring": (z * w.real, -z * w.imag, (w * (x + 1j * y)).real / 3),
+             "tilt": (z, 0 * x, -x), "shift": (1 + 0 * x, 0 * x, 0 * x), "stretch": (x, -y, 0 * x), "twist": (2 * x * z, -2 * y * z, x * x - y * y)}[name]
         v = speed * np.exp(-2 * (x * x + y * y + z * z)) * np.stack(v)
         self.u = self.u.copy()
         self._change(self.u[0] * v)
@@ -279,9 +286,10 @@ def linear_model(responses, order=12):
 
 
 class Controller:
-    """Linear-quadratic regulator with a Kalman filter. A high `noise` makes it gentle."""
+    """Linear-quadratic regulator with a Kalman filter. A high `noise` makes it gentle. `drift` is how much a growing deformation may stray from
+    the model: without it the controller fails as soon as the deformation turns 0.1 per Alfven time faster or slower than taught."""
 
-    def __init__(self, responses, noise=3.0, effort=10.0, order=12, limit=0.15):
+    def __init__(self, responses, noise=3.0, drift=10.0, effort=10.0, order=12, limit=0.15):
         a, b, c = linear_model(responses, order)
         dt, n, k, seen = EVERY * STEP, len(a), 2, 5
         c_seen, c_wanted = c[:seen], np.concatenate([c[seen:], np.zeros((len(c) - seen, k))], 1)
@@ -291,6 +299,9 @@ class Controller:
         x = solve_discrete_are(a_all, b_all, cost, weight)
         self.gain = np.linalg.solve(weight + b_all.conj().T @ x @ b_all, b_all.conj().T @ x @ a_all)
         shaken = (b[:, k:] @ b[:, k:].conj().T + 0.09 * b[:, :k] @ b[:, :k].conj().T) * dt + 1e-6 * np.eye(n)
+        turns, modes = np.linalg.eig(a)
+        strays = drift * modes[:, np.log(abs(turns)) > 0.02 * dt]
+        shaken = shaken + strays @ strays.conj().T * dt
         y = solve_discrete_are(a.conj().T, c_seen.conj().T, shaken, noise ** 2 * np.eye(seen))
         self.filter = y @ c_seen.conj().T @ np.linalg.inv(c_seen @ y @ c_seen.conj().T + noise ** 2 * np.eye(seen))
         self.a, self.b, self.c, self.limit = a, b[:, :k], c_seen, limit

@@ -15,7 +15,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from hamming.ripples import growth, surfaces  # noqa: E402
-from hamming.steady_ring import COILS, EVERY, PUSHES, STEADY, STEP, Controller, SteadyRing, response
+from hamming.steady_ring import COILS, EVERY, ORDER, PUSHES, STEADY, STEP, Controller, SteadyRing, response
 
 
 def settled(genes, cells, time):
@@ -63,7 +63,7 @@ def main():
     controllers = {}
     if args.model:
         with np.load(args.model) as d:
-            controllers = {kind: Controller([d[kind + "_" + c] for c in COILS[kind] + PUSHES[kind]]) for kind in COILS}
+            controllers = {kind: Controller([d[kind + "_" + c] for c in COILS[kind] + PUSHES[kind]], order=ORDER[kind]) for kind in COILS}
     for name, share in (("tilt", 1), ("shift", 0.5), ("stretch", 0.5)):
         ring.shove(name, share * args.kick)
     most = 0.0

@@ -98,7 +98,7 @@ def surfaces(ring):
 
 
 def growth(surface, spin, spin_slope=0.0):
-    """Growth rate of the fastest ripple; at or below zero: calm. spin: of this surface; spin_slope: its change per unit of depth.
+    """Growth rate of the fastest ripple; at or below zero: calm, -inf: torn apart at once. spin: of this surface; spin_slope: its change per unit of depth.
 
     Without a slope the place where the ripple stands upright matters, so that each quarter of the turn is tried; with one it wanders.
     """
@@ -161,6 +161,8 @@ def follow(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
             state = np.roll(state, shift, 1)
             (state[:, :shift] if shift > 0 else state[:, shift:])[:] = 0
         size = np.sqrt((((state[0] ** 2 + state[1] ** 2 * density) * dot(e0, e0)) + state[3] ** 2 * b2 * density).sum())
+        if not size > 1e-6:   # torn apart by the sliding layers faster than it can follow the field
+            return -np.inf
         sizes.append(np.log(size))
         state /= size
     return np.mean(sizes[periods // 2:]) / period

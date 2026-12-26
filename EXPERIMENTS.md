@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A ring whose core spins faster than its edge holds 33 to 38 % pressure with two controllers (2026-12-26)
+## A ring whose core spins faster than its edge holds 37 to 41 % pressure; on the finest grid oval and triangle still grow slowly (2026-12-26)
 Ideal fluid theory, same can as in the next entry. What leaks away is restored: fuel, heat, spin, trapped flux and pitch. That stands for
 fuelling, current drive and beams. "Coil" is the pressure over the strongest field pressure at the wall, which decides the cost. Pitch: turns the
 short way per turn the long way. Spin in radians per Alfven time; times in Alfven times. `python scripts/steady_ring.py run --cells 64`
@@ -20,6 +20,8 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
 | 0.6 to 0.9 | 0.35 to 0.83 | 45 % | calm | calm / 0.09 / calm |
 | **0.6 to 0.9** | **0.63 to 0.96** | **39 %** | **calm in all 11 layers** | **0.02 / calm / calm** |
 | 0.65 to 1.05 | 0.63 to 0.94 | 38 % | calm in all 11 layers | none above 0.01 |
+| **0.65 to 1.05** | **0.63 to 0.78** | **41 %** | **calm** | **0.03 / 0.07 / 0.03** |
+| the same, pressure even inside a depth of 0.35 | 0.63 to 0.76 | 38 % | 0.2 to 0.3 in the outer two layers | none above 0.01 |
 | 0.3 to 0.6 or 0.4 to 0.7 | 0.63 to 0.96 | 36 to 40 % | calm but for one layer | 0.15 / 0 / 0.13 |
 | 0.2 to 0.6, rising from the edge on | 0.63 to 0.95 | 40 % | calm | 0.3 / 0.07 to 0.6 / 0.3, half the pressure lost |
 
@@ -30,20 +32,28 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
 - **A flatter or a taller can is worse.** At 0.77 and 1.15 times the height, 36 to 39 % and spin 0.6 to 0.9, tilt and oval grow at 0.15 to 0.29 after 20 Alfven
   times.
 - **A pitch above 0.6 everywhere** removes the layer at 1/2 where the oval lives.
-- **With spin 0.65 to 1.05 and both controllers, after a kick of 2 %** (`run --model model.npz`, controllers taught on this ring):
+- **A pitch well below 1 in the core** (0.78 to 0.85 instead of 0.94) stops the tilt and raises the coil at 96 cells from 33 to 37 %, since the field no
+  longer peaks at one spot of the lid. Near 1 tilt, oval and triangle all sit deep in the ring.
+- **After a kick of 2 %, spin 0.65 to 1.05:**
 
-  | Cells | Coil | Time | What happens |
-  | --- | --- | --- | --- |
-  | 64 | 38 % | 90 | tilt 0.2 to 0.3 %, oval and triangle 0.02 %, pressure constant |
-  | 96, no controller | 33 % | 45 | ripples calm in all 11 layers; oval and triangle small, tilt creeps from 0.3 to 1.3 % |
-  | 96, then both switched on | 33 % | 55 | tilt falls to 0.3 to 0.5 %, oval 0.4 %, but the triangle, which has no controller, creeps from 0.1 to 0.8 % |
-  | 96, then pitch 0.73 at the edge | 29 % | 35 | without a layer at 2/3 the triangle stops at 0.7 %; tilt and oval move between 0.3 and 1 % |
+  | Cells | Core pitch | Controllers | Coil | Time | What happens |
+  | --- | --- | --- | --- | --- | --- |
+  | 64 | 0.94 | tilt, oval | 38 % | 90 | all below 0.3 % |
+  | 64 | 0.78 | tilt, oval, triangle | 41 % | 135 | tilt 0.2 %, triangle 0.02 %, oval held at 0.1 % |
+  | 96 | 0.93 | tilt, oval | 33 % | 100 | tilt falls from 1.3 to 0.5 %, triangle grows to 0.8 % |
+  | 96 | 0.93 | all three | 33 % | 90 | oval grows to 3 %, triangle 1.8 % |
+  | 96 | 0.85 | all three, oval taught at 96 cells | 37 % | 55 | oval held at 0.5 to 0.8 %, tilt 0.5 %, triangle grows at 0.07 to 2.3 % |
 
-  In these 135 Alfven times at 96 cells the pressure changes only with the pitch. Coil is lower there because the field peaks at one spot of the lid.
-- **With spin 0.6 to 0.9 the controllers are not enough at 96 cells:** the tilt stays below 1 %, but the oval creeps to 0.9 % in 100 Alfven times.
-- **More pressure ripples the edge.** At 43 % and spin 0.65 to 1.05 the outer two layers grow at 0.06 to 0.11.
-- **Second code** (32 cells, no controller): the pressure holds for 40 Alfven times at spin 0.6 to 0.9 (oval 0.6 %, tilt 0.3 %) and for 38 at 0.65 to 1.05
-  (tilt 0.7 %, still growing at 0.1; triangle 0.6 %). Too coarse to settle more, and the pitch at the edge sinks to 0.46 there.
+  The pressure held in every run. No controller has held the triangle at 96 cells.
+- **Without controllers at 96 cells:** core pitch 0.85: tilt calm, oval 0.07, triangle 0.06. With even pressure inside: tilt 0.05 to 0.09, oval 0.01 to 0.04, triangle 0.05.
+- **How a controller fails:** it pushes at the wrong moment. The deformations turn at 0.77 per Alfven time and wave (tilt 0.8, oval 1.4 to 1.5, triangle 2.3), and an
+  error of 0.1 in that speed was enough. Now 0.4 is allowed (`drift` in `Controller`). A model taught at 64 cells is a quarter turn wrong for the oval at 96, so
+  teach on the grid that is tested. The triangle answers to the coils only weakly: holding 2.6 % would take 7 to 15 % of the field at the wall. In a plant
+  the oval turns at about 600 kHz, so the coils must sit inside the metal wall.
+- **Does not help:** more heat (43 %: the outer two layers ripple), spin 0.75 to 1.2 (oval 0.07 as before), spin 0.65 to 1.35 (calmer, but the motion is 40 % of the heat),
+  a spin that rises from the edge on (tilt 0.15).
+- **Second code** (32 cells, no controller): the pressure holds for 40 Alfven times at spin 0.6 to 0.9 (oval 0.6 %, tilt 0.3 %) and at 0.65 to 1.05 (tilt 0.9 %, still
+  growing at 0.1; triangle 0.5 %). Too coarse to settle more, and the pitch at the edge sinks to 0.46 there.
 - **Known elsewhere:** sheared rotation stops tilt and oval in a spheromak experiment and its simulation
   ([2025](https://iopscience.iop.org/article/10.1088/1361-6587/ada1f9), which gives no pressure), and calms ripples in tokamaks
   ([OSTI 42829](https://www.osti.gov/biblio/42829) a). Rings without spin: over 10 % in theory with a dented can

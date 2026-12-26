@@ -2,8 +2,8 @@
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge; in simulation it
-holds 33 to 38 % pressure with two gentle controllers, calm down to the finest ripples. The cost of the spin and a check with a second code on a fine grid
-are still open. All others are recorded with the reason why they failed.
+holds 37 to 41 % pressure, calm down to the finest ripples. On the finest grid an oval and a triangle still grow slowly. The cost of the spin and a check with a
+second code on a fine grid are open too. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs

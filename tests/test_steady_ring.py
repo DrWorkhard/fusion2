@@ -1,14 +1,17 @@
 import numpy as np
+import pytest
 
 from hamming.steady_ring import COILS, EVERY, POLOIDAL, STEADY, STEP, Controller, SteadyRing
 
 
-def test_controller_learns_from_responses_and_stops_a_growing_mode():
-    """A mode that grows and turns, seen and pushed only through the wall."""
-    turn = np.exp((0.2 - 0.3j) * EVERY * STEP)
-    hit, seen = np.array([1, 0.5j, 1, 0.7]), np.array([1, 0.5, 0.2j, 0, 0.3, 1, 0.5])
+@pytest.mark.parametrize("faster", (-0.3, 0, 0.3))
+def test_controller_learns_from_responses_and_stops_a_growing_mode(faster):
+    """A mode that grows and turns, seen and pushed only through the wall; it may turn faster or slower than taught."""
+    turn = np.exp((0.1 - 1.5j) * EVERY * STEP)
+    hit, seen = np.array([0.05, 0.02j, 0.02, 0.01]), np.array([1, 0.5, 0.2j, 0, 0.3, 1, 0.5])
     grown = turn ** np.arange(160)
-    controller = Controller([h * grown[:, None] * seen for h in hit], noise=1, order=3)
+    controller = Controller([h * grown[:, None] * seen for h in hit], order=3)
+    turn *= np.exp(1j * faster * EVERY * STEP)
     x, peak = 0.01, 0
     for _ in range(1000):
         x = turn * (x + hit[:2] @ controller.act(x * seen[:5]))
