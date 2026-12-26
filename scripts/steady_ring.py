@@ -1,8 +1,9 @@
-"""Hold a spinning plasma ring in a steady state with a controller that sees only the field at the wall.
+"""Hold a spinning plasma ring in a steady state with two controllers that see only the field at the wall, one against the
+tilt and one against the oval.
 
-  python scripts/steady_ring.py learn model.npz                      # teach the controller, 10 minutes on 4 cores
-  python scripts/steady_ring.py run --model model.npz                # follow the ring with it
-  python scripts/steady_ring.py run                                  # without it
+  python scripts/steady_ring.py learn model.npz                      # teach the controllers, 20 minutes on 4 cores
+  python scripts/steady_ring.py run --model model.npz                # follow the ring with them
+  python scripts/steady_ring.py run                                  # without them
   python scripts/steady_ring.py run --model model.npz --cells 64 spin=-0.5
 """
 import argparse
@@ -27,10 +28,10 @@ def settled(genes, cells, time):
 
 
 def one_response(job):
-    genes, cells, start, cause = job
+    genes, cells, start, kind, cause = job
     ring = SteadyRing(genes, cells)
     ring.load(start)
-    return response(ring, cause)
+    return response(ring, kind, cause)
 
 
 def main():
@@ -49,19 +50,19 @@ def main():
         with tempfile.TemporaryDirectory() as folder, Pool(4) as pool:
             start = os.path.join(folder, "start.npz")
             ring.save(start)
-            causes = COILS + PUSHES
-            np.savez([x for x in args.rest if "=" not in x][0], **dict(zip(causes, pool.map(one_response, [(genes, args.cells, start, c) for c in causes]))))
+            jobs = [(genes, args.cells, start, kind, cause) for kind in COILS for cause in COILS[kind] + PUSHES[kind]]
+            np.savez([x for x in args.rest if "=" not in x][0], **dict(zip([job[-2] + "_" + job[-1] for job in jobs], pool.map(one_response, jobs, 1))))
         return
-    controller = None
+    controllers = {}
     if args.model:
         with np.load(args.model) as d:
-            controller = Controller([d[c] for c in COILS + PUSHES])
-    ring.shove("tilt", args.kick)
-    ring.shove("shift", args.kick / 2)
+            controllers = {kind: Controller([d[kind + "_" + c] for c in COILS[kind] + PUSHES[kind]]) for kind in COILS}
+    for name, share in (("tilt", 1), ("shift", 0.5), ("stretch", 0.5)):
+        ring.shove(name, share * args.kick)
     most = 0.0
     while ring.time < args.time - 1e-6:
-        if controller:
-            for coil, change in enumerate(controller.act(ring.probes())):
+        for kind, controller in controllers.items():
+            for coil, change in zip(COILS[kind], controller.act(ring.probes(kind))):
                 ring.push(coil, change)
             most = max(most, abs(controller.current).max())
         for _ in range(EVERY):
@@ -70,7 +71,7 @@ def main():
             now = ring.measure()
             flux, held = ring.score(now)
             print(f"t {ring.time:4.0f}  trapped flux {flux:.2f}  held {held:.3f}  over coil field {now['net'] / now['coil']:.3f}  motion/heat {ring.motion_share():.2f}"
-                  f"  control field {most:.4f}  pitch {' '.join(f'{q:.2f}' for q in ring.pitch()[1][::5])}  modes n=1-5", *[f"{m:.3f}" for m in now["modes"]], flush=True)
+                  f"  control field {most:.4f}  pitch {' '.join(f'{q:.2f}' for q in ring.pitch()[1][::5])}  modes n=1-5", *[f"{m:.4f}" for m in now["modes"]], flush=True)
             most = 0.0
             if flux < 0.6 or now["modes"][0] > 0.4:
                 print("lost")
