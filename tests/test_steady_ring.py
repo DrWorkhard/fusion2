@@ -1,0 +1,33 @@
+import numpy as np
+
+from hamming.steady_ring import EVERY, STEADY, STEP, Controller, SteadyRing
+
+
+def test_controller_learns_from_responses_and_stops_a_growing_mode():
+    """A mode that grows and turns, seen and pushed only through the wall."""
+    turn = np.exp((0.2 - 0.3j) * EVERY * STEP)
+    hit, seen = np.array([1, 0.5j, 1, 0.7]), np.array([1, 0.5, 0.2j, 0, 0.3, 1, 0.5])
+    grown = turn ** np.arange(160)
+    controller = Controller([h * grown[:, None] * seen for h in hit], noise=1, order=3)
+    x, peak = 0.01, 0
+    for _ in range(1000):
+        x = turn * (x + hit[:2] @ controller.act(x * seen[:5]))
+        peak = max(peak, abs(x))
+    assert peak < 0.05 and abs(x) < 1e-3
+
+
+def test_ring_is_held_and_coils_and_symmetry_do_what_they_say():
+    ring = SteadyRing(STEADY, 30)
+    before = ring.start
+    while ring.time < 5 - 1e-6:
+        ring.step()
+    now = ring.measure()
+    np.testing.assert_allclose(now["heat"], STEADY["heat"] * before["heat"], rtol=0.03)
+    np.testing.assert_allclose(now["mass"], STEADY["mass"], rtol=0.02)
+    assert ring._poloidal_flux().min() < 0.93 * ring.poloidal
+    ring.make_round()
+    assert max(np.array(ring.measure()["modes"])[[0, 1, 2, 4]]) < 1e-6 and abs(ring.probes()).max() < 1e-6
+    ring.push(0, 0.1 + 0j)
+    for _ in range(8):
+        ring.step()
+    assert abs(ring.probes()).max() > 1e-4

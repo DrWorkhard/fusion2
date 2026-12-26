@@ -1,7 +1,8 @@
 # Hamming
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
-machine. None found yet; every candidate so far is recorded with the reason why it failed.
+machine. None found yet. The best candidate is a spinning plasma ring that a controller keeps from tilting; it holds high pressure in
+simulation but costs too much to spin. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs
@@ -16,7 +17,9 @@ pytest
 The spinning ring, in ideal 3D fluid theory (needs `g++` on an x86 Linux machine):
 
 ```
-python scripts/spin_ring.py --drive 1.3 --mass 2.5            # follow one ring
+python scripts/steady_ring.py learn model.npz                 # teach the tilt controller, 10 minutes
+python scripts/steady_ring.py run --model model.npz           # the ring in its steady state
+python scripts/spin_ring.py --drive 1.3 --mass 2.5            # an older ring without controller
 python scripts/breed_plasma.py result.json --minutes 60       # search for better ones
 ```
 

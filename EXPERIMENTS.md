@@ -4,7 +4,47 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## Spinning a twisted ring plasma near a wall delays its tilt but does not stop it (2026-12-25)
+## A spinning ring under a gentle tilt controller holds 36 to 45 % pressure in a steady state (2026-12-26)
+Same theory and can as in the next entry, but now everything that leaks away is restored: fuel, spin, heat and both trapped fluxes. That stands for beams
+and current drive. Two sets of coils in the wall correct the tilt; the controller sees only the field at the wall.
+`python scripts/steady_ring.py learn model.npz`, then `run --model model.npz`. Times are in Alfven times, "over coil field" is the
+pressure over the strongest field pressure at the wall, which decides the cost.
+
+| Ring (spin and heat relative to the start) | Cells | Held | Over coil field | Motion/heat | Controlled | Without control |
+| --- | --- | --- | --- | --- | --- | --- |
+| Spin 1.3, heat 1.3 | 48 | 36 % | 37 % | 0.36 | calm to 185, end of run | lost after 85 to 105 |
+| | 64 | 36 % | 41 % | 0.35 | calm to 200, end of run | tilt grows slowly, not lost by 130 |
+| Spin 1.3, heat 1.5 | 48 | 40 % | 41 % | 0.31 | calm to 200, end of run | |
+| Spin 1.3, heat 1.7 | 48 | 44 % | 45 % | 0.28 | drifts away from 130 | |
+| | 64 | 45 % | 48 % | 0.28 | drifts away from 165 | |
+| Spin 1.9, heat 0.8 | 64 | 23 % | | above 0.5 | not needed | calm to 200, end of run |
+| Spin 0.6, heat 1.3, perfect tilt control | 48 | 28 % | 29 % | 0.12 | oval by a tenth, steady to 120 | |
+
+- **The control field is tiny**, 0.03 to 0.2 % of the field at the wall, once the first kick of 1.5 to 5 % of the sound speed is gone.
+  The controller learned on one ring (48 cells) and works on the others and on the finer grid.
+- **It must be gentle.** Tuned for speed it loses the same ring after 90 to 120, because the ring turns slightly oval (3 to 10 %) and no longer fits the
+  linear model the controller has learned.
+- **Without any spin** the tilt grows at 0.2 and turns into two or three growing modes; no controller held it beyond 100.
+
+**The other deformations sit where field lines close on themselves.** With the tilt taken away by hand, a ring turns oval when its pitch (turns the short way per
+turn the long way) is near 1/2, triangular near 2/3, square near 3/4. We predicted from this that a pitch between 1/2 and 2/3
+stays round, and it did, at 41 % and with little spin, for about 80 (48 cells; the triangle then returns). Fast spin weakens these modes: the
+slower the ring, the more of them grow. Known from experiment: SSPX was calmest with the pitch between 1/2 and 2/3
+([OSTI 20783130](https://www.osti.gov/biblio/20783130) a). Oval coils in the wall do not reach the oval mode.
+
+**What it does not show.** Ideal fluid theory on coarse grids: no orbits, no turbulence, no real heat or momentum loss; a perfectly conducting wall
+at 1.08 radii. 200 Alfven times are far below a millisecond in a plant.
+
+**It does not pay yet: the spin costs too much.** Price of the deuterium-only plant at 40 % pressure (78 dollars per MWh today) against
+the share of the plasma's heat loss that the spin drive must supply. That share is twice motion/heat times the ratio of heat to momentum confinement time:
+
+| Share | 0 | 0.03 | 0.1 | 0.2 | 0.3 |
+| --- | --- | --- | --- | --- | --- |
+| Dollars per MWh | 43 | 48 | 65 | 130 | no net power |
+
+In known plasmas momentum leaks about as fast as heat. The ring is then at 0.6 and must come below 0.05.
+
+## Without a controller, spinning a twisted ring near a wall delays its tilt but does not stop it (2026-12-25)
 Ideal 3D fluid theory. A ring plasma without inner coils in a metal can, slightly twisted, kept in rotation and refuelled:
 `python scripts/spin_ring.py --drive 1.3 --mass 2.5`. "Held" is its pressure over the strongest field pressure at the wall.
 Times are in Alfven times.

@@ -1,0 +1,252 @@
+"""The spinning ring held in a steady state, with a controller that sees only the wall and holds the tilt.
+
+Mass, spin, heat, trapped poloidal and toroidal flux are restored from outside; that stands for fuelling, beams and current drive.
+Transverse vectors and all signals of the tilt are complex numbers, x + iy.
+"""
+import numpy as np
+from scipy.interpolate import RegularGridInterpolator
+from scipy.linalg import block_diag, solve_discrete_are
+
+from hamming.fluid3d import cell_field, pressure, run
+from hamming.spinning_ring import CALM, FLOOR, SpinningRing, fourfold
+
+# Bred. drive, heat: spin and heat to hold, relative to the start; mass: to hold. "heat" sets the pressure.
+STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.09, "f_hollow": 0.98, "height": 0.65, "length": 0.45,
+          "rotation": -1.3, "drive": 1.2, "heat": 1.3, "mass": 2.53}
+STEP = 0.05
+POLOIDAL, TOROIDAL = 0.95, 0.90   # shares of the starting fluxes that are held
+COILS, PUSHES = ("transverse", "slanted"), ("tilt", "shift")   # what the controller can do, what else it is taught
+
+
+class SteadyRing(SpinningRing):
+    def __init__(self, genes, cells):
+        super().__init__(genes, cells)
+        self.genes, self.steps = genes, 0
+        box, wall = self.box, genes["wall"]
+        x, y, z = box.cells
+        self.r = np.hypot(x, y)
+        self.cos, self.sin = x / np.maximum(self.r, 1e-9), y / np.maximum(self.r, 1e-9)
+        near = self.room & (box.to_wall < 0.15) & (abs(z) < 0.2)
+        self.b0 = abs(cell_field(self.b)[2][near].mean())
+        self._make_coils()
+        top = abs(z[self.room]).max() - 1.5 * box.h
+        side, lid = self.room & (self.r > wall - 2.2 * box.h), self.room & (self.r > 0.3) & (self.r < 0.8)
+        self.probe_cells = [np.nonzero(q) for q in (side & (abs(z) < 0.15), side & (z > 0.25) & (z < 0.55), side & (z < -0.25) & (z > -0.55),
+                                                    lid & (z > top), lid & (z < -top))]
+        across = np.hypot(*np.meshgrid(box.centres[0], box.centres[1], indexing="ij"))
+        self.edges_r = np.arange(int(1.45 * wall / box.h) + 2) * box.h
+        self.column = (across / box.h).astype(int).ravel()
+        self.in_column = np.bincount(self.column, minlength=len(self.edges_r) + 99)
+        self.poloidal = self._poloidal_flux().min()
+        self.toroidal = self._toroidal_field().sum() * box.h ** 2
+
+    # --- the steady state ---------------------------------------------------------------------------------------------------------
+    def step(self):
+        self.u, self.b = run(self.u, self.b, self.box.sink, self.box.h, STEP, pressure_floor=FLOOR)
+        self.time += STEP
+        self.steps += 1
+        if self.steps % 5 == 0:
+            self._refuel(self.genes["mass"])
+            self._heat(self.genes["heat"] * self.start["heat"])
+            self._torque(self.genes["drive"] * self.start["spin"])
+        if self.steps % 20 == 0:
+            self._drive_poloidal(POLOIDAL * self.poloidal)
+            self._drive_toroidal(TOROIDAL * self.toroidal)
+
+    def _heat(self, target):
+        """Heat or cool in proportion to the pressure."""
+        p = np.maximum(pressure(self.u, self.b) - FLOOR, 0) * self.core
+        volume = self.box.h ** 3
+        missing = (target - 1.5 * p.sum() * volume) / (p.sum() * volume)
+        self.u = self.u.copy()
+        self.u[4] += (p * max(missing, -0.5)).astype(self.u.dtype)
+
+    def _add_field(self, extra):
+        before = (cell_field(self.b) ** 2).sum(0) / 2
+        self.b = self.b + extra
+        self.u = self.u.copy()
+        self.u[4] += (cell_field(self.b) ** 2).sum(0) / 2 - before
+
+    def _columns(self, f):
+        """Mean of f over the angle, on (r, z)."""
+        n = len(self.edges_r) - 1
+        return np.stack([np.bincount(self.column, f[:, :, k].ravel(), len(self.in_column))[:n] / self.in_column[:n] for k in range(f.shape[2])], 1)
+
+    def _poloidal_flux(self):
+        """Over 2 pi, on the edges in r and the faces in z; negative where it is trapped."""
+        rings = self._columns(self.b[2][:-1, :-1]) * (self.edges_r[:-1, None] + self.box.h / 2) * self.box.h
+        return np.concatenate([np.zeros((1, rings.shape[1])), np.cumsum(rings, 0)])
+
+    def _toroidal_field(self):
+        f = cell_field(self.b)
+        t = self._columns(self.cos * f[1] - self.sin * f[0])
+        t[self.edges_r[:-1] + self.box.h / 2 > 1.04] = 0
+        return t
+
+    def _drive_poloidal(self, target):
+        psi = self._poloidal_flux()
+        if target >= psi.min():
+            return
+        extra = np.where(psi < 0, psi / psi.min(), 0) * (target - psi.min())
+        extra[self.edges_r > 1.02] = 0
+        at = RegularGridInterpolator((self.edges_r, self.box.faces[2]), extra, bounds_error=False, fill_value=0)
+        a = []
+        for c in range(2):
+            x, y, z = self.box.edges(c)
+            r = np.maximum(np.hypot(x, y), 1e-6)
+            a.append(at((r, z)) / r ** 2 * (-y if c == 0 else x))
+        self._add_field(self.box.curl([*a, 0 * self.box.edges(2)[0]]))
+
+    def _drive_toroidal(self, target):
+        t, h = self._toroidal_field(), self.box.h
+        now = t.sum() * h ** 2
+        if target <= now:
+            return
+        extra = np.concatenate([np.cumsum((t * h)[::-1], 0)[::-1], np.zeros((1, t.shape[1]))]) * min((target - now) / now, 0.05)
+        at = RegularGridInterpolator((self.edges_r, self.box.centres[2]), extra, bounds_error=False, fill_value=0)
+        x, y, z = self.box.edges(2)
+        self._add_field(self.box.curl([0 * self.box.edges(0)[0], 0 * self.box.edges(1)[0], at((np.hypot(x, y), z))]))
+
+    def pitch(self):
+        """Turns the short way per turn the long way (safety factor q), from the edge of the closed surfaces to their centre."""
+        psi, h = self._poloidal_flux(), self.box.h
+        middle = (psi[:-1, :-1] + psi[1:, :-1] + psi[:-1, 1:] + psi[1:, 1:]) / 4
+        depth = np.where(self.edges_r[:-1, None] < 1.04, middle / middle.min(), 0)
+        levels = np.linspace(0.02, 1, 26)
+        t = self._toroidal_field()
+        flux = [(t * np.clip((depth - q) / 0.04 + 0.5, 0, 1)).sum() * h * h for q in levels]
+        return levels[1:-1], abs(np.gradient(flux, levels) / middle.min() / 2 / np.pi)[1:-1]
+
+    def motion_share(self):
+        """Energy of motion over heat, inside the plasma."""
+        p = np.maximum(pressure(self.u, self.b) - FLOOR, 0) * self.core
+        return float((self._kinetic() * self.core).sum() / (1.5 * p.sum()))
+
+    # --- what the controller sees and does ------------------------------------------------------------------------------------------
+    def _make_coils(self):
+        """Currents in the metal wall: `transverse` makes the uniform field (1, 0, 0), `slanted` (z, 0, x); each also turned to y."""
+        metal, on = self.box.sink < 0, []
+        for c in range(3):
+            q = np.zeros([n + (i != c) for i, n in enumerate(metal.shape)], bool)
+            a, b = [i for i in range(3) if i != c]
+            for i in (0, 1):
+                for j in (0, 1):
+                    at = [slice(None)] * 3
+                    at[a], at[b] = slice(i, metal.shape[a] + i), slice(j, metal.shape[b] + j)
+                    q[tuple(at)] |= metal
+            on.append(q)
+        (x0, y0, z0), (x1, _, z1), (x2, y2, _) = [self.box.edges(c) for c in range(3)]
+        curl = self.box.curl
+        self.coils = [(curl([0 * x0, 0 * x1, y2 * on[2]]), curl([0 * x0, 0 * x1, -x2 * on[2]])),
+                      (curl([0 * x0, (x1 ** 2 - z1 ** 2) / 2 * on[1], 0 * x2]), curl([-(y0 ** 2 - z0 ** 2) / 2 * on[0], 0 * x1, 0 * x2]))]
+
+    def push(self, coil, amount):
+        """Change the current of a coil set by `amount` (complex, in units of the field at the wall)."""
+        along_x, along_y = self.coils[coil]
+        self._add_field(self.b0 * (amount.real * along_x + amount.imag * along_y))
+
+    def probes(self):
+        """Five signals from the field at the wall that see only the tilt and the shift (n = 1)."""
+        f = cell_field(self.b)
+        s = []
+        for k, at in enumerate(self.probe_cells):
+            v = f[2][at] if k < 3 else f[0][at] * self.cos[at] + f[1][at] * self.sin[at]
+            s.append((v * (self.cos[at] + 1j * self.sin[at])).mean() / self.b0)
+        return np.array([s[0], s[1] + s[2], s[1] - s[2], s[3] - s[4], s[3] + s[4]])
+
+    def tilt_and_shift(self):
+        """Of the current and of the pressure inside; not visible to the controller."""
+        h, f = self.box.h, cell_field(self.b)
+        x, y, z = self.box.cells
+        core = self.box.to_wall > 1.5 * h
+        p = np.maximum(pressure(self.u, self.b) - FLOOR, 0)
+        slope = [np.gradient(f[c], h) for c in range(3)]
+        j = np.stack([slope[2][1] - slope[1][2], slope[0][2] - slope[2][0], slope[1][0] - slope[0][1]])
+        j = j * core * np.minimum(p / (0.2 * (p * core).max()), 1)
+        m = np.array([(y * j[2] - z * j[1]).sum(), (z * j[0] - x * j[2]).sum(), (x * j[1] - y * j[0]).sum()])
+        p = p * self.core
+        return np.array([(m[0] + 1j * m[1]) / m[2], (p * (x + 1j * y)).sum() / p.sum()])
+
+    def shove(self, name, speed):
+        x, y, z = self.box.cells
+        v = speed * np.exp(-2 * (x * x + y * y + z * z)) * (np.stack([z, 0 * x, -x]) if name == "tilt" else np.stack([1 + 0 * x, 0 * x, 0 * x]))
+        self.u = self.u.copy()
+        self._change(self.u[0] * v)
+
+    def make_round(self):
+        """Remove n = 1, 2, 3 and 5."""
+        self.b = fourfold(self.b)
+        total, turned = self.u.copy(), self.u
+        for _ in range(3):
+            turned = turned.swapaxes(1, 2)[:, ::-1]
+            turned = np.stack([turned[0], -turned[2], turned[1], turned[3], turned[4]])
+            total += turned
+        self.u = total / 4
+
+    def save(self, name):
+        np.savez(name, u=self.u, b=self.b, time=self.time, steps=self.steps)
+
+    def load(self, name):
+        with np.load(name) as d:
+            self.u, self.b, self.time, self.steps = d["u"].copy(), d["b"].copy(), float(d["time"]), int(d["steps"])
+
+
+# --- learning a linear model and the controller from it -------------------------------------------------------------------------------
+EVERY = 2           # steps between two actions
+SLOWDOWN = 0.25     # responses are weighted with exp(-SLOWDOWN t), since some of them grow
+
+
+def response(ring, cause, amount=0.002, duration=16):
+    """What probes, tilt and shift do after one push, per 0.002. `ring` must be round and is changed."""
+    if cause in COILS:
+        ring.push(COILS.index(cause), amount + 0j)
+    else:
+        ring.shove(cause, amount)
+    rows = []
+    for _ in range(round(duration / STEP / EVERY)):
+        for _ in range(EVERY):
+            ring.step()
+        rows.append(np.concatenate([ring.probes(), ring.tilt_and_shift()]))
+    return np.array(rows) / 0.002
+
+
+def linear_model(responses, order=12):
+    """Eigensystem realisation: x' = A x + B u, y = C x with the given impulse responses, one per input."""
+    dt = EVERY * STEP
+    h = np.stack(responses, 2)
+    h = h * np.exp(-SLOWDOWN * dt * np.arange(1, len(h) + 1))[:, None, None]
+    n, (outputs, inputs) = len(h) // 2, h.shape[1:]
+    blocks = [np.block([[h[i + j + k] for j in range(n - 1)] for i in range(n)]) for k in (0, 1)]
+    left, s, right = np.linalg.svd(blocks[0], full_matrices=False)
+    left, right, root = left[:, :order], right[:order], np.sqrt(s[:order])
+    grow = np.exp(SLOWDOWN * dt)
+    a = (left / root).conj().T @ blocks[1] @ (right.conj().T / root)
+    return a * grow, (root[:, None] * right)[:, :inputs] * grow, (left * root)[:outputs]
+
+
+class Controller:
+    """Linear-quadratic regulator with a Kalman filter. A high `noise` makes it gentle, which is what survives an oval plasma."""
+
+    def __init__(self, responses, noise=3.0, effort=10.0, order=12, limit=0.15):
+        a, b, c = linear_model(responses, order)
+        dt, n, k, seen = EVERY * STEP, len(a), len(COILS), 5
+        c_seen, c_wanted = c[:seen], np.concatenate([c[seen:], np.zeros((len(c) - seen, k))], 1)
+        a_all, b_all = block_diag(a, np.eye(k)), np.concatenate([b[:, :k], np.eye(k)])   # the state includes the coil currents
+        cost = c_wanted.conj().T @ c_wanted + np.diag([1e-9] * n + [1.0] * k)
+        weight = np.eye(k) * effort / dt
+        x = solve_discrete_are(a_all, b_all, cost, weight)
+        self.gain = np.linalg.solve(weight + b_all.conj().T @ x @ b_all, b_all.conj().T @ x @ a_all)
+        shaken = (b[:, k:] @ b[:, k:].conj().T + 0.09 * b[:, :k] @ b[:, :k].conj().T) * dt + 1e-6 * np.eye(n)
+        y = solve_discrete_are(a.conj().T, c_seen.conj().T, shaken, noise ** 2 * np.eye(seen))
+        self.filter = y @ c_seen.conj().T @ np.linalg.inv(c_seen @ y @ c_seen.conj().T + noise ** 2 * np.eye(seen))
+        self.a, self.b, self.c, self.limit = a, b[:, :k], c_seen, limit
+        self.x, self.current = np.zeros(n, complex), np.zeros(k, complex)
+
+    def act(self, signals):
+        """Takes the probes, returns the change of the two coil currents."""
+        x = self.x + self.filter @ (signals - self.c @ self.x)
+        wanted = self.current - self.gain @ np.concatenate([x, self.current])
+        wanted *= np.minimum(1, self.limit / np.maximum(abs(wanted), 1e-12))
+        change, self.current = wanted - self.current, wanted
+        self.x = self.a @ x + self.b @ change
+        return change

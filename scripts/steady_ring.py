@@ -1,0 +1,81 @@
+"""Hold a spinning plasma ring in a steady state with a controller that sees only the field at the wall.
+
+  python scripts/steady_ring.py learn model.npz                      # teach the controller, 10 minutes on 4 cores
+  python scripts/steady_ring.py run --model model.npz                # follow the ring with it
+  python scripts/steady_ring.py run                                  # without it
+  python scripts/steady_ring.py run --model model.npz --cells 64 heat=1.7
+"""
+import argparse
+import os
+import tempfile
+from multiprocessing import Pool
+
+import numpy as np
+
+from hamming.steady_ring import COILS, EVERY, PUSHES, STEADY, STEP, Controller, SteadyRing, response
+
+
+def settled(genes, cells, time):
+    """The ring in its steady state, kept round until then."""
+    ring = SteadyRing(genes, cells)
+    while ring.time < time - 1e-6:
+        ring.step()
+        if ring.steps % 5 == 0:
+            ring.make_round()
+    ring.make_round()
+    return ring
+
+
+def one_response(job):
+    genes, cells, start, cause = job
+    ring = SteadyRing(genes, cells)
+    ring.load(start)
+    return response(ring, cause)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("what", choices=("learn", "run"))
+    parser.add_argument("rest", nargs="*", help="learn: file to write; both: gene=value, see STEADY in hamming/steady_ring.py")
+    parser.add_argument("--model")
+    parser.add_argument("--cells", type=int, default=48, help="across the can")
+    parser.add_argument("--settle", type=float, default=40)
+    parser.add_argument("--time", type=float, default=200)
+    parser.add_argument("--kick", type=float, default=0.03)
+    args = parser.parse_args()
+    genes = {**STEADY, **{k: float(v) for k, v in (x.split("=") for x in args.rest if "=" in x)}}
+    ring = settled(genes, args.cells, args.settle)
+    if args.what == "learn":
+        with tempfile.TemporaryDirectory() as folder, Pool(4) as pool:
+            start = os.path.join(folder, "start.npz")
+            ring.save(start)
+            causes = COILS + PUSHES
+            np.savez([x for x in args.rest if "=" not in x][0], **dict(zip(causes, pool.map(one_response, [(genes, args.cells, start, c) for c in causes]))))
+        return
+    controller = None
+    if args.model:
+        with np.load(args.model) as d:
+            controller = Controller([d[c] for c in COILS + PUSHES])
+    ring.shove("tilt", args.kick)
+    ring.shove("shift", args.kick / 2)
+    most = 0.0
+    while ring.time < args.time - 1e-6:
+        if controller:
+            for coil, change in enumerate(controller.act(ring.probes())):
+                ring.push(coil, change)
+            most = max(most, abs(controller.current).max())
+        for _ in range(EVERY):
+            ring.step()
+        if ring.steps % round(5 / STEP) == 0:
+            now = ring.measure()
+            flux, held = ring.score(now)
+            print(f"t {ring.time:4.0f}  trapped flux {flux:.2f}  held {held:.3f}  over coil field {now['net'] / now['coil']:.3f}  motion/heat {ring.motion_share():.2f}"
+                  f"  control field {most:.4f}  pitch {' '.join(f'{q:.2f}' for q in ring.pitch()[1][::5])}  modes n=1-5", *[f"{m:.3f}" for m in now["modes"]], flush=True)
+            most = 0.0
+            if flux < 0.6 or now["modes"][0] > 0.4:
+                print("lost")
+                break
+
+
+if __name__ == "__main__":
+    main()
