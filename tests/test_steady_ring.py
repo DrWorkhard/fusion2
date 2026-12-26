@@ -26,7 +26,7 @@ def test_ring_is_held_and_coils_and_symmetry_do_what_they_say():
     np.testing.assert_allclose(now["mass"], STEADY["mass"], rtol=0.1)
     np.testing.assert_allclose(ring._poloidal_flux().min(), POLOIDAL * ring.poloidal, rtol=0.02)
     _, pitch = ring.pitch()
-    assert pitch[-1] > 1.3 * pitch[3]
+    assert pitch[-1] > 1.2 * pitch[3]
     ring.make_round()
     assert max(np.array(ring.measure()["modes"])[[0, 1, 2, 4]]) < 1e-6
     for kind in COILS:

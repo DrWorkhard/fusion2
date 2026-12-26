@@ -1,0 +1,166 @@
+"""Growth of infinitely fine ripples on each closed surface of a steady ring that spins, in ideal fluid theory.
+
+Ripples finer than the grid of the 3D simulation decide whether a large plasma can hold its pressure: only orbits calm them, and in a power
+plant the orbits are tiny. In the limit of many waves around the axis every surface can be followed on its own, along one field line
+(ballooning theory). The spin may differ from surface to surface. A core that spins faster than the edge calms the ripples, a slower one feeds
+them; it takes both the spin and its slope.
+
+A fluid element on the line is displaced by X e + Y B, with B the field, k the direction in which the ripple varies and e = B x k / B^2.
+The equations are those of Frieman and Rotenberg (1960) in the frame that turns with the surface, with Coriolis and centrifugal force.
+Vectors are (outwards, around, up). Times are Alfven times.
+"""
+import contourpy
+import numpy as np
+from scipy.interpolate import RectBivariateSpline
+from scipy.ndimage import gaussian_filter1d
+
+from hamming.fluid3d import pressure
+from hamming.spinning_ring import FLOOR
+
+GAMMA = 5 / 3
+POINTS = 64     # along the line for one turn the short way
+TURNS = 4       # followed to each side
+LAYERS = np.linspace(0.03, 0.95, 47)   # depths of the surfaces on which the profiles are measured
+SMOOTH = 2      # layers over which their slopes are averaged
+
+
+def slope(f, x):
+    return np.gradient(gaussian_filter1d(f, SMOOTH, mode="nearest"), x)
+
+
+def dot(u, v):
+    return (u * v).sum(0)
+
+
+def turned(u):
+    """The unit vector along the axis, times u."""
+    return np.array([-u[1], u[0], 0 * u[0]])
+
+
+def surfaces(ring):
+    """One table for each of LAYERS with the round part of the ring along one turn of a field line."""
+    keep = ring.edges_r <= 1.05
+    r, z, middle = ring.edges_r[keep], ring.box.faces[2], ring.edges_r[:-1] + ring.box.h / 2
+    flux = gaussian_filter1d(gaussian_filter1d(ring._poloidal_flux()[keep], 1, axis=0), 1, axis=1)
+    psi = RectBivariateSpline(r, z, flux, kx=4, ky=4)
+    fine_r, fine_z = np.linspace(r[0], r[-1], 400), np.linspace(z[0], z[-1], 500)
+    grid = psi(fine_r, fine_z)
+    contours = contourpy.contour_generator(fine_z, fine_r, grid)
+
+    def table(f):
+        return RectBivariateSpline(middle[middle < 1.04], ring.box.centres[2], f[middle < 1.04])
+    current = table(ring._toroidal_field() * middle[:, None])   # radius times the field around the axis, constant on a surface
+    heat = table(ring._columns(np.maximum(pressure(ring.u, ring.b) - FLOOR, 0)))
+    density = table(ring._columns(ring.u[0]))
+
+    lines, means = [], []
+    for depth in LAYERS:
+        up, out = max(contours.lines(depth * grid.min()), key=len)[:-1].T
+        psi_r, psi_z = psi.ev(out, up, dx=1), psi.ev(out, up, dy=1)
+        if (psi_r * (np.roll(up, -1) - up) - psi_z * (np.roll(out, -1) - out)).sum() < 0:   # follow the field, not against it
+            up, out = up[::-1], out[::-1]
+        field = np.hypot(psi.ev(out, up, dx=1), psi.ev(out, up, dy=1)) / out
+        step = np.hypot(np.roll(out, -1) - out, np.roll(up, -1) - up) / (field + np.roll(field, -1)) * 2
+        weight = step + np.roll(step, 1)
+        mean = [(f.ev(out, up) * weight).sum() / weight.sum() for f in (current, heat, density)]
+        lines.append((out, up, np.concatenate([[0], np.cumsum(step)])))
+        means.append([depth * grid.min(), *mean, mean[0] * (step / ((out + np.roll(out, -1)) / 2) ** 2).sum() / 2 / np.pi])
+    x, current, heat, density, pitch = np.array(means).T
+    current_slope, heat_slope, density_slope = [slope(f, x) for f in (current, heat, density)]
+    current = gaussian_filter1d(current, SMOOTH, mode="nearest")
+
+    tables = []
+    for i, (out, up, tau) in enumerate(lines):
+        h = tau[-1] / POINTS
+
+        def even(f):
+            return np.interp((np.arange(POINTS) + 0.5) * h, tau, np.append(f, f[0]))
+        d = {(a, b): psi.ev(out, up, dx=a, dy=b) for a, b in ((1, 0), (0, 1), (2, 0), (1, 1), (0, 2))}
+        steep = d[1, 0] ** 2 + d[0, 1] ** 2
+        steep_slope = 2 * (d[1, 0] ** 2 * d[2, 0] + 2 * d[1, 0] * d[0, 1] * d[1, 1] + d[0, 1] ** 2 * d[0, 2]) / steep   # across surfaces
+        out_slope = d[1, 0] / steep
+        # how the winding of the line changes from one surface to the next
+        stretch = (d[2, 0] - d[1, 0] / out + d[0, 2]) / steep - steep_slope / steep + 2 * out_slope / out
+        shear = even(current[i] / out ** 2 * (current_slope[i] / current[i] + stretch - 2 * out_slope / out))
+        r, psi_r, psi_z = even(out), even(d[1, 0]), even(d[0, 1])
+        steep = psi_r ** 2 + psi_z ** 2
+        b = np.array([-psi_z / r, current[i] / r, psi_r / r])
+        b2 = dot(b, b)
+        unit = b / np.sqrt(b2)
+        along = (8 * (np.roll(unit, -1, 1) - np.roll(unit, 1, 1)) - np.roll(unit, -2, 1) + np.roll(unit, 2, 1)) / 12 / h
+        bend = (along + turned(unit) * b[1] / r) / np.sqrt(b2)
+        across = np.array([psi_r, 0 * r, psi_z])
+        tables.append(dict(
+            depth=LAYERS[i], pitch=abs(pitch[i]), flux=x[0] / LAYERS[0], h=h, r=r, b=b, b2=b2, bend=bend, shear=shear,
+            e0=across / steep, e1=np.cross(b.T, across.T).T / b2, heat=max(heat[i], 1e-6), heat_slope=heat_slope[i],
+            density=density[i], density_slope=density_slope[i]))
+    return tables
+
+
+def growth(surface, spin, spin_slope=0.0):
+    """Growth rate of the fastest ripple; at or below zero: calm. spin: of this surface; spin_slope: its change per unit of depth.
+
+    Without a slope the place where the ripple stands upright matters, so that each quarter of the turn is tried; with one it wanders.
+    """
+    return follow(surface, spin, spin_slope) if spin_slope else max(follow(surface, spin, 0, start) for start in range(0, POINTS, POINTS // 4))
+
+
+def follow(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
+    s, n = {k: np.roll(v, -start, -1) if np.ndim(v) else v for k, v in surface.items()}, 2 * TURNS + 1
+    h, r, b2 = s["h"], np.tile(s["r"], n), np.tile(s["b2"], n)
+    b, bend, e0, e1 = (np.tile(s[k], (1, n)) for k in ("b", "bend", "e0", "e1"))
+    wound = np.cumsum(np.tile(s["shear"], n)) * h
+    wound -= wound[TURNS * POINTS]
+    turn = s["shear"].sum() * h
+    spin_flux = spin_slope / s["flux"]                                # change of the spin per unit of flux
+    if abs(spin_flux) > 0.02 * abs(turn):    # after one period the ripple looks the same one turn further along the line
+        period = abs(turn / spin_flux)
+        periods, tilt = max(6, int(np.ceil(duration / 2 / period))), np.sign(spin_flux) * abs(turn) / period
+    else:
+        period, tilt = duration / periods, 0.0
+    swell = np.exp(s["density"] / s["heat"] * spin ** 2 * (r ** 2 - (r ** 2).mean()) / 2)   # the spin presses the plasma outwards
+    p, p_slope, density, density_slope = (s[k] * swell for k in ("heat", "heat_slope", "density", "density_slope"))
+    pull = np.array([-spin ** 2 * r, 0 * r, 0 * r])
+    outward = density * spin ** 2 * r
+    e_change = tilt * e1
+
+    def along(f):
+        return np.pad(8 * (f[3:-1] - f[1:-3]) - f[4:] + f[:-4], 2) / 12 / h
+
+    def change(t, state):
+        x, x_speed, y, y_speed = state
+        e = e0 + (wound + tilt * t) * e1
+        size, curve = dot(e, e), 2 * dot(e, bend)
+        squeeze = (b2 * (along(y) - curve * x) + density * (x * dot(e, pull) + y * dot(b, pull))) / (b2 + GAMMA * p)
+        p_moved = x * (p_slope + outward * e[0]) + y * outward * b[0]
+        density_moved = x * density_slope + density / p * outward * (x * e[0] + y * b[0])
+        flow = (size[1:] + size[:-1]) / 2 * np.diff(x) / h
+        force_e = (np.diff(flow, prepend=0, append=0) / h + curve * (p_moved + GAMMA * p * squeeze) + dot(e, pull) * (density * squeeze + density_moved)
+                   - density * r * e[0] * x * 2 * spin * spin_flux
+                   - 2 * density * spin * (x * dot(e, turned(e_change)) + y_speed * dot(e, turned(b))))
+        force_b = (along(GAMMA * p * squeeze) + density * spin ** 2 * (along(r * (x * e[0] + y * b[0])) - r * b[0] * squeeze)
+                   - 2 * density * spin * (x_speed * dot(b, turned(e)) + x * dot(b, turned(e_change))))
+        return np.array([x_speed, (force_e / density - 2 * dot(e, e_change) * x_speed) / size, y_speed, force_b / density / b2])
+
+    steps = int(np.ceil(period / h / np.sqrt(density.min())))
+    dt, sizes, m = period / steps, [], len(r)
+    state = np.zeros((4, m))
+    state[0] = np.random.default_rng(0).normal(size=m) * np.exp(-2 * ((np.arange(m) - m / 2) / POINTS) ** 2)
+    for _ in range(periods):
+        for i in range(steps):
+            t = i * dt
+            k1 = change(t, state)
+            k2 = change(t + dt / 2, state + dt / 2 * k1)
+            k3 = change(t + dt / 2, state + dt / 2 * k2)
+            state = state + dt / 6 * (k1 + 2 * k2 + 2 * k3 + change(t + dt, state + dt * k3))
+            if i % 4 == 0:   # remove waves of two cells
+                state[:, 2:-2] -= 0.01 * (state[:, 4:] - 4 * state[:, 3:-1] + 6 * state[:, 2:-2] - 4 * state[:, 1:-3] + state[:, :-4])
+            state[:, :3] = state[:, -3:] = 0
+        if tilt:
+            shift = POINTS if tilt * turn > 0 else -POINTS
+            state = np.roll(state, shift, 1)
+            (state[:, :shift] if shift > 0 else state[:, shift:])[:] = 0
+        size = np.sqrt((((state[0] ** 2 + state[1] ** 2 * density) * dot(e0, e0)) + state[3] ** 2 * b2 * density).sum())
+        sizes.append(np.log(size))
+        state /= size
+    return np.mean(sizes[periods // 2:]) / period

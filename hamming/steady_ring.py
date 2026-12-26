@@ -10,15 +10,17 @@ from scipy.linalg import block_diag, solve_discrete_are
 from hamming.fluid3d import cell_field, pressure, run
 from hamming.spinning_ring import CALM, FLOOR, SpinningRing, fourfold
 
-# The start is bred. Held afterwards: heat (relative to the start, sets the pressure), mass, the angular velocity spin, and the pitch, which
-# is driven towards a line from pitch_edge to pitch_centre and gets part of the way. The strong rise inwards is what keeps the ring round.
+# The start is bred. Held afterwards: heat (relative to the start, sets the pressure), mass, the angular velocity, and the pitch, which is driven
+# towards a line from pitch_edge to pitch_centre and gets part of the way. The spin is spin_edge in the outer fifth and rises to spin_centre:
+# the sliding layers calm fine ripples and most large deformations.
 STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.09, "f_hollow": 0.98, "height": 0.65, "length": 0.45,
-          "rotation": -1.3, "heat": 2.7, "mass": 2.53, "spin": -0.6, "pitch_edge": 0.30, "pitch_centre": 0.95}
+          "rotation": -1.3, "heat": 2.4, "mass": 2.53, "spin_edge": -0.6, "spin_centre": -0.9, "pitch_edge": 0.60, "pitch_centre": 1.0}
 STEP = 0.05
+STIFF = 0.2         # depth of the outer layer that turns like a solid body
 POLOIDAL = 1.05     # share of the starting flux that is held
 PITCH_RATE = 0.1    # largest relative change per Alfven time that the drive of the pitch makes
 DEPTHS = (0, 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1)   # from the edge of the closed surfaces to their centre
-PRESSURE = (0.5, 0.8, 0.8, 0.8, 0.8, 0.95, 1.1, 1.25, 1.4, 1.5, 1.55, 1.55)   # held there, relative; flat where the pitch is 1/2; density is even
+PRESSURE = (0.5, 0.8, 0.8, 0.8, 0.8, 0.95, 1.1, 1.25, 1.4, 1.5, 1.55, 1.55)   # held there, relative; density is even
 FOLDS = {"tilt": 1, "oval": 2}                                 # waves around the axis; one controller for each
 COILS = {"tilt": ("transverse", "slanted"), "oval": ("stretching", "twisting")}   # what the controller can do
 PUSHES = {"tilt": ("tilt", "shift"), "oval": ("stretch", "twist")}                # what else it is taught
@@ -78,11 +80,17 @@ class SteadyRing(SpinningRing):
         at = RegularGridInterpolator((r, z), f, bounds_error=False, fill_value=0)
         return at((np.maximum(self.r, r[0]), np.broadcast_to(z, self.r.shape)))
 
+    def wanted_spin(self, depth):
+        """Angular velocity at this depth, and its change per unit of depth."""
+        rise = (self.genes["spin_centre"] - self.genes["spin_edge"]) / (1 - STIFF)
+        return self.genes["spin_edge"] + rise * np.clip(depth - STIFF, 0, 1 - STIFF), np.where(depth > STIFF, rise, 0.0)
+
     def _hold_spin(self):
-        """Turn all closed surfaces like one solid body."""
+        """Turn each closed surface at its own speed, from spin_edge to spin_centre."""
         depth, r = self._depth(), self.edges_r[:-1] + self.box.h / 2
+        spin, _ = self.wanted_spin(depth)
         now = self._columns(self.cos * self.u[2] - self.sin * self.u[1]) / np.maximum(self._columns(self.u[0]), 1e-9)
-        missing = (self.genes["spin"] * r[:, None] - now) * np.clip((depth - 0.03) / 0.05, 0, 1)
+        missing = (spin * r[:, None] - now) * np.clip((depth - 0.03) / 0.05, 0, 1)
         push = self.u[0] * self._on_cells(missing)
         self.u = self.u.copy()
         self._change(push * np.stack([-self.sin, self.cos, 0 * self.sin]))

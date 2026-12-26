@@ -4,45 +4,55 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A spinning ring with shaped profiles holds 48 % pressure in a steady state (2026-12-26)
-Ideal 3D fluid theory, same can as in the next entry. What leaks away is restored: fuel, heat, spin, trapped flux and pitch. That stands for fuelling,
-current drive and a voltage at the edge or beams. Two pairs of coil sets in the wall correct tilt and oval; their controllers see only the field at the wall.
-`python scripts/steady_ring.py learn model.npz`, then `run --model model.npz`. Times are in Alfven times. "Coil" is the pressure over the strongest
-field pressure at the wall, which decides the cost. Pitch: turns the short way per turn the long way.
+## A ring whose core spins faster than its edge holds 40 % pressure with next to no control (2026-12-26)
+Ideal fluid theory, same can as in the next entry. What leaks away is restored: fuel, heat, spin, trapped flux and pitch. That stands for
+fuelling, current drive and beams. "Coil" is the pressure over the strongest field pressure at the wall, which decides the cost. Pitch: turns the
+short way per turn the long way. Spin in radians per Alfven time; times in Alfven times. `python scripts/steady_ring.py run --cells 64`
 
-Four things together make it calm; without one of them a deformation grows:
-1. **The pitch rises strongly inwards**, 0.35 to 0.87. A ring turns oval where its pitch is 1/2, triangular at 2/3, square at 3/4. With a flat pitch near 1/2
-   the oval fills the whole ring; with a strong rise each deformation finds only a thin layer.
-2. **The pressure is flat where the pitch is 1/2** and rises further inside. Growth of the oval at 64 cells falls from 0.18 to between 0.01 and 0.06.
-3. **It spins like a solid body**, at 0.6 radians per Alfven time. At 0.5 the oval returns, at 0.4 a square.
-4. **Two gentle controllers** for what still grows: the tilt (0.02) and the oval (0.07).
+**The question was whether a large ring can be calm.** Ripples finer than our grid are smoothed by the orbits of the ions in today's small
+rings, but not in a plant, which is several hundred orbits across. `hamming/ripples.py` follows infinitely fine ripples layer by layer
+(`steady_ring.py ripples`). The fastest one in the ring, and the deformations in the 3D simulation without controller:
 
-| Ring | Coil | Motion/heat | 48 cells | 64 cells | 96 cells |
-| --- | --- | --- | --- | --- | --- |
-| Pitch left alone, about 1/2 everywhere; tilt controller | 41 to 45 % | 0.30 | calm to 200 | calm to 200 | oval from 80, tilted by 13 % from 125 |
-| Step 1; tilt controller | 43 % | 0.16 | calm to 200 | oval from 105, down to 29 % at 170 | |
-| Steps 1 to 3, no controller | 48 % | 0.13 | | after 60: tilt 1.4 %, oval 0.3 %, both growing slowly | |
-| Steps 1 to 4, switched on in that state | 48 % | 0.13 | | 75 later tilt 0.03 %, oval 0.07 %, pressure unchanged | |
-| Steps 1 to 4 from the start | 47 % | 0.14 | | | running |
+| Spin, edge to core | Pitch | Coil | Finest ripples | 3D, 64 cells, growth of tilt / oval / triangle |
+| --- | --- | --- | --- | --- |
+| 0.6 to 0.6 | 0.35 to 0.87 | 48 % | grow in the inner third | about 0 / 0.08 / 0.02 |
+| 0.6 to 0.6 | 0.63 to 0.94 | 43 % | 0.17 | 0.07 to 0.15 / 0.02 / 0.1 |
+| 0.6 to 0.9 | 0.35 to 0.83 | 45 % | calm | calm / 0.09 / calm |
+| **0.6 to 0.9** | **0.63 to 0.96** | **39 %** | **calm in all 11 layers** | **0.02 / calm / calm** |
+| 0.65 to 1.05 | 0.63 to 0.94 | 38 % | not checked | none above 0.01 |
+| 0.3 to 0.6 or 0.4 to 0.7 | 0.63 to 0.96 | 36 to 40 % | not checked | 0.15 / 0 / 0.13 |
 
-- **Coarse grids flatter the ring.** We first reported the ring in the first row as calm because it was so on two grids. Only the finest grid that was run counts.
-- **More pressure:** 47 % has nothing that grows fast, at 52 % the oval grows at 0.13 without its controller.
-- **The control field** is 0.03 to 0.5 % of the field at the wall. The model must be learned on a round ring, long enough (24) and without damping its late part;
-  otherwise it misses the slow modes and the controller makes them worse.
-- Known from experiment: SSPX was calmest with the pitch between 1/2 and 2/3 ([OSTI 20783130](https://www.osti.gov/biblio/20783130) a).
+- **It takes both, spin and a faster core.** With the spin alone the ripples grow at 0.16, with the slope alone at 0.17, with both they die out,
+  with a slower core they grow at 0.31. The outer fifth must turn like a solid body, otherwise its edge ripples.
+- **A pitch above 0.6 everywhere** removes the layer at 1/2 where the oval lives.
+- **After a kick of 2 %** the ring in bold keeps its pressure for 100 Alfven times without a controller. Oval and triangle vanish, the tilt creeps
+  from 1.6 to 2.6 %. A gentle controller for the tilt is still needed.
+- **96 cells:** all 11 layers are calm too. In the 3D run of 60 Alfven times from tiny seeds everything stays below 0.03 % of the field, but at the end the triangle
+  grows at 0.07, so this needs a longer run. Coil is only 33 % there, with the same pressure, because the field peaks at one spot of the lid.
+- **Known elsewhere:** sheared rotation stops tilt and oval in a spheromak experiment and its simulation
+  ([2025](https://iopscience.iop.org/article/10.1088/1361-6587/ada1f9), which gives no pressure), and calms ripples in tokamaks
+  ([OSTI 42829](https://www.osti.gov/biblio/42829) a). Rings without spin: over 10 % in theory with a dented can
+  ([Shumlak and Jarboe 2000](https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/73054025) a), at most 8 % in our own search.
 
-**What it does not show.** Ideal fluid theory: no orbits, no turbulence. How pressure, pitch and spin could be held in these shapes, and at what power, is
-assumed, not computed. The wall at 1.08 radii conducts perfectly. 200 Alfven times are less than a tenth of a millisecond in a plant.
+**What it does not show.** No orbits, no turbulence, a perfectly conducting wall at 1.08 radii, no second code yet. How profiles and spin could be
+held, and at what power, is assumed. A spin that rises inwards needs a push in the core: beams, or momentum that flows inwards by itself as in tokamaks.
 
-**Price.** Deuterium-only plant at 48 %, spun by a voltage at the edge (90 % efficient, 0.2 dollars per W); a D-T steam plant costs 78 dollars per MWh:
+**Price** of a deuterium-only plant at 40 %; the motion is 22 % of the heat. A D-T steam plant costs 78 dollars per MWh. Spin at 0.2 dollars per W, as
+for a voltage at the edge; beams cost ten times that.
 
 | Momentum stays, compared with heat | as long (usual) | twice as long | five times as long | no spin needed |
 | --- | --- | --- | --- | --- |
-| Share of the heat loss that the spin takes | 0.26 | 0.13 | 0.05 | 0 |
-| Dollars per MWh | 70 | 49 | 43 | 40 |
+| Dollars per MWh | about 200 | about 65 | 49 | 43 |
 
-A voltage at the edge turns the core like a solid body in the field-reversed ring C-2W ([Gota 2019](https://sun.ps.uci.edu/zlin/bib/gota19.pdf)). With
-particle beams instead (60 %, 2 dollars per W) a share of 0.2 already costs 130. Spinning only the outer layers does not help: they rub, and the share stays at 0.4.
+## Ring turning like a solid body at 48 %: calm on the grid with two controllers, but not for large plasmas (2026-12-26)
+Pitch 0.35 to 0.87, spin 0.6, pressure flat where the pitch is 1/2. `steady_ring.py run --model model.npz pitch_edge=0.3 pitch_centre=0.95 heat=2.7 spin_centre=-0.6`
+- With both controllers tilt and oval stay below 0.1 % for 220 Alfven times at 64 cells; a triangle creeps up to 0.5 %. At 96 cells calm to 90 (stopped).
+- A ring turns oval where its pitch is 1/2, triangular at 2/3, square at 3/4. A strong rise of the pitch leaves each only a thin layer.
+- **Coarse grids flatter the ring.** With the pitch left alone it was calm to 200 on 48 and 64 cells, but oval from 80 and tilted from 125 on 96.
+- The controllers must be taught on a round ring, for long enough (24) and without damping the late part, or they miss the slow modes. Control field: 0.03 to 0.5 % of that at the wall.
+- A voltage at the edge turns the core like a solid body in C-2W ([Gota 2019](https://sun.ps.uci.edu/zlin/bib/gota19.pdf)).
+- Known: SSPX was calmest with the pitch between 1/2 and 2/3 ([OSTI 20783130](https://www.osti.gov/biblio/20783130) a). TAE's controller of 2025 holds
+  position and length of a field-reversed ring, not tilt or oval ([paper](https://iopscience.iop.org/article/10.1088/1741-4326/ae213e)).
 
 ## Without a controller, spinning a twisted ring near a wall delays its tilt but does not stop it (2026-12-25)
 Ideal 3D fluid theory. A ring plasma without inner coils in a metal can, slightly twisted, kept in rotation and refuelled:

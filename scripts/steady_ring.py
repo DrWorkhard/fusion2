@@ -4,7 +4,8 @@ tilt and one against the oval.
   python scripts/steady_ring.py learn model.npz                      # teach the controllers, 20 minutes on 4 cores
   python scripts/steady_ring.py run --model model.npz                # follow the ring with them
   python scripts/steady_ring.py run                                  # without them
-  python scripts/steady_ring.py run --model model.npz --cells 64 spin=-0.5
+  python scripts/steady_ring.py run --cells 64 spin_centre=-0.6      # turning like a solid body
+  python scripts/steady_ring.py ripples --cells 64                   # growth of infinitely fine ripples, layer by layer
 """
 import argparse
 import os
@@ -13,6 +14,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
+from hamming.ripples import growth, surfaces  # noqa: E402
 from hamming.steady_ring import COILS, EVERY, PUSHES, STEADY, STEP, Controller, SteadyRing, response
 
 
@@ -36,7 +38,7 @@ def one_response(job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("learn", "run"))
+    parser.add_argument("what", choices=("learn", "run", "ripples"))
     parser.add_argument("rest", nargs="*", help="learn: file to write; both: gene=value, see STEADY in hamming/steady_ring.py")
     parser.add_argument("--model")
     parser.add_argument("--cells", type=int, default=48, help="across the can")
@@ -46,6 +48,11 @@ def main():
     args = parser.parse_intermixed_args()
     genes = {**STEADY, **{k: float(v) for k, v in (x.split("=") for x in args.rest if "=" in x)}}
     ring = settled(genes, args.cells, args.settle)
+    if args.what == "ripples":
+        for surface in surfaces(ring)[2::4]:
+            spin, rise = ring.wanted_spin(surface["depth"])
+            print(f"depth {surface['depth']:.2f}  spin {spin:.2f}  growth {growth(surface, spin, rise):.2f}", flush=True)
+        return
     if args.what == "learn":
         with tempfile.TemporaryDirectory() as folder, Pool(4) as pool:
             start = os.path.join(folder, "start.npz")
