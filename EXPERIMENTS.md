@@ -42,23 +42,32 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
   In these 135 Alfven times at 96 cells the pressure changes only with the pitch. Coil is lower there because the field peaks at one spot of the lid.
 - **With spin 0.6 to 0.9 the controllers are not enough at 96 cells:** the tilt stays below 1 %, but the oval creeps to 0.9 % in 100 Alfven times.
 - **More pressure ripples the edge.** At 43 % and spin 0.65 to 1.05 the outer two layers grow at 0.06 to 0.11.
-- **Second code** (32 cells, no controller): the pressure holds for 40 Alfven times at spin 0.6 to 0.9 (oval 0.6 %, tilt 0.3 %) and for 32 so far at 0.65 to 1.05
-  (tilt 0.4 %, triangle 0.5 %, both still growing at 0.05 to 0.1). Too coarse to settle more.
+- **Second code** (32 cells, no controller): the pressure holds for 40 Alfven times at spin 0.6 to 0.9 (oval 0.6 %, tilt 0.3 %) and for 38 at 0.65 to 1.05
+  (tilt 0.7 %, still growing at 0.1; triangle 0.6 %). Too coarse to settle more, and the pitch at the edge sinks to 0.46 there.
 - **Known elsewhere:** sheared rotation stops tilt and oval in a spheromak experiment and its simulation
   ([2025](https://iopscience.iop.org/article/10.1088/1361-6587/ada1f9), which gives no pressure), and calms ripples in tokamaks
   ([OSTI 42829](https://www.osti.gov/biblio/42829) a). Rings without spin: over 10 % in theory with a dented can
   ([Shumlak and Jarboe 2000](https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/73054025) a), at most 8 % in our own search.
 
-**What it does not show.** No orbits, no turbulence, a perfectly conducting wall at 1.08 radii, the second code only on a coarse grid. How profiles and spin could be
-held, and at what power, is assumed. A spin that rises inwards needs a push in the core: beams, or momentum that flows inwards by itself as in tokamaks.
+**What it does not show.** No orbits, no turbulence, a perfectly conducting wall at 1.08 radii, the second code only on a coarse grid. How profiles
+and spin could be held, and at what power, is assumed.
 
-**Price** of a deuterium-only plant at 40 %, for a motion of 22 % of the heat (spin 0.6 to 0.9). At 0.65 to 1.05 it is 29 %, which costs about
-85 instead of 65 dollars (interpolated) and makes the first column impossible. A D-T steam plant costs 78 dollars per MWh. Spin at 0.2 dollars per W, as
-for a voltage at the edge; beams cost ten times that.
+**The faster core may come for free if the edge is pushed.** In tokamaks turbulence carries momentum inwards. Without any push in the core the spin then
+rises as d ln(spin) / dr = V / chi. From 0.65 to 1.05 over 0.8 of a small radius of 0.6 R needs R V / chi of about 1. Measured: 1 to 10 in compact
+tokamaks at high pressure ([NSTX, MAST](https://w3.pppl.gov/~wgutten/talks/Guttenfelder_TTF_2016_2_short.pdf)), 1.4 + 1.2 R/L_n in
+[JET](https://orbit.dtu.dk/en/publications/parametric-dependences-of-momentum-pinch-and-prandtl-number-in-je/) a. Against it: theory finds almost no such flow at
+high pressure in a compact ring, and in C-2W, the only pushed ring without a coil in its middle, the core turns like a solid body.
 
-| Momentum stays, compared with heat | as long (usual) | twice as long | five times as long | no spin needed |
+**Price** of a deuterium-only plant at 40 %. A D-T steam plant costs 78 dollars per MWh. The spin takes 2 x motion / heat x (heat stays / momentum stays)
+of the heating power, at 0.2 dollars per W as for a voltage at the edge; beams cost ten times that. At 0.45 no electricity is left.
+
+| Momentum stays, compared with heat | as long (large tokamaks) | twice as long | five times as long | no spin needed |
 | --- | --- | --- | --- | --- |
-| Dollars per MWh | about 200 | about 65 | 49 | 43 |
+| Spin 0.6 to 0.9, motion 22 % of the heat | about 200 | about 65 | 49 | 43 |
+| Spin 0.65 to 1.05, motion 29 % (interpolated) | impossible | about 85 | about 51 | 43 |
+
+Compact tokamaks reach more than five times as long: 170 against 30 ms in [NSTX](https://nstx.pppl.gov/nstxhome/DragNDrop/Publications_Presentations/Publications/2008%20Papers/Solomon_PRL.pdf).
+Whether a ring in a can does is not known.
 
 ## Ring turning like a solid body at 48 %: calm on the grid with two controllers, but not for large plasmas (2026-12-26)
 Pitch 0.35 to 0.87, spin 0.6, pressure flat where the pitch is 1/2. `steady_ring.py run --model model.npz pitch_edge=0.3 pitch_centre=0.95 heat=2.7 spin_centre=-0.6`
