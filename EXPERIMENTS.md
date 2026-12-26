@@ -16,7 +16,7 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
 | Spin, edge to core | Pitch | Coil | Finest ripples | 3D, 64 cells, growth of tilt / oval / triangle |
 | --- | --- | --- | --- | --- |
 | 0.6 to 0.6 | 0.35 to 0.87 | 48 % | grow in the inner third | about 0 / 0.08 / 0.02 |
-| 0.6 to 0.6 | 0.63 to 0.94 | 43 % | 0.17 | 0.07 to 0.15 / 0.02 / 0.1 |
+| 0.6 to 0.6 | 0.63 to 0.95 | 39 % | 0.17 | 0.06 / calm / 0.06 |
 | 0.6 to 0.9 | 0.35 to 0.83 | 45 % | calm | calm / 0.09 / calm |
 | **0.6 to 0.9** | **0.63 to 0.96** | **39 %** | **calm in all 11 layers** | **0.02 / calm / calm** |
 | 0.65 to 1.05 | 0.63 to 0.94 | 38 % | not checked | none above 0.01 |
@@ -27,8 +27,9 @@ rings, but not in a plant, which is several hundred orbits across. `hamming/ripp
 - **A pitch above 0.6 everywhere** removes the layer at 1/2 where the oval lives.
 - **After a kick of 2 %** the ring in bold keeps its pressure for 100 Alfven times without a controller. Oval and triangle vanish, the tilt creeps
   from 1.6 to 2.6 %. A gentle controller for the tilt is still needed.
-- **96 cells:** all 11 layers are calm too. In the 3D run of 60 Alfven times from tiny seeds everything stays below 0.03 % of the field, but at the end the triangle
-  grows at 0.07, so this needs a longer run. Coil is only 33 % there, with the same pressure, because the field peaks at one spot of the lid.
+- **96 cells:** all 11 layers are calm too. In the 3D run, kicked and with the controller for the tilt, the tilt falls from 0.6 to 0.1 % in 65 Alfven
+  times, but the oval comes back at 0.05 per Alfven time, from 0.04 to 0.2 %. So the oval needs its controller too. Coil is only 33 % there, with the same
+  pressure, because the field peaks at one spot of the lid.
 - **Known elsewhere:** sheared rotation stops tilt and oval in a spheromak experiment and its simulation
   ([2025](https://iopscience.iop.org/article/10.1088/1361-6587/ada1f9), which gives no pressure), and calms ripples in tokamaks
   ([OSTI 42829](https://www.osti.gov/biblio/42829) a). Rings without spin: over 10 % in theory with a dented can
