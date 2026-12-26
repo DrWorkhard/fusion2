@@ -3,7 +3,7 @@
   python scripts/steady_ring.py learn model.npz                      # teach the controller, 10 minutes on 4 cores
   python scripts/steady_ring.py run --model model.npz                # follow the ring with it
   python scripts/steady_ring.py run                                  # without it
-  python scripts/steady_ring.py run --model model.npz --cells 64 heat=1.7
+  python scripts/steady_ring.py run --model model.npz --cells 64 spin=-0.5
 """
 import argparse
 import os
@@ -41,8 +41,8 @@ def main():
     parser.add_argument("--cells", type=int, default=48, help="across the can")
     parser.add_argument("--settle", type=float, default=40)
     parser.add_argument("--time", type=float, default=200)
-    parser.add_argument("--kick", type=float, default=0.03)
-    args = parser.parse_args()
+    parser.add_argument("--kick", type=float, default=0.02)
+    args = parser.parse_intermixed_args()
     genes = {**STEADY, **{k: float(v) for k, v in (x.split("=") for x in args.rest if "=" in x)}}
     ring = settled(genes, args.cells, args.settle)
     if args.what == "learn":

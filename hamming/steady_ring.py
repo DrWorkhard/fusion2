@@ -1,6 +1,6 @@
 """The spinning ring held in a steady state, with a controller that sees only the wall and holds the tilt.
 
-Mass, spin, heat, trapped poloidal and toroidal flux are restored from outside; that stands for fuelling, beams and current drive.
+Mass, spin, heat, trapped poloidal flux and pitch are held from outside; that stands for fuelling, a voltage at the edge or beams, and current drive.
 Transverse vectors and all signals of the tilt are complex numbers, x + iy.
 """
 import numpy as np
@@ -10,11 +10,13 @@ from scipy.linalg import block_diag, solve_discrete_are
 from hamming.fluid3d import cell_field, pressure, run
 from hamming.spinning_ring import CALM, FLOOR, SpinningRing, fourfold
 
-# Bred. drive, heat: spin and heat to hold, relative to the start; mass: to hold. "heat" sets the pressure.
+# The start is bred. Held afterwards: heat (relative to the start, sets the pressure), mass, the angular velocity spin, and the pitch, which
+# is driven towards a line from pitch_edge to pitch_centre and gets part of the way. The strong rise inwards is what keeps the ring round.
 STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.09, "f_hollow": 0.98, "height": 0.65, "length": 0.45,
-          "rotation": -1.3, "drive": 1.2, "heat": 1.3, "mass": 2.53}
+          "rotation": -1.3, "heat": 2.1, "mass": 2.53, "spin": -0.6, "pitch_edge": 0.30, "pitch_centre": 0.95}
 STEP = 0.05
-POLOIDAL, TOROIDAL = 0.95, 0.90   # shares of the starting fluxes that are held
+POLOIDAL = 0.95     # share of the starting flux that is held
+PITCH_RATE = 0.03   # largest relative change per Alfven time that the drive of the pitch makes
 COILS, PUSHES = ("transverse", "slanted"), ("tilt", "shift")   # what the controller can do, what else it is taught
 
 
@@ -36,9 +38,8 @@ class SteadyRing(SpinningRing):
         across = np.hypot(*np.meshgrid(box.centres[0], box.centres[1], indexing="ij"))
         self.edges_r = np.arange(int(1.45 * wall / box.h) + 2) * box.h
         self.column = (across / box.h).astype(int).ravel()
-        self.in_column = np.bincount(self.column, minlength=len(self.edges_r) + 99)
+        self.in_column = np.maximum(np.bincount(self.column, minlength=len(self.edges_r) + 99), 1)
         self.poloidal = self._poloidal_flux().min()
-        self.toroidal = self._toroidal_field().sum() * box.h ** 2
 
     # --- the steady state ---------------------------------------------------------------------------------------------------------
     def step(self):
@@ -48,10 +49,10 @@ class SteadyRing(SpinningRing):
         if self.steps % 5 == 0:
             self._refuel(self.genes["mass"])
             self._heat(self.genes["heat"] * self.start["heat"])
-            self._torque(self.genes["drive"] * self.start["spin"])
+            self._hold_spin()
         if self.steps % 20 == 0:
             self._drive_poloidal(POLOIDAL * self.poloidal)
-            self._drive_toroidal(TOROIDAL * self.toroidal)
+            self._drive_pitch()
 
     def _heat(self, target):
         """Heat or cool in proportion to the pressure."""
@@ -60,6 +61,23 @@ class SteadyRing(SpinningRing):
         missing = (target - 1.5 * p.sum() * volume) / (p.sum() * volume)
         self.u = self.u.copy()
         self.u[4] += (p * max(missing, -0.5)).astype(self.u.dtype)
+
+    def _hold_spin(self):
+        """Turn all closed surfaces like one solid body."""
+        depth, r = self._depth(), self.edges_r[:-1] + self.box.h / 2
+        now = self._columns(self.cos * self.u[2] - self.sin * self.u[1]) / np.maximum(self._columns(self.u[0]), 1e-9)
+        missing = (self.genes["spin"] * r[:, None] - now) * np.clip((depth - 0.03) / 0.05, 0, 1)
+        z = self.box.centres[2]
+        at = RegularGridInterpolator((r, z), missing, bounds_error=False, fill_value=0)
+        push = self.u[0] * at((np.maximum(self.r, r[0]), np.broadcast_to(z, self.r.shape)))
+        self.u = self.u.copy()
+        self._change(push * np.stack([-self.sin, self.cos, 0 * self.sin]))
+
+    def _depth(self):
+        """0 at the edge of the closed surfaces, 1 at their centre; on (r, z)."""
+        psi = self._poloidal_flux()
+        middle = (psi[:-1, :-1] + psi[1:, :-1] + psi[:-1, 1:] + psi[1:, 1:]) / 4
+        return np.where(self.edges_r[:-1, None] < 1.04, np.maximum(middle / middle.min(), 0), 0)
 
     def _add_field(self, extra):
         before = (cell_field(self.b) ** 2).sum(0) / 2
@@ -97,25 +115,26 @@ class SteadyRing(SpinningRing):
             a.append(at((r, z)) / r ** 2 * (-y if c == 0 else x))
         self._add_field(self.box.curl([*a, 0 * self.box.edges(2)[0]]))
 
-    def _drive_toroidal(self, target):
-        t, h = self._toroidal_field(), self.box.h
-        now = t.sum() * h ** 2
-        if target <= now:
-            return
-        extra = np.concatenate([np.cumsum((t * h)[::-1], 0)[::-1], np.zeros((1, t.shape[1]))]) * min((target - now) / now, 0.05)
-        at = RegularGridInterpolator((self.edges_r, self.box.centres[2]), extra, bounds_error=False, fill_value=0)
+    def _drive_pitch(self):
+        """Add or remove toroidal field, surface by surface."""
+        levels, pitch = self.pitch()
+        wanted = self.genes["pitch_edge"] + (self.genes["pitch_centre"] - self.genes["pitch_edge"]) * levels
+        change = np.clip(wanted / np.maximum(pitch, 0.05) - 1, -0.05, 0.05) * PITCH_RATE / 0.05
+        change = np.convolve(np.pad(change, 2, mode="edge"), np.ones(5) / 5, "valid")
+        depth, t = self._depth(), self._toroidal_field()
+        extra = t * np.interp(depth, levels, change) * np.clip((depth - 0.02) / 0.05, 0, 1)
+        stream = np.concatenate([np.cumsum(extra[::-1] * self.box.h, 0)[::-1], np.zeros((1, t.shape[1]))])
+        at = RegularGridInterpolator((self.edges_r, self.box.centres[2]), stream, bounds_error=False, fill_value=0)
         x, y, z = self.box.edges(2)
         self._add_field(self.box.curl([0 * self.box.edges(0)[0], 0 * self.box.edges(1)[0], at((np.hypot(x, y), z))]))
 
     def pitch(self):
         """Turns the short way per turn the long way (safety factor q), from the edge of the closed surfaces to their centre."""
-        psi, h = self._poloidal_flux(), self.box.h
-        middle = (psi[:-1, :-1] + psi[1:, :-1] + psi[:-1, 1:] + psi[1:, 1:]) / 4
-        depth = np.where(self.edges_r[:-1, None] < 1.04, middle / middle.min(), 0)
+        depth, h = self._depth(), self.box.h
         levels = np.linspace(0.02, 1, 26)
         t = self._toroidal_field()
         flux = [(t * np.clip((depth - q) / 0.04 + 0.5, 0, 1)).sum() * h * h for q in levels]
-        return levels[1:-1], abs(np.gradient(flux, levels) / middle.min() / 2 / np.pi)[1:-1]
+        return levels[1:-1], abs(np.gradient(flux, levels) / self._poloidal_flux().min() / 2 / np.pi)[1:-1]
 
     def motion_share(self):
         """Energy of motion over heat, inside the plasma."""

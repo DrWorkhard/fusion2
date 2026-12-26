@@ -2,7 +2,7 @@
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a spinning plasma ring that a controller keeps from tilting; it holds high pressure in
-simulation but costs too much to spin. All others are recorded with the reason why they failed.
+simulation, though less calmly the finer the grid, and costs too much to spin. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs

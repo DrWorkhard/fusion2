@@ -4,45 +4,46 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A spinning ring under a gentle tilt controller holds 36 to 45 % pressure in a steady state (2026-12-26)
-Same theory and can as in the next entry, but now everything that leaks away is restored: fuel, spin, heat and both trapped fluxes. That stands for beams
-and current drive. Two sets of coils in the wall correct the tilt; the controller sees only the field at the wall.
-`python scripts/steady_ring.py learn model.npz`, then `run --model model.npz`. Times are in Alfven times, "over coil field" is the
-pressure over the strongest field pressure at the wall, which decides the cost.
+## A spinning ring whose field lines wind much tighter inside than outside stays round (2026-12-26)
+Same theory and can as in the next entry, but everything that leaks away is restored: fuel, spin, heat, trapped flux and pitch. That stands for a voltage at
+the edge or beams, and for current drive. Two sets of coils in the wall correct the tilt; the controller sees only the field at the wall.
+`python scripts/steady_ring.py learn model.npz`, then `run --model model.npz`. Times are in Alfven times. "Coil" is the pressure over the strongest
+field pressure at the wall, which decides the cost. Pitch: turns the short way per turn the long way, from the edge to the centre.
 
-| Ring (spin and heat relative to the start) | Cells | Held | Over coil field | Motion/heat | Controlled | Without control |
-| --- | --- | --- | --- | --- | --- | --- |
-| Spin 1.3, heat 1.3 | 48 | 36 % | 37 % | 0.36 | calm to 185, end of run | lost after 85 to 105 |
-| | 64 | 36 % | 41 % | 0.35 | calm to 200, end of run | tilt grows slowly, not lost by 130 |
-| Spin 1.3, heat 1.5 | 48 | 40 % | 41 % | 0.31 | calm to 200, end of run | |
-| Spin 1.3, heat 1.7 | 48 | 44 % | 45 % | 0.28 | drifts away from 130 | |
-| | 64 | 45 % | 48 % | 0.28 | drifts away from 165 | |
-| Spin 1.9, heat 0.8 | 64 | 23 % | | above 0.5 | not needed | calm to 200, end of run |
-| Spin 0.6, heat 1.3, perfect tilt control | 48 | 28 % | 29 % | 0.12 | oval by a tenth, steady to 120 | |
-
-- **The control field is tiny**, 0.03 to 0.2 % of the field at the wall, once the first kick of 1.5 to 5 % of the sound speed is gone.
-  The controller learned on one ring (48 cells) and works on the others and on the finer grid.
-- **It must be gentle.** Tuned for speed it loses the same ring after 90 to 120, because the ring turns slightly oval (3 to 10 %) and no longer fits the
-  linear model the controller has learned.
-- **Without any spin** the tilt grows at 0.2 and turns into two or three growing modes; no controller held it beyond 100.
-
-**The other deformations sit where field lines close on themselves.** With the tilt taken away by hand, a ring turns oval when its pitch (turns the short way per
-turn the long way) is near 1/2, triangular near 2/3, square near 3/4. We predicted from this that a pitch between 1/2 and 2/3
-stays round, and it did, at 41 % and with little spin, for about 80 (48 cells; the triangle then returns). Fast spin weakens these modes: the
-slower the ring, the more of them grow. Known from experiment: SSPX was calmest with the pitch between 1/2 and 2/3
-([OSTI 20783130](https://www.osti.gov/biblio/20783130) a). Oval coils in the wall do not reach the oval mode.
-
-**What it does not show.** Ideal fluid theory on coarse grids: no orbits, no turbulence, no real heat or momentum loss; a perfectly conducting wall
-at 1.08 radii. 200 Alfven times are far below a millisecond in a plant.
-
-**It does not pay yet: the spin costs too much.** Price of the deuterium-only plant at 40 % pressure (78 dollars per MWh today) against
-the share of the plasma's heat loss that the spin drive must supply. That share is twice motion/heat times the ratio of heat to momentum confinement time:
-
-| Share | 0 | 0.03 | 0.1 | 0.2 | 0.3 |
+| Ring | Coil | Motion/heat | 48 cells | 64 cells | 96 cells |
 | --- | --- | --- | --- | --- | --- |
-| Dollars per MWh | 43 | 48 | 65 | 130 | no net power |
+| A: pitch left alone, about 1/2 everywhere (sheared spin 1.3, heat 1.5) | 41 to 45 % | 0.30 | calm to 200 | calm to 200 | oval from 80, tilted by 13 % from 125, alive at 150 with 38 % |
+| B: pitch 0.42 to 0.84, rigid spin 0.6, heat 2.1 | 43 % | 0.16 | calm to 200 | lost at 90 | |
+| C: as B, heat 1.5 | 36 % | 0.23 | calm to 160 | calm to 70, end of run | running |
 
-In known plasmas momentum leaks about as fast as heat. The ring is then at 0.6 and must come below 0.05.
+**Coarse grids flatter the ring.** We first reported ring A as calm because it was so on two grids. On the third it is not. Only the finest
+grid that was run counts.
+
+**The pitch decides which deformation grows.** A ring turns oval where its pitch is near 1/2, triangular near 2/3, square near 3/4. In ring A at 96 cells
+the pitch lies between 0.46 and 0.60 throughout. Holding it on one side of 1/2 or between the two values only trades one deformation for the other
+(48 cells). A strong rise inwards works better: each deformation then finds only a thin layer. In rings B and C at 48 cells all of them stay below 0.3 %.
+Known from experiment: SSPX was calmest with the pitch between 1/2 and 2/3 ([OSTI 20783130](https://www.osti.gov/biblio/20783130) a).
+
+**Spin is needed.** Ring B at half the spin is lost at 80, without spin at 70, with a third more pressure at 90 (48 cells).
+Without the controller ring B at 48 cells lives to 200, but its tilt wanders between 1 and 8 %.
+
+**The controller must be gentle** (high `noise`) and learned on a round ring. Its field is 0.03 to 0.2 % of the field at the wall. A model learned on one
+ring works on similar ones and on finer grids, not on coarser ones. Tuned for speed it loses the ring once this is slightly oval.
+
+**What it does not show.** Ideal fluid theory: no orbits, no turbulence, no real heat or momentum loss; a perfectly conducting wall at 1.08 radii.
+200 Alfven times are far below a millisecond in a plant.
+
+**The spin costs too much so far.** Price of the deuterium-only plant at 40 % pressure (78 dollars per MWh today) against the share of the plasma's heat loss
+that the spin drive must supply. That share is twice motion/heat times the ratio of heat to momentum confinement time:
+
+| Share | 0 | 0.1 | 0.2 | 0.3 |
+| --- | --- | --- | --- | --- |
+| Beams (60 % efficient, 2 dollars per W), dollars per MWh | 43 | 65 | 130 | no net power |
+| Voltage across the edge (90 %, 0.2 dollars per W) | 43 | 50 | 61 | 88 |
+
+If momentum leaks as fast as heat, as usual, ring C is at 0.5. A voltage at the edge turns the core like a solid body in the field-reversed ring C-2W
+([Gota 2019](https://sun.ps.uci.edu/zlin/bib/gota19.pdf)). Spinning only the outer layers brings motion/heat down to 0.04 but not the cost: the layers
+rub, and the share stays at 0.4 to 0.5.
 
 ## Without a controller, spinning a twisted ring near a wall delays its tilt but does not stop it (2026-12-25)
 Ideal 3D fluid theory. A ring plasma without inner coils in a metal can, slightly twisted, kept in rotation and refuelled:
