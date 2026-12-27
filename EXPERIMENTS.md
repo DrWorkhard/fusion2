@@ -27,7 +27,11 @@ changes all 28 numbers of the ring together by linear programming towards a cold
 - **Still open: the edge.** Field lines just outside end on the metal, so the pressure must go to nearly zero on closed surfaces. 48 rings with an edge at 4 % all rippled there at 0.1 to 0.5, whatever the spin and however wide the rise.
 - **Better start from a cold edge.** The hot rings are calm because their pressure is nearly flat inside and falls in one step at the edge, where nothing checks it. 75 rings with 4 to 6 %
   at the edge and pressure rising steadily inwards: without spin about 4 to 11 % coil are nearly free of ripples. With a spin that rises steadily from 0.05 to 0.3 at the edge to
-  1.2 or 1.3 in the core it is 30 % (ripples up to 0.07) and 38 % (0.18). Edge faster than core: worse. Tilt, oval and triangle of these rings still grow at 0.1 to 0.3; the search goes on from here.
+  1.2 or 1.3 in the core it is 30 % (ripples up to 0.07) and 38 % (0.18). Edge faster than core: worse. Tilt, oval and triangle of these rings still grow at 0.1 to 0.3.
+- **Steered from there: 43 % coil with 17 % at the edge, but it tilts.** Ripples at most 0.03 in 2D, although 0.3 to 0.9 in most layers if they did not slide past each other. Tilt and
+  oval still grow at 0.05 to 0.07 in 2D. In 3D it holds 45 % for 25 times without a controller, then tilts by 50 % until time 41.
+- **The tilt of cold-edge rings is not driven by pressure.** It stays at 0.05 to 0.29 with 40 % of the pressure, a flatter can, less spin, other wall gaps, and with a pitch below 1 everywhere.
+  It turns about as fast as the outer layers, and an outer layer that spins faster (0.4 instead of 0.05) slows it from 0.11 to 0.03, but then the outermost layer ripples.
 - **Different drift of ions and electrons does not save a cold edge at plant size** (150 ion skin depths). It calms ripples with more than about 18 waves in an edge that spins like a
   solid body, but hardly in one that does not, and it slows 8 waves only from 0.28 to 0.24.
 - Without spin it does not tilt either. The spin is there for the ripples.

@@ -19,7 +19,7 @@ SPREAD = dict(pressure=[0.030, 0.024, 0.023, 0.022, 0.027, 0.030, 0.032, 0.032],
 CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS, close together at the edge
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
-PITCH = 0.55, 2.0                           # no field line may close after two turns; the pitch still falls by 0.03 further in
+PITCH = 0.55, 0.97                          # no field line may close after one or two turns; the pitch still falls by 0.03 further in
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
 MOTION = 0.3                                # over the heat; more has a price
 PROBE = 0.1                                 # of SPREAD, to find slopes
