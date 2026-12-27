@@ -1,0 +1,147 @@
+"""Improve a spinning ring step by step while it stays calm.
+
+Each round finds every deformation that grows, or nearly does, whatever its speed. Left and right vectors tell how each number of the ring changes
+that growth, so that one round costs little more than one check. Ripples and pressure are varied number by number. A linear program then picks the change
+of all numbers at once, four step lengths are tried, and the best one is kept if the full check confirms it.
+
+A calm layer does not show how close it is to rippling. Each is therefore also checked with a pressure fall STEEPER times as steep.
+"""
+import numpy as np
+from scipy.optimize import linprog
+
+from hamming.ring_design import balance, edge_share, held, round_part, spin_of
+from hamming.ring_growth import GASES, matrix, modes, places
+from hamming.ripples import LAYERS, surfaces
+from hamming.ripples import growth as ripple_growth
+
+SPREAD = dict(pressure=[0.030, 0.024, 0.023, 0.022, 0.027, 0.030, 0.032, 0.032], toroidal=[0.005, 0.012, 0.023, 0.034, 0.047, 0.063, 0.079],
+              spin=[0.06, 0.06, 0.06, 0.08, 0.15], middle=0.15, field=0.06, height=0.05, flux=0.008, density=[0.1, 0.1, 0.08])      # typical changes
+CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS, close together at the edge
+STEEPER = 1.4
+RESERVE = 0.05                              # growth allowed when steeper
+PITCH = 0.5, 0.97                           # no field line may close after one or two turns
+DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
+MOTION = 0.3                                # over the heat; more has a price
+PROBE = 0.1                                 # of SPREAD, to find slopes
+
+
+def unpack(numbers):
+    ring, at = {}, 0
+    for key, value in SPREAD.items():
+        n = np.size(value)
+        ring[key] = [float(x) for x in numbers[at:at + n]] if np.ndim(value) else float(numbers[at])
+        at += n
+    ring["pressure"] = np.maximum(ring["pressure"], 0.02).tolist()
+    ring["toroidal"] = np.maximum.accumulate(np.maximum(ring["toroidal"], 1e-3)).tolist()
+    ring["height"] = float(np.clip(ring["height"], 0.7, 1.2))
+    ring["density"] = np.clip(ring["density"], 0.06, 1.2).tolist()
+    return ring
+
+
+def pack(ring):
+    return np.concatenate([np.atleast_1d(ring[key]) for key in SPREAD])
+
+
+def ripples(ring, table, steeper=1.0):
+    """Growth of the finest ripples in the CHECKED layers, between -0.3 and 1."""
+    layers, found = surfaces(round_part(table)), []
+    for layer in (layers[i] for i in CHECKED):
+        spin, slope = float(spin_of(ring, layer["depth"])), float(spin_of(ring, layer["depth"] + 0.05) - spin_of(ring, layer["depth"] - 0.05)) / 0.1
+        found.append(ripple_growth({**layer, "heat_slope": steeper * layer["heat_slope"]}, spin, slope if abs(slope) > 0.05 else 0.0))
+    return np.clip(found, -0.3, 1)
+
+
+def overview(ring, table):
+    """Held pressure, motion, edge pressure, by how much the pitch leaves its range at DEPTHS, and ripples in excess."""
+    turns = np.array([layer["pitch"] for layer in surfaces(round_part(table))])
+    turns = np.interp(DEPTHS, LAYERS, np.convolve(np.pad(turns, 2, mode="edge"), np.ones(5) / 5, "valid"))
+    return np.concatenate([held(table), [edge_share(ring)], PITCH[0] - turns, turns - PITCH[1], ripples(ring, table), ripples(ring, table, STEEPER) - RESERVE])
+
+
+def _overview(numbers):
+    ring = unpack(numbers)
+    table = balance(ring)
+    try:
+        return None if table is None else overview(ring, table)
+    except (IndexError, ValueError):       # no closed surfaces near the edge
+        return None
+
+
+def score(seen, growths):
+    """Held pressure less a price for a hot edge, for motion and for whatever is not calm."""
+    pressure, motion, edge, excess = seen[0], seen[1], seen[2], seen[3:]
+    pitch, rippling = excess[:2 * len(DEPTHS)], excess[2 * len(DEPTHS):]
+    return (0.6 * pressure - 2 * edge - 0.4 * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - np.maximum(rippling - 0.02, 0).sum()
+            - 2 * np.maximum(growths, 0).sum())
+
+
+def _find(task):
+    numbers, n, near, gas = task
+    # what neither turns nor grows sits outside the ring
+    return [(n, gas, *found) for found in modes(balance(unpack(numbers)), n, near, gas, mirrored=True) if abs(found[0].imag) > 0.04 or found[0].real > 0.003]
+
+
+def deformations(pool, ring, waves=(1, 2, 3)):
+    """Every one that grows or nearly does, fastest first: waves around the axis, gas, growth + i turning, state, left vector."""
+    table, numbers, kept = balance(ring), pack(ring), []
+    for found in pool.imap(_find, [(numbers, n, near, gas) for n in waves for near in places(table, n) for gas in GASES]):
+        for new in found:
+            if not any(new[:2] == old[:2] and abs(new[2] - old[2]) < 0.004 for old in kept):
+                kept.append(new)
+    return sorted(kept, key=lambda d: -d[2].real)[:14]
+
+
+def _slopes(task):
+    """The overview and the growths, to first order, for changed numbers."""
+    numbers, found = task
+    seen, table = _overview(numbers), balance(unpack(numbers))
+    if seen is None:
+        return None
+    changed = {key: matrix(table, key[0], *GASES[key[1]]) for key in {d[:2] for d in found}}
+    return np.concatenate([seen, [np.vdot(left, changed[n, gas] @ state).real for n, gas, _, state, left in found]])
+
+
+def _again(task):
+    numbers, n, gas, turning = task
+    table = balance(unpack(numbers))
+    return 9.0 if table is None else max((w.real for w, _, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4)), default=-0.06)
+
+
+def improve(pool, ring, rounds, step=0.4):
+    """Yields (ring, score, overview, deformations) after each round."""
+    numbers, spread = pack(ring), pack(SPREAD)
+    seen, found = _overview(numbers), deformations(pool, ring)
+    best, slopes, size = score(seen, [d[2].real for d in found]), None, len(numbers)
+    yield unpack(numbers), best, seen, found
+    for _ in range(rounds):
+        if slopes is None:
+            probed = pool.map(_slopes, [(x, found) for x in (numbers, *(numbers + PROBE * spread * np.identity(size)))], 1)
+            free = np.array([p is not None for p in probed[1:]])
+            slopes = np.array([(p - probed[0]) / PROBE if p is not None else 0 * probed[0] for p in probed[1:]]).T
+        # change every number by x; the excess of each limit may be bought at the price that `score` has for it
+        limits = np.concatenate([seen[3:], [d[2].real for d in found]])
+        count, pitches = len(limits), 2 * len(DEPTHS)
+        price = np.concatenate([np.full(pitches, 0.5), np.full(count - pitches - len(found), 1.0), np.full(len(found), 2.0)])
+        gain = -0.6 * slopes[0] + 2 * slopes[2] + (0.4 * slopes[1] if seen[1] > MOTION - 0.01 else 0)
+        tries = []
+        for reach in step * np.array([0.35, 0.7, 1.4, 2.5]):
+            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits,
+                             bounds=[(-reach, reach) if ok else (0, 0) for ok in free] + [(0, None)] * count)
+            tries.append(numbers + spread * answer.x[:size])
+        looks = pool.map(_overview, tries, 1)
+        tracked = [d for i, d in enumerate(found) if not any(d[:2] == e[:2] and abs(d[2].imag - e[2].imag) < 0.35 for e in found[:i])]
+        growths = np.reshape(pool.map(_again, [(x, n, gas, w.imag) for x in tries for n, gas, w, _, _ in tracked], 1), (len(tries), -1))
+        scores = [-9 if look is None else score(look, g) for look, g in zip(looks, growths)]
+        i = int(np.argmax(scores))
+        better = False
+        if scores[i] > best + 1e-3:
+            again = deformations(pool, unpack(tries[i]))
+            full = score(looks[i], [d[2].real for d in again])
+            better = full > best + 1e-3
+        if better:
+            numbers, seen, found, best, slopes, step = tries[i], looks[i], again, full, None, min(step * (0.6, 1, 1.5, 2)[i], 1.5)
+        else:
+            step *= 0.3
+        yield unpack(numbers), best, seen, found
+        if step < 0.015:
+            return

@@ -4,44 +4,43 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## Rings bred in 2D: one holds 36 % pressure for 120 Alfven times without a controller, but with a hot edge and in a too viscous plasma (2026-12-27)
-Same can, same assumptions and units as in the next entry. `scripts/design_ring.py` draws rings on (r, z) with free profiles of pressure, spin and
-toroidal field and judges each in about a minute (all layers of fine ripples, tilt, oval, triangle). Followed in 3D at 96 cells after a kick of 2 %, nothing
-pushing against the deformations:
+## A ring that holds 42 % pressure with nothing growing in 2D or 3D, found by steering one that was nearly calm (2026-12-27)
+Same can, same assumptions and units as in the next entry. `hamming/ring_search.py` finds every large deformation at any speed, and the ripples in 14 layers, then
+changes all 28 numbers of the ring together by linear programming towards a colder edge and more pressure. `python scripts/design_ring.py improve`
 
-| Ring | Pitch, edge to core | Coil | Motion / heat | Time | What happens |
-| --- | --- | --- | --- | --- | --- |
-| `RING` | 0.83 to 0.55 | 36 % | 0.28 | 120 | oval dies out (0.03 %), triangle 0.2 %; the tilt falls from 1 to 0.4 %, stays there and neither grows nor dies |
-| Steered further | 0.75 to 0.43 | 41 % | 0.23 | 45 | a triangle grows at 0.03 to 0.05 to 1.9 % |
-| Ring of the next entry, tiny disturbance only | 0.63 to 0.78 | 40 % | 0.34 | 40 | tilt, oval and triangle grow at 0.1 to 0.2 |
+| Ring | Edge / highest pressure | Coil | Motion / heat | Fastest growth in 2D |
+| --- | --- | --- | --- | --- |
+| Start | 80 % | 38 % | 0.27 | oval 0.08 |
+| `RING` | 40 % | 42 % | 0.23 | none; ripples in all 47 layers stay calm (0.02) when the pressure falls 1.4 times as steeply |
+| Best so far | 33 % | 45 % | 0.21 | none |
 
-**The weak point of all rings so far, also of the next entries: much of the pressure ends in one step at the edge of the closed surfaces** (`RING`: at the edge
-60 % of the pressure in the core). The field lines just outside end on the metal, so plasma that hot would drain at once. With a cold edge and the same spin the
-outer half of the ring ripples at 0.2 to 0.5. A spin that rises steadily from the edge inwards calms nearly all these layers in first trials.
+- **`RING` on finer grids.** Tilt at 48, 56 and 64 cells: -0.005, -0.001, -0.007. At 60 cells oval -0.017, triangle 0.000. So it is calm with hardly any reserve. At 32 and 40
+  cells the grid itself makes it tilt, at 0.12 and 0.03. Its predecessor (edge 42 %) is also calm with 4, 5, 6 and 8 waves.
+- **`RING` in 3D**, 96 cells, kick of 2 %, no controller, 51 times so far: 42 %, motion 0.24. Tilt falls from 1.0 to 0.3 %, oval from 0.6 to 0.1 %, triangle from 0.5 to 0.15 %.
+- **Still open: the edge.** Field lines just outside end on the metal, so the pressure must go to nearly zero on closed surfaces. Below about 30 % the ripples at the edge come back.
+  48 rings with an edge at 4 % all rippled there at 0.1 to 0.5, whatever the spin and however wide the rise.
+- **Different drift of ions and electrons does not save a cold edge at plant size** (150 ion skin depths). It calms ripples with more than about 18 waves in an edge that spins like a
+  solid body, but hardly in one that does not, and it slows 8 waves only from 0.28 to 0.24.
+- Without spin `RING` does not tilt either, but it ripples. The spin is there for the ripples.
 
-**`RING` is not calm in a thinner plasma.** The 2D judge looked only near a few turning speeds. Searched at all of them, it finds an oval in the core that grows at 0.08 and
-turns at 1.83 (same on 48 and 64 cells), and a triangle at 0.03. Four times the viscosity slows the oval to 0.03, so the 3D run probably hides it by being too viscous. The 120 times
-in the table are therefore no proof for a plant.
+**Rings that failed**, all with a kick of 2 % at 96 cells in 3D:
+- The start above holds 36 % for 120 times and looks calm, but its oval grows at 0.08 in 2D on two grids, and at 0.03 with four times the viscosity. The 3D run is too viscous to show it.
+  **A quiet 3D run alone proves nothing for a plant.**
+- Edge faster than core and nearly cold edge (10 %): 54 % in 2D, but it tilts at 0.35 and is over by 50 % after 20 times. The tilt stays between 0.2 and 0.37 for eight other profiles of
+  spin. Pressure profile and form feed it, not the spin.
 
-**Edge faster than core, cold edge: tips over.** This order of spins calms most fine ripples even with 4 % of the pressure at the edge (54 % coil in 2D), and only the edge would need a
-push. In 3D the ring tilts to 50 % within 20 times. Searched at all speeds, 2D agrees: a tilt at 0.35 that turns with the plasma. It stays between 0.2 and
-0.37 for eight other profiles of spin and between 0.3 and 0.5 when height, wall gap or field change by a fifth, so spin is not its cause. Swapping parts with `RING`, whose tilt
-grows at only 0.03, shows that pressure profile and form both feed it.
-
-**What a layer lives on.** The triangle turned at 1.26 per Alfven time, which is the speed of the layer with pitch 2/3. An oval sits at 1/2. Rings whose pitch stays between
-1/2 and 2/3 everywhere have neither layer and exist: the 2D judge finds up to 52 % at a motion of 0.19, with triangle, square and ripples calm, tilt (0.05) and oval (0.1) not
-yet, and with a hot edge.
-
-**Traps.** Each was found because a ring that looked calm failed in 3D.
+**Traps.** Each was found because a ring that looked calm failed.
 - A search near a few turning speeds misses modes. Cover all speeds from zero to the fastest spin times n.
-- A torn triangle or oval turns with its layer and is missed if one looks only for the fastest mode. A predicted -0.16 is not calm enough in 3D, -0.18 is.
+- With 9 waves and more the 2D matrix grows modes of its own at 48 cells. Use the ripple theory there.
+- A calm layer does not show how close it is to rippling, so that the search runs blindly into the limit. Check each also with a steeper fall of pressure.
+- The profiles are smoothed. Read edge pressures from `edge_share`, not from the numbers of the ring.
+- With a perfectly conducting plasma outside, resistance makes the ring tilt slowly. The plasma there is cold and conducts badly.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
 - **Setting the spin at every point** breeds round stripes two or three cells wide at 96 cells, which drive tilt and oval and cost a seventh of the pressure.
   All runs of the next entry had this error. Each closed surface is now pushed as a whole.
 - **Holding only the spin** lets the plasma stream along the field lines, at up to half the speed of the spin, with 34 instead of 27 % motion. Collisions stop this in a real plasma.
   Now it is held at zero, and 3D and 2D agree on pressure and motion within a few percent.
-- Breeding is slow. Better: vary each number of a ring once, then change all together by linear programming, 15 minutes a round on 2 cores.
 
 ## A ring whose core spins faster than its edge holds 37 to 41 % pressure; on the finest grid oval and triangle still grow slowly (2026-12-26)
 **Runs at 96 cells here are too pessimistic**, see the error in the entry above.

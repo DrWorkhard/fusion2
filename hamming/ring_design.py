@@ -11,7 +11,8 @@ from scipy.ndimage import gaussian_filter1d
 
 WALL = 1.08
 DEPTHS = np.array([0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1])          # where pressure and toroidal field are given
-SPIN_DEPTHS = np.array([0, 0.2, 0.47, 0.73, 1])                      # the outer fifth turns like a solid body
+SPIN_DEPTHS = np.array([0, 0.2, 0.47, 0.73, 1])
+DENSITY_DEPTHS = np.array([0, 0.12, 0.3, 0.55, 1])                   # density is 1 at the last two
 HEIGHT = 0.7123                                                      # half the height of the can for height = 1
 FIELD = np.array([0.069, 0.086, 0.130, 0.187, 0.247])                # flux on the wall from the middle to the lid, for field = 1
 LID = np.array([0, 0.007, 0.027, 0.062, 0.110, 0.171, 0.247])        # and on the lid from the axis to the wall
@@ -19,7 +20,6 @@ S = np.linspace(0, 1, 41)
 SMOOTH = 3         # steps of S over which profiles are averaged; the 3D simulation does not keep finer structure
 DENSITY = 0.79
 FLOOR = 2e-3       # pressure of the empty space
-EDGE = 0.6         # density where the open field lines begin, over that inside
 HALO = 0.02        # flux over which the plasma on open lines thins out
 
 
@@ -71,17 +71,28 @@ def can_of(ring, cells):
 
 
 def spin_of(ring, depth):
-    return np.interp(depth, SPIN_DEPTHS, [ring["spin"][0], *ring["spin"]])
+    return np.interp(depth, SPIN_DEPTHS, ring["spin"])
 
 
-def balance(ring, cells=48, iterations=60):
+def pressure_of(ring):
+    """At the depths S."""
+    return gaussian_filter1d(PchipInterpolator(DEPTHS, ring["pressure"])(S), SMOOTH, mode="nearest")
+
+
+def edge_share(ring):
+    """Pressure where the closed surfaces end, over the highest."""
+    pressure = pressure_of(ring)
+    return pressure[0] / pressure.max()
+
+
+def balance(ring, cells=48, iterations=100):
     """The ring as tables on (r, z), or None. The common size of pressure and toroidal field comes out so that the ring traps ring["flux"].
 
     Giving the outer radius instead has two solutions, and which one is found depends on the grid.
     """
     can = can_of(ring, cells)
     R = can.R
-    pressure = gaussian_filter1d(PchipInterpolator(DEPTHS, ring["pressure"])(S), SMOOTH, mode="nearest")
+    pressure = pressure_of(ring)
     squared = PchipInterpolator(DEPTHS, [0, *ring["toroidal"]])(S)       # (r times toroidal field)^2
     edge = S < DEPTHS[1]
     squared[edge] = np.interp(DEPTHS[1], S, squared) * (S[edge] / DEPTHS[1]) ** 2
@@ -89,7 +100,8 @@ def balance(ring, cells=48, iterations=60):
     squared = np.cumsum([0, *gaussian_filter1d(np.diff(root), SMOOTH, mode="nearest")]) ** 2
     rise = np.clip(S / 0.06, 0, 1)
     rise = rise * rise * (3 - 2 * rise)
-    spin, density = spin_of(ring, S) * rise, DENSITY * (EDGE + (1 - EDGE) * rise)
+    spin = spin_of(ring, S) * rise
+    density = DENSITY * gaussian_filter1d(PchipInterpolator(DENSITY_DEPTHS, [*ring["density"], 1, 1])(S), 2, mode="nearest")
     push = density * spin ** 2 / 2
     slope = {k: np.gradient(f, S) for k, f in dict(pressure=pressure, squared=squared, push=push).items()}
 
@@ -135,7 +147,7 @@ def balance(ring, cells=48, iterations=60):
             return None
         if error < 1e-4:      # below that single points jump in and out of the plasma
             break
-    if error > 5e-4:
+    if error > 1.5e-3:
         return None
     _, s = layers(flux, flux.min())
     inside, halo = np.clip(s / np.maximum(np.hypot(*np.gradient(s)), 1e-3) + 0.5, 0, 1), np.exp(np.clip(s * ring["flux"] / HALO, -30, 0))
@@ -188,9 +200,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Calm in all layers and all large deformations; held 37 % for 80 Alfven times in the 3D simulation with 96 cells, without a controller.
+# Found by ring_search. Calm in all layers and all large deformations.
 RING = dict(
-    pressure=[0.1947, 0.1373, 0.1349, 0.1042, 0.1371, 0.1463, 0.2119, 0.2232],      # at DEPTHS; only the shape counts
-    toroidal=[0.0175, 0.0733, 0.1274, 0.2223, 0.34, 0.463, 0.6801],                 # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.7034, -0.8417, -0.8985, -0.8982],                                      # at SPIN_DEPTHS[1:]
-    middle=-0.0558, field=0.9608, height=0.9906, flux=0.1775)
+    pressure=[0.08586, 0.2025, 0.1428, 0.1731, 0.1739, 0.1905, 0.2153, 0.3333],      # at DEPTHS; only the shape counts
+    toroidal=[0.02411, 0.04279, 0.1182, 0.1923, 0.3898, 0.4282, 0.602],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.682, -0.7067, -0.7802, -0.9326, -0.8056],      # at SPIN_DEPTHS
+    density=[0.9739, 0.8543, 1.176],      # at DENSITY_DEPTHS, over that inside
+    middle=-0.1284, field=1.0074, height=0.9377, flux=0.17663)

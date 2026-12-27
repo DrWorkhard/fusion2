@@ -10,6 +10,7 @@ The equations are those of Frieman and Rotenberg (1960) in the frame that turns 
 Vectors are (outwards, around, up). Times are Alfven times.
 """
 import contourpy
+import numba
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sla
@@ -115,7 +116,7 @@ def growth(surface, spin, spin_slope=0.0):
 
 
 def equations(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
-    """The rate of change of (X, its speed, Y, its speed) along the line, as a function of time and state."""
+    """What `rate` needs of the line, and how to follow it in time."""
     s, n = {k: np.roll(v, -start, -1) if np.ndim(v) else v for k, v in surface.items()}, 2 * TURNS + 1
     h, r, b2 = s["h"], np.tile(s["r"], n), np.tile(s["b2"], n)
     b, bend, e0, e1 = (np.tile(s[k], (1, n)) for k in ("b", "bend", "e0", "e1"))
@@ -125,47 +126,78 @@ def equations(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
     spin_flux = spin_slope / s["flux"]                                # change of the spin per unit of flux
     if abs(spin_flux) > 0.02 * abs(turn):    # after one period the ripple looks the same one turn further along the line
         period = abs(turn / spin_flux)
-        periods, tilt = max(6, int(np.ceil(duration / 2 / period))), np.sign(spin_flux) * abs(turn) / period
+        periods, tilt = max(6, int(np.ceil(duration / 2 / period))), float(np.sign(spin_flux) * abs(turn) / period)
     else:
         period, tilt = duration / periods, 0.0
     swell = np.exp(s["density"] / s["heat"] * spin ** 2 * (r ** 2 - (r ** 2).mean()) / 2)   # the spin presses the plasma outwards
     p, p_slope, density, density_slope = (s[k] * swell for k in ("heat", "heat_slope", "density", "density_slope"))
-    pull = np.array([-spin ** 2 * r, 0 * r, 0 * r])
-    outward = density * spin ** 2 * r
-    e_change = tilt * e1
+    line = float(h), r, b2, b, bend, e0, e1, wound, tilt, density, density_slope, p, p_slope, float(spin), float(spin_flux)
+    return line, dict(h=h, density=density, e0=e0, b2=b2, periods=periods, period=period, tilt=tilt, turn=turn)
 
-    def along(f):
-        return np.pad(8 * (f[3:-1] - f[1:-3]) - f[4:] + f[:-4], 2) / 12 / h
 
-    def change(t, state):
-        x, x_speed, y, y_speed = state
-        e = e0 + (wound + tilt * t) * e1
-        size, curve = dot(e, e), 2 * dot(e, bend)
-        squeeze = (b2 * (along(y) - curve * x) + density * (x * dot(e, pull) + y * dot(b, pull))) / (b2 + GAMMA * p)
-        p_moved = x * (p_slope + outward * e[0]) + y * outward * b[0]
-        density_moved = x * density_slope + density / p * outward * (x * e[0] + y * b[0])
-        flow = (size[1:] + size[:-1]) / 2 * np.diff(x) / h
-        force_e = (np.diff(flow, prepend=0, append=0) / h + curve * (p_moved + GAMMA * p * squeeze) + dot(e, pull) * (density * squeeze + density_moved)
-                   - density * r * e[0] * x * 2 * spin * spin_flux
-                   - 2 * density * spin * (x * dot(e, turned(e_change)) + y_speed * dot(e, turned(b))))
-        force_b = (along(GAMMA * p * squeeze) + density * spin ** 2 * (along(r * (x * e[0] + y * b[0])) - r * b[0] * squeeze)
-                   - 2 * density * spin * (x_speed * dot(b, turned(e)) + x * dot(b, turned(e_change))))
-        return np.array([x_speed, (force_e / density - 2 * dot(e, e_change) * x_speed) / size, y_speed, force_b / density / b2])
+@numba.njit(fastmath=True)
+def rate(t, state, change, h, r, b2, b, bend, e0, e1, wound, tilt, density, density_slope, p, p_slope, spin, spin_flux):
+    """Writes the rate of change of (X, its speed, Y, its speed) along the line into `change`."""
+    x, x_speed, y, y_speed = state
+    m = len(r)
+    size, curve, squeeze, tension, far = np.empty(m), np.empty(m), np.empty(m), np.zeros(m + 1), np.empty(m)
+    e = e0 + (wound + tilt * t) * e1
 
-    return change, dict(h=h, density=density, e0=e0, b2=b2, periods=periods, period=period, tilt=tilt, turn=turn)
+    def along(f, i):
+        return (8 * (f[i + 1] - f[i - 1]) - f[i + 2] + f[i - 2]) / 12 / h if 2 <= i < m - 2 else 0.0
+    for i in range(m):
+        size[i] = e[0, i] ** 2 + e[1, i] ** 2 + e[2, i] ** 2
+        curve[i] = 2 * (e[0, i] * bend[0, i] + e[1, i] * bend[1, i] + e[2, i] * bend[2, i])
+        far[i] = r[i] * (x[i] * e[0, i] + y[i] * b[0, i])
+        squeeze[i] = (b2[i] * (along(y, i) - curve[i] * x[i]) - density[i] * spin ** 2 * far[i]) / (b2[i] + GAMMA * p[i])
+        if i:
+            tension[i] = (size[i] + size[i - 1]) / 2 * (x[i] - x[i - 1]) / h
+    swollen = GAMMA * p * squeeze
+    for i in range(m):
+        outward = density[i] * spin ** 2 * r[i]
+        p_moved = x[i] * p_slope[i] + outward / r[i] * far[i]
+        density_moved = x[i] * density_slope[i] + density[i] / p[i] * outward / r[i] * far[i]
+        c0, c1, c2 = tilt * e1[0, i], tilt * e1[1, i], tilt * e1[2, i]
+        e_around_b = e[1, i] * b[0, i] - e[0, i] * b[1, i]
+        force_e = ((tension[i + 1] - tension[i]) / h + curve[i] * (p_moved + swollen[i])
+                   - spin ** 2 * r[i] * e[0, i] * (density[i] * squeeze[i] + density_moved) - 2 * density[i] * r[i] * e[0, i] * x[i] * spin * spin_flux
+                   - 2 * density[i] * spin * (x[i] * (e[1, i] * c0 - e[0, i] * c1) + y_speed[i] * e_around_b))
+        force_b = (along(swollen, i) + density[i] * spin ** 2 * (along(far, i) - r[i] * b[0, i] * squeeze[i])
+                   - 2 * density[i] * spin * (x[i] * (b[1, i] * c0 - b[0, i] * c1) - x_speed[i] * e_around_b))
+        change[0, i], change[2, i] = x_speed[i], y_speed[i]
+        change[1, i] = (force_e / density[i] - 2 * (e[0, i] * c0 + e[1, i] * c1 + e[2, i] * c2) * x_speed[i]) / size[i]
+        change[3, i] = force_b / density[i] / b2[i]
+
+
+@numba.njit(fastmath=True)
+def march(state, steps, dt, line):
+    """Runge-Kutta steps, in place."""
+    k1, k2, k3, k4 = np.empty_like(state), np.empty_like(state), np.empty_like(state), np.empty_like(state)
+    for i in range(steps):
+        t = i * dt
+        rate(t, state, k1, *line)
+        rate(t + dt / 2, state + dt / 2 * k1, k2, *line)
+        rate(t + dt / 2, state + dt / 2 * k2, k3, *line)
+        rate(t + dt, state + dt * k3, k4, *line)
+        state += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        if i % 4 == 0:       # remove waves of two cells
+            state[:, 2:-2] -= 0.01 * (state[:, 4:] - 4 * state[:, 3:-1] + 6 * state[:, 2:-2] - 4 * state[:, 1:-3] + state[:, :-4])
+        state[:, :3] = 0
+        state[:, -3:] = 0
 
 
 def frozen(surface, spin, start):
     """Without a slope of the spin nothing changes in time: the growth is an eigenvalue. The matrix is found by probing every 16th point at once."""
-    gap, change, known = 16, *equations(surface, spin, 0, start)
+    gap, line, known = 16, *equations(surface, spin, 0, start)
     m = len(known["density"])
     points, rows, columns, values = np.arange(m), [], [], []
     for column in range(4):
         for offset in range(gap):
-            state, probed = np.zeros((4, m)), np.arange(offset, m, gap)
+            state, answers, probed = np.zeros((4, m)), np.empty((4, m)), np.arange(offset, m, gap)
             state[column, probed] = 1
+            rate(0.0, state, answers, *line)
             nearest = probed[np.clip((points - offset + gap // 2) // gap, 0, len(probed) - 1)]
-            for row, answer in enumerate(change(0, state)):
+            for row, answer in enumerate(answers):
                 hit = np.flatnonzero((abs(answer) > 1e-12) & (abs(nearest - points) < gap // 2))
                 rows.append(hit + row * m)
                 columns.append(nearest[hit] + column * m)
@@ -178,22 +210,14 @@ def frozen(surface, spin, start):
 
 
 def follow(surface, spin, spin_slope):
-    change, known = equations(surface, spin, spin_slope)
+    line, known = equations(surface, spin, spin_slope)
     h, density, e0, b2, periods, period, tilt, turn = known.values()
     steps = int(np.ceil(period / h / np.sqrt(density.min())))
     dt, sizes, m = period / steps, [], len(density)
     state = np.zeros((4, m))
     state[0] = np.random.default_rng(0).normal(size=m) * np.exp(-2 * ((np.arange(m) - m / 2) / POINTS) ** 2)
     for _ in range(periods):
-        for i in range(steps):
-            t = i * dt
-            k1 = change(t, state)
-            k2 = change(t + dt / 2, state + dt / 2 * k1)
-            k3 = change(t + dt / 2, state + dt / 2 * k2)
-            state = state + dt / 6 * (k1 + 2 * k2 + 2 * k3 + change(t + dt, state + dt * k3))
-            if i % 4 == 0:   # remove waves of two cells
-                state[:, 2:-2] -= 0.01 * (state[:, 4:] - 4 * state[:, 3:-1] + 6 * state[:, 2:-2] - 4 * state[:, 1:-3] + state[:, :-4])
-            state[:, :3] = state[:, -3:] = 0
+        march(state, steps, dt, line)
         if tilt:
             shift = POINTS if tilt * turn > 0 else -POINTS
             state = np.roll(state, shift, 1)

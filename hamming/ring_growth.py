@@ -1,4 +1,4 @@
-"""How fast a ring drawn by ring_design.balance tilts, turns oval or triangular: linear fluid theory on (r, z), seconds per answer.
+"""How fast a ring drawn by ring_design.balance tilts, turns oval or triangular: linear fluid theory on (r, z), a minute per answer.
 
 The state holds velocity, vector potential, pressure and density of a deformation e^(i n angle). Its fastest growth is an eigenvalue of a sparse
 matrix. Outside the closed surfaces the gas is thick, slow and a poor conductor; without that the grid breeds modes of its own there.
@@ -86,27 +86,38 @@ def matrix(table, n, viscosity, resistance, outer_resistance):
     return sp.bmat(rows, format="csc")
 
 
-def fastest(table, n, near, viscosity=5e-4, resistance=5e-4, outer_resistance=0.005, count=5):
-    """Growth and turning of the modes nearest to the complex number `near`, fastest growing first."""
-    m = matrix(table, n, viscosity, resistance, outer_resistance)
-    solver = sla.splu(m - near * sp.identity(m.shape[0], dtype=complex, format="csc"), permc_spec="COLAMD")
-    values = sla.eigs(sla.LinearOperator(m.shape, solver.solve, dtype=complex), k=count, which="LM", tol=1e-6, return_eigenvectors=False,
-                      v0=np.ones(m.shape[0], complex))
-    return sorted(near + 1 / values, key=lambda w: -w.real)
+GASES = {"": (5e-4, 5e-4, 0.005), " torn": (1e-4, 1e-3, 0.005)}      # viscosity, resistance and the resistance outside; the second lets field lines tear
 
 
-SPEEDS = {1: (0.3, 0.8), 2: (0.72,), 3: (0.8,), 4: (0.85,)}      # where to look: turning per wave over the fastest spin
+def modes(table, n, near, gas="", count=5, floor=-0.06, mirrored=False):
+    """Growth + i turning of the deformations nearest to the complex number `near`, each with its state and, if `mirrored`, its left vector.
+
+    The left vector, scaled here, gives the change of the growth for any small change of the ring: left^H (new matrix - matrix) state.
+    """
+    m = matrix(table, n, *GASES[gas])
+    solver, start = sla.splu(m - near * sp.identity(m.shape[0], dtype=complex, format="csc"), permc_spec="COLAMD"), np.ones(m.shape[0], complex)
+    values, states = sla.eigs(sla.LinearOperator(m.shape, solver.solve, dtype=complex), k=count, which="LM", tol=1e-6, v0=start)
+    values = near + 1 / values
+    keep = np.flatnonzero(values.real > floor)
+    if not mirrored or not len(keep):
+        return [(complex(values[i]), states[:, i], None) for i in keep]
+    back = sla.LinearOperator(m.shape, lambda x: solver.solve(np.asarray(x, complex).ravel(), trans="H"), dtype=complex)
+    others, lefts = sla.eigs(back, k=count + 1, which="LM", tol=1e-6, v0=start)
+    others, found = near + 1 / np.conj(others), []
+    for i in keep:
+        twin = np.argmin(abs(others - values[i]))
+        if abs(others[twin] - values[i]) < 1e-4:
+            found.append((complex(values[i]), states[:, i], lefts[:, twin] / np.conj(np.vdot(lefts[:, twin], states[:, i]))))
+    return found
 
 
-def growth(table, n):
-    """Of the tilt (n = 1), oval (2) or triangle (3), without help from resistance."""
-    spin = (table["speed"] / table["r"][:, None]).min()
-    return max((fastest(table, n, 0.12 - 1j * n * share * spin)[0] for share in SPEEDS[n]), key=lambda w: w.real)
+def places(table, n):
+    """Where to look so that nothing is missed: a deformation may turn at any speed up to that of the plasma, n times over."""
+    top = -1.15 * n * (table["speed"] / table["r"][:, None]).min()
+    count = int(np.ceil(top / 0.5))
+    return [0.35 + 1j * (i + 0.5) * top / count for i in range(count)]
 
 
-def torn_growth(table, n):
-    """Of the oval that lives on resistance where the pitch is 1/2 (n = 2) or the triangle where it is 2/3 (3). They turn with that layer."""
-    spin = (table["speed"] / table["r"][:, None]).min()
-    share, slowest, quickest = {2: (0.82, 1.2, 2.3), 3: (0.42, 0.9, 1.8)}[n]
-    found = [w.real for w in fastest(table, n, 0.12 - 1j * n * share * spin, 1e-4, 2e-3, 0.0, 6) if slowest < w.imag < quickest]
-    return max(found, default=-0.3)
+def growth(table, n, gas=""):
+    """Of the fastest deformation with n waves around the axis, at any speed."""
+    return max((found[0] for near in places(table, n) for found in modes(table, n, near, gas, floor=-np.inf)), key=lambda w: w.real)
