@@ -10,9 +10,6 @@ from hamming.ring_plasma import S, ring_potential, solve_ring
 FLOOR = 2e-3   # pressure of the empty space
 # twist, p_*, f_*, mirror, length: see solve_ring; height: of the can over its width; wall: radius of the can
 # rotation, shear: sound speeds at radius 1, along: flow along the field; density: exponent, 0 for uniform
-RANGES = {
-    "twist": (0.1, 0.9), "p_edge": (0, 3), "p_hollow": (0, 1.4), "f_edge": (0, 3), "f_hollow": (-1, 1.6), "height": (0.3, 0.75),
-    "length": (0.18, 0.6), "wall": (1.08, 1.5), "rotation": (-3, 3), "shear": (-3, 3), "along": (-1, 1), "density": (0, 1), "mirror": (-0.3, 0.3)}
 # the longest-lived ring so far: bred, then without the genes that turned out not to matter
 CALM = dict(twist=0.2, p_edge=1.58, p_hollow=0.0, f_edge=0.40, f_hollow=0.33, height=0.69, length=0.25, wall=1.08, rotation=-1.3,
             shear=0.0, along=0.0, density=0.0, mirror=0.0)

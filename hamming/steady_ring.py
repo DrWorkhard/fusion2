@@ -18,6 +18,8 @@ STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.0
 STEP = 0.05
 STIFF = 0.2         # depth of the outer layer that turns like a solid body
 POLOIDAL = 1.05     # share of the starting flux that is held
+SHELLS = np.linspace(0, 1, 21)   # depths at which the spin is held
+SPIN_GAIN = 0.1     # share of the missing spin that is given back at once, four times per Alfven time
 PITCH_RATE = 0.1    # largest relative change per Alfven time that the drive of the pitch makes
 DEPTHS = (0, 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1)   # from the edge of the closed surfaces to their centre
 PRESSURE = (0.5, 0.8, 0.8, 0.8, 0.8, 0.95, 1.1, 1.25, 1.4, 1.5, 1.55, 1.55)   # held there, relative; density is even
@@ -47,7 +49,9 @@ class SteadyRing(SpinningRing):
         self.edges_r = np.arange(int(1.45 * wall / box.h) + 2) * box.h
         self.column = (across / box.h).astype(int).ravel()
         self.in_column = np.maximum(np.bincount(self.column, minlength=len(self.edges_r) + 99), 1)
-        self.poloidal = self._poloidal_flux().min()
+        self.depths, self.profile = DEPTHS, PRESSURE
+        self.held = dict(mass=0.93 * genes["mass"], heat=0.93 * genes["heat"] * self.start["heat"] / 1.5, flux=POLOIDAL * self._poloidal_flux().min())
+        self.torque = np.zeros(len(SHELLS))
 
     # --- the steady state ---------------------------------------------------------------------------------------------------------
     def step(self):
@@ -58,19 +62,19 @@ class SteadyRing(SpinningRing):
             self._hold_profiles()
             self._hold_spin()
         if self.steps % 20 == 0:
-            self._drive_poloidal(POLOIDAL * self.poloidal)
+            self._drive_poloidal(self.held["flux"])
             self._drive_pitch()
 
     def _hold_profiles(self):
-        """Fuel and heat, or drain, every closed surface towards its share of 0.93 of the mass and heat; the rest is outside."""
+        """Fuel and heat, or drain, every closed surface towards its share of the mass and heat inside."""
         depth, h = self._depth(), self.box.h
         inside = np.clip((depth - 0.02) / 0.06, 0, 1)
         volume = inside * 2 * np.pi * (self.edges_r[:-1, None] + h / 2) * h ** 2
         p = np.maximum(pressure(self.u, self.b) - FLOOR, 0)
-        fuel = 0.93 * self.genes["mass"] / volume.sum() / np.maximum(self._columns(self.u[0]), 1e-3)
+        fuel = self.held["mass"] / volume.sum() / np.maximum(self._columns(self.u[0]), 1e-3)
         fuel = self._on_cells(np.clip(fuel - 1, -0.2, 0.2) / 4 * inside)
-        wanted = np.interp(depth, DEPTHS, PRESSURE)
-        wanted *= 0.93 * self.genes["heat"] * self.start["heat"] / 1.5 / (wanted * volume).sum()
+        wanted = np.interp(depth, self.depths, self.profile)
+        wanted *= self.held["heat"] / (wanted * volume).sum()
         heat = self._on_cells(np.clip(wanted / np.maximum(self._columns(p), 1e-4) - 1, -0.3, 0.5) / 4 * inside)
         self.u = self.u.copy()
         self._change(self.u[1:4] * fuel, self.u[0] * fuel)
@@ -87,13 +91,22 @@ class SteadyRing(SpinningRing):
         rise = (self.genes["spin_centre"] - self.genes["spin_edge"]) / (1 - STIFF)
         return self.genes["spin_edge"] + rise * np.clip(depth - STIFF, 0, 1 - STIFF), np.where(depth > STIFF, rise, 0.0)
 
+    def wanted_pitch(self, levels):
+        return self.genes["pitch_edge"] + (self.genes["pitch_centre"] - self.genes["pitch_edge"]) * levels
+
     def _hold_spin(self):
-        """Turn each closed surface at its own speed, from spin_edge to spin_centre."""
-        depth, r = self._depth(), self.edges_r[:-1] + self.box.h / 2
-        spin, _ = self.wanted_spin(depth)
-        now = self._columns(self.cos * self.u[2] - self.sin * self.u[1]) / np.maximum(self._columns(self.u[0]), 1e-9)
-        missing = (spin * r[:, None] - now) * np.clip((depth - 0.03) / 0.05, 0, 1)
-        push = self.u[0] * self._on_cells(missing)
+        """Turn each closed surface as a whole, gently: an even push that grows as long as spin is missing.
+
+        Setting the spin point by point instead breeds round stripes two cells wide, which then drive every other deformation.
+        """
+        depth, r = self._depth(), (self.edges_r[:-1] + self.box.h / 2)[:, None]
+        mass, momentum = self._columns(self.u[0]) * r, self._columns(self.cos * self.u[2] - self.sin * self.u[1]) * r
+        on = np.maximum(1 - abs(depth[..., None] - SHELLS) / SHELLS[1], 0) * (depth > 0.02)[..., None]
+        spin = (on * (momentum * r)[..., None]).sum((0, 1)) / np.maximum((on * (mass * r * r)[..., None]).sum((0, 1)), 1e-9)
+        missing = np.convolve(np.pad(self.wanted_spin(SHELLS)[0] - spin, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+        self.torque = self.torque + SPIN_GAIN / 20 * missing
+        push = np.interp(depth, SHELLS, SPIN_GAIN * missing + self.torque) * r * np.clip((depth - 0.03) / 0.05, 0, 1)
+        push = self.u[0] * self._on_cells(push)
         self.u = self.u.copy()
         self._change(push * np.stack([-self.sin, self.cos, 0 * self.sin]))
 
@@ -140,8 +153,7 @@ class SteadyRing(SpinningRing):
     def _drive_pitch(self):
         """Add or remove toroidal field, surface by surface."""
         levels, pitch = self.pitch()
-        wanted = self.genes["pitch_edge"] + (self.genes["pitch_centre"] - self.genes["pitch_edge"]) * levels
-        change = np.clip(wanted / np.maximum(pitch, 0.05) - 1, -0.05, 0.05) * PITCH_RATE / 0.05
+        change = np.clip(self.wanted_pitch(levels) / np.maximum(pitch, 0.05) - 1, -0.05, 0.05) * PITCH_RATE / 0.05
         change = np.convolve(np.pad(change, 2, mode="edge"), np.ones(5) / 5, "valid")
         depth, t = self._depth(), self._toroidal_field()
         extra = t * np.interp(depth, levels, change) * np.clip((depth - 0.02) / 0.05, 0, 1)
@@ -245,11 +257,12 @@ class SteadyRing(SpinningRing):
         self.u = total / 4
 
     def save(self, name):
-        np.savez(name, u=self.u, b=self.b, time=self.time, steps=self.steps)
+        np.savez(name, u=self.u, b=self.b, time=self.time, steps=self.steps, torque=self.torque)
 
     def load(self, name):
         with np.load(name) as d:
             self.u, self.b, self.time, self.steps = d["u"].copy(), d["b"].copy(), float(d["time"]), int(d["steps"])
+            self.torque = d["torque"].copy()
 
 
 # --- learning a linear model and the controller from it -------------------------------------------------------------------------------

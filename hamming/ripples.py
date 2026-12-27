@@ -11,6 +11,8 @@ Vectors are (outwards, around, up). Times are Alfven times.
 """
 import contourpy
 import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as sla
 from scipy.interpolate import RectBivariateSpline
 from scipy.ndimage import gaussian_filter1d
 
@@ -37,21 +39,28 @@ def turned(u):
     return np.array([-u[1], u[0], 0 * u[0]])
 
 
-def surfaces(ring):
+def round_part(ring):
+    """What `surfaces` needs of a 3D ring: flux on the edges in r and the faces in z, the rest on the cells between them."""
+    return dict(r=ring.edges_r, z=ring.box.faces[2], flux=ring._poloidal_flux(), toroidal=ring._toroidal_field(),
+                pressure=ring._columns(np.maximum(pressure(ring.u, ring.b) - FLOOR, 0)), density=ring._columns(ring.u[0]))
+
+
+def surfaces(part):
     """One table for each of LAYERS with the round part of the ring along one turn of a field line."""
-    keep = ring.edges_r <= 1.05
-    r, z, middle = ring.edges_r[keep], ring.box.faces[2], ring.edges_r[:-1] + ring.box.h / 2
-    flux = gaussian_filter1d(gaussian_filter1d(ring._poloidal_flux()[keep], 1, axis=0), 1, axis=1)
+    keep = part["r"] <= 1.05
+    r, z = part["r"][keep], part["z"]
+    middle, height = (part["r"][1:] + part["r"][:-1]) / 2, (z[1:] + z[:-1]) / 2
+    flux = gaussian_filter1d(gaussian_filter1d(part["flux"][keep], 1, axis=0), 1, axis=1)
     psi = RectBivariateSpline(r, z, flux, kx=4, ky=4)
     fine_r, fine_z = np.linspace(r[0], r[-1], 400), np.linspace(z[0], z[-1], 500)
     grid = psi(fine_r, fine_z)
     contours = contourpy.contour_generator(fine_z, fine_r, grid)
 
     def table(f):
-        return RectBivariateSpline(middle[middle < 1.04], ring.box.centres[2], f[middle < 1.04])
-    current = table(ring._toroidal_field() * middle[:, None])   # radius times the field around the axis, constant on a surface
-    heat = table(ring._columns(np.maximum(pressure(ring.u, ring.b) - FLOOR, 0)))
-    density = table(ring._columns(ring.u[0]))
+        return RectBivariateSpline(middle[middle < 1.04], height, f[middle < 1.04])
+    current = table(part["toroidal"] * middle[:, None])   # radius times the field around the axis, constant on a surface
+    heat = table(part["pressure"])
+    density = table(part["density"])
 
     lines, means = [], []
     for depth in LAYERS:
@@ -102,10 +111,11 @@ def growth(surface, spin, spin_slope=0.0):
 
     Without a slope the place where the ripple stands upright matters, so that each quarter of the turn is tried; with one it wanders.
     """
-    return follow(surface, spin, spin_slope) if spin_slope else max(follow(surface, spin, 0, start) for start in range(0, POINTS, POINTS // 4))
+    return follow(surface, spin, spin_slope) if spin_slope else max(frozen(surface, spin, start) for start in range(0, POINTS, POINTS // 4))
 
 
-def follow(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
+def equations(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
+    """The rate of change of (X, its speed, Y, its speed) along the line, as a function of time and state."""
     s, n = {k: np.roll(v, -start, -1) if np.ndim(v) else v for k, v in surface.items()}, 2 * TURNS + 1
     h, r, b2 = s["h"], np.tile(s["r"], n), np.tile(s["b2"], n)
     b, bend, e0, e1 = (np.tile(s[k], (1, n)) for k in ("b", "bend", "e0", "e1"))
@@ -142,8 +152,36 @@ def follow(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
                    - 2 * density * spin * (x_speed * dot(b, turned(e)) + x * dot(b, turned(e_change))))
         return np.array([x_speed, (force_e / density - 2 * dot(e, e_change) * x_speed) / size, y_speed, force_b / density / b2])
 
+    return change, dict(h=h, density=density, e0=e0, b2=b2, periods=periods, period=period, tilt=tilt, turn=turn)
+
+
+def frozen(surface, spin, start):
+    """Without a slope of the spin nothing changes in time: the growth is an eigenvalue. The matrix is found by probing every 16th point at once."""
+    gap, change, known = 16, *equations(surface, spin, 0, start)
+    m = len(known["density"])
+    points, rows, columns, values = np.arange(m), [], [], []
+    for column in range(4):
+        for offset in range(gap):
+            state, probed = np.zeros((4, m)), np.arange(offset, m, gap)
+            state[column, probed] = 1
+            nearest = probed[np.clip((points - offset + gap // 2) // gap, 0, len(probed) - 1)]
+            for row, answer in enumerate(change(0, state)):
+                hit = np.flatnonzero((abs(answer) > 1e-12) & (abs(nearest - points) < gap // 2))
+                rows.append(hit + row * m)
+                columns.append(nearest[hit] + column * m)
+                values.append(answer[hit])
+    matrix = sp.csr_matrix((np.concatenate(values), (np.concatenate(rows), np.concatenate(columns))), shape=(4 * m, 4 * m))
+    matrix -= 0.002 / known["h"] * sp.kron(sp.identity(4), sp.diags([1.0, -4.0, 6.0, -4.0, 1.0], [-2, -1, 0, 1, 2], (m, m)))   # against waves of two cells
+    inner = np.tile((points >= 3) & (points < m - 3), 4)
+    matrix = matrix.tocsr()[inner][:, inner].tocsc()
+    return float(sla.eigs(matrix, k=6, sigma=0.4, return_eigenvectors=False, tol=1e-3, v0=np.ones(matrix.shape[0])).real.max())
+
+
+def follow(surface, spin, spin_slope):
+    change, known = equations(surface, spin, spin_slope)
+    h, density, e0, b2, periods, period, tilt, turn = known.values()
     steps = int(np.ceil(period / h / np.sqrt(density.min())))
-    dt, sizes, m = period / steps, [], len(r)
+    dt, sizes, m = period / steps, [], len(density)
     state = np.zeros((4, m))
     state[0] = np.random.default_rng(0).normal(size=m) * np.exp(-2 * ((np.arange(m) - m / 2) / POINTS) ** 2)
     for _ in range(periods):

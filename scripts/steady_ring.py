@@ -14,7 +14,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from hamming.ripples import growth, surfaces  # noqa: E402
+from hamming.ripples import growth, round_part, surfaces
 from hamming.steady_ring import COILS, EVERY, ORDER, PUSHES, STEADY, STEP, Controller, SteadyRing, response
 
 
@@ -49,7 +49,7 @@ def main():
     genes = {**STEADY, **{k: float(v) for k, v in (x.split("=") for x in args.rest if "=" in x)}}
     ring = settled(genes, args.cells, args.settle)
     if args.what == "ripples":
-        for surface in surfaces(ring)[2::4]:
+        for surface in surfaces(round_part(ring))[2::4]:
             spin, rise = ring.wanted_spin(surface["depth"])
             print(f"depth {surface['depth']:.2f}  spin {spin:.2f}  growth {growth(surface, spin, rise):.2f}", flush=True)
         return
