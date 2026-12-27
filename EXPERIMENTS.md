@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## Rings bred in 2D: one stays quiet for 120 Alfven times without a controller at 36 % pressure, but its edge is too hot to be real (2026-12-27)
+## Rings bred in 2D: one holds 36 % pressure for 120 Alfven times without a controller, but with a hot edge and in a too viscous plasma (2026-12-27)
 Same can, same assumptions and units as in the next entry. `scripts/design_ring.py` draws rings on (r, z) with free profiles of pressure, spin and
 toroidal field and judges each in about a minute (all layers of fine ripples, tilt, oval, triangle). Followed in 3D at 96 cells after a kick of 2 %, nothing
 pushing against the deformations:
@@ -19,11 +19,20 @@ pushing against the deformations:
 60 % of the pressure in the core). The field lines just outside end on the metal, so plasma that hot would drain at once. With a cold edge and the same spin the
 outer half of the ring ripples at 0.2 to 0.5. A spin that rises steadily from the edge inwards calms nearly all these layers in first trials.
 
+**`RING` is not calm in a thinner plasma.** The 2D judge looked only near a few turning speeds. Searched at all of them, it finds an oval in the core that grows at 0.08 and
+turns at 1.83 (same on 48 and 64 cells), and a triangle at 0.03. Four times the viscosity slows the oval to 0.03, so the 3D run probably hides it by being too viscous. The 120 times
+in the table are therefore no proof for a plant.
+
+**Edge faster than core, cold edge: tips over.** This order of spins calms most fine ripples even with 4 % of the pressure at the edge (54 % coil in 2D), and only the edge would need a
+push. In 3D the ring tilts to 50 % within 20 times. Searched at all speeds, 2D agrees: a tilt at 0.35, turning at 0.97, which sits where the spin changes. The change of spin that
+calms the ripples feeds the tilt.
+
 **What a layer lives on.** The triangle turned at 1.26 per Alfven time, which is the speed of the layer with pitch 2/3. An oval sits at 1/2. Rings whose pitch stays between
 1/2 and 2/3 everywhere have neither layer and exist: the 2D judge finds up to 52 % at a motion of 0.19, with triangle, square and ripples calm, tilt (0.05) and oval (0.1) not
 yet, and with a hot edge.
 
 **Traps.** Each was found because a ring that looked calm failed in 3D.
+- A search near a few turning speeds misses modes. Cover all speeds from zero to the fastest spin times n.
 - A torn triangle or oval turns with its layer and is missed if one looks only for the fastest mode. A predicted -0.16 is not calm enough in 3D, -0.18 is.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
