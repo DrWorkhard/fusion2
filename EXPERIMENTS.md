@@ -4,33 +4,34 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A bred ring stays calm on the finest grid without any controller, at 37 % pressure, and recovers from a hard kick (2026-12-27)
+## Rings bred in 2D: one stays quiet for 120 Alfven times without a controller at 36 % pressure, but its edge is too hot to be real (2026-12-27)
 Same can, same assumptions and units as in the next entry. `scripts/design_ring.py` draws rings on (r, z) with free profiles of pressure, spin and
-toroidal field, judges each in seconds to a minute (all layers of fine ripples, tilt, oval, triangle) and breeds better ones. The best was followed in 3D,
-96 cells, nothing pushing against the deformations:
+toroidal field and judges each in about a minute (all layers of fine ripples, tilt, oval, triangle). Followed in 3D at 96 cells after a kick of 2 %, nothing
+pushing against the deformations:
 
-| Ring | Start | Time | Coil | What happens |
-| --- | --- | --- | --- | --- |
-| **Bred ring**, spin 0.7 to 0.9, pitch 0.83 to 0.56 (falls inwards), motion 34 % of the heat | tiny disturbance | 80 | 37 % | tilt, oval and triangle stay at about 0.01 %, no growth |
-| the same | kick of 2 % | 80 | 36 % | tilt 1.1, then 0.2 %; oval 0.5, then 0.03 %; triangle 0.5, then 0.09 %. The tilt wobbles between 0.1 and 0.4 % on the way and dies out slowly |
-| Ring of the next entry, core pitch 0.78 | tiny disturbance | 40 | 40 %, then 38 % | tilt, oval and triangle grow at 0.1 to 0.2 |
+| Ring | Pitch, edge to core | Coil | Motion / heat | Time | What happens |
+| --- | --- | --- | --- | --- | --- |
+| `RING` | 0.83 to 0.55 | 36 % | 0.28 | 120 | oval dies out (0.03 %), triangle 0.2 %; the tilt falls from 1 to 0.4 %, stays there and neither grows nor dies |
+| Steered further | 0.75 to 0.43 | 41 % | 0.23 | 45 | a triangle grows at 0.03 to 0.05 to 1.9 % |
+| Ring of the next entry, tiny disturbance only | 0.63 to 0.78 | 40 % | 0.34 | 40 | tilt, oval and triangle grow at 0.1 to 0.2 |
 
-**These runs had a flow that a real plasma would not have** and are being repeated. Along the field lines the plasma streamed at up to half the speed of the
-spin, driven by our own push that holds the spin. Collisions stop such a flow in a real plasma; now the simulation does so too. That lowers the motion from 34 to 27 %
-of the heat, as drawn. A second ring at 40 % pressure (motion 30 %) was calm for 60 Alfven times with this flow and then grew a tilt and an oval at 0.05 to 0.1. The
-2D judge, given its state with the flow, finds that tilt, and none without the flow.
+**The weak point of all rings so far, also of the next entries: much of the pressure ends in one step at the edge of the closed surfaces** (`RING`: at the edge
+60 % of the pressure in the core). The field lines just outside end on the metal, so plasma that hot would drain at once. With a cold edge and the same spin the
+outer half of the ring ripples at 0.2 to 0.5. A spin that rises steadily from the edge inwards calms nearly all these layers in first trials.
 
-**Judging in 2D works, with these traps.** Each was found because a ring that looked calm failed in 3D.
-- A triangle lives on resistance where the pitch is 2/3 and an oval where it is 1/2. They turn with that layer and are missed if one looks only for the fastest mode.
-- Fine ripples must be calm without the help of the slope of the spin.
+**What a layer lives on.** The triangle turned at 1.26 per Alfven time, which is the speed of the layer with pitch 2/3. An oval sits at 1/2. Rings whose pitch stays between
+1/2 and 2/3 everywhere have neither layer and exist: the 2D judge finds up to 52 % at a motion of 0.19, with triangle, square and ripples calm, tilt (0.05) and oval (0.1) not
+yet, and with a hot edge.
+
+**Traps.** Each was found because a ring that looked calm failed in 3D.
+- A torn triangle or oval turns with its layer and is missed if one looks only for the fastest mode. A predicted -0.16 is not calm enough in 3D, -0.18 is.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
-- Predicted for the bred ring: tilt +0.02, all else calm. In 3D the tilt just about dies out, so a prediction of 0.02 is the edge of what works.
-- Breeding is slow here. Better: vary each of the 23 numbers of a ring once, then change all together by linear programming, 15 minutes a round on 2 cores.
-
-**An error of ours, now fixed.** The simulation used to set the spin at every point of (r, z). At 96 cells this breeds round stripes two or three cells wide, which
-then drive tilt and oval and cost a seventh of the pressure. Now each closed surface is pushed as a whole. All runs of the next entry had the error; the old
-ring is still not calm without it (last row).
+- **Setting the spin at every point** breeds round stripes two or three cells wide at 96 cells, which drive tilt and oval and cost a seventh of the pressure.
+  All runs of the next entry had this error. Each closed surface is now pushed as a whole.
+- **Holding only the spin** lets the plasma stream along the field lines, at up to half the speed of the spin, with 34 instead of 27 % motion. Collisions stop this in a real plasma.
+  Now it is held at zero, and 3D and 2D agree on pressure and motion within a few percent.
+- Breeding is slow. Better: vary each number of a ring once, then change all together by linear programming, 15 minutes a round on 2 cores.
 
 ## A ring whose core spins faster than its edge holds 37 to 41 % pressure; on the finest grid oval and triangle still grow slowly (2026-12-26)
 **Runs at 96 cells here are too pessimistic**, see the error in the entry above.

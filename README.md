@@ -2,7 +2,7 @@
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge; in simulation it
-holds 37 % pressure on the finest grid without any controller, calm down to the finest ripples, and recovers from a hard kick. The cost of the spin
+holds 36 % pressure on the finest grid without any controller. But it needs a hot edge, which no real plasma would have; rings with a cold edge are being searched. The cost of the spin
 and a check with a second code on a fine grid are open. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
