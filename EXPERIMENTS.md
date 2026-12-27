@@ -24,8 +24,9 @@ turns at 1.83 (same on 48 and 64 cells), and a triangle at 0.03. Four times the 
 in the table are therefore no proof for a plant.
 
 **Edge faster than core, cold edge: tips over.** This order of spins calms most fine ripples even with 4 % of the pressure at the edge (54 % coil in 2D), and only the edge would need a
-push. In 3D the ring tilts to 50 % within 20 times. Searched at all speeds, 2D agrees: a tilt at 0.35, turning at 0.97, which sits where the spin changes. The change of spin that
-calms the ripples feeds the tilt.
+push. In 3D the ring tilts to 50 % within 20 times. Searched at all speeds, 2D agrees: a tilt at 0.35 that turns with the plasma. It stays between 0.2 and
+0.37 for eight other profiles of spin and between 0.3 and 0.5 when height, wall gap or field change by a fifth, so spin is not its cause. Swapping parts with `RING`, whose tilt
+grows at only 0.03, shows that pressure profile and form both feed it.
 
 **What a layer lives on.** The triangle turned at 1.26 per Alfven time, which is the speed of the layer with pitch 2/3. An oval sits at 1/2. Rings whose pitch stays between
 1/2 and 2/3 everywhere have neither layer and exist: the 2D judge finds up to 52 % at a motion of 0.19, with triangle, square and ripples calm, tilt (0.05) and oval (0.1) not
