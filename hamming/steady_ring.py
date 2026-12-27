@@ -18,7 +18,7 @@ STEADY = {**CALM, "twist": 0.59, "p_edge": 2.13, "p_hollow": 0.72, "f_edge": 2.0
 STEP = 0.05
 STIFF = 0.2         # depth of the outer layer that turns like a solid body
 POLOIDAL = 1.05     # share of the starting flux that is held
-SHELLS = np.linspace(0, 1, 21)   # depths at which the spin is held
+SHELLS = np.linspace(0, 1, 21)   # depths at which spin and flow are held
 SPIN_GAIN = 0.1     # share of the missing spin that is given back at once, four times per Alfven time
 PITCH_RATE = 0.1    # largest relative change per Alfven time that the drive of the pitch makes
 DEPTHS = (0, 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1)   # from the edge of the closed surfaces to their centre
@@ -51,7 +51,7 @@ class SteadyRing(SpinningRing):
         self.in_column = np.maximum(np.bincount(self.column, minlength=len(self.edges_r) + 99), 1)
         self.depths, self.profile = DEPTHS, PRESSURE
         self.held = dict(mass=0.93 * genes["mass"], heat=0.93 * genes["heat"] * self.start["heat"] / 1.5, flux=POLOIDAL * self._poloidal_flux().min())
-        self.torque = np.zeros(len(SHELLS))
+        self.torque = np.zeros((2, len(SHELLS)))
 
     # --- the steady state ---------------------------------------------------------------------------------------------------------
     def step(self):
@@ -95,20 +95,29 @@ class SteadyRing(SpinningRing):
         return self.genes["pitch_edge"] + (self.genes["pitch_centre"] - self.genes["pitch_edge"]) * levels
 
     def _hold_spin(self):
-        """Turn each closed surface as a whole, gently: an even push that grows as long as spin is missing.
+        """Turn each closed surface as a whole and stop the flow along the field lines, gently: an even push that grows as long as something is missing.
 
-        Setting the spin point by point instead breeds round stripes two cells wide, which then drive every other deformation.
+        In a real plasma collisions stop the flow the short way within milliseconds. Here nothing does, and it would grow to half the speed of
+        the spin. Setting the spin point by point instead breeds round stripes two cells wide, which then drive every other deformation.
         """
-        depth, r = self._depth(), (self.edges_r[:-1] + self.box.h / 2)[:, None]
-        mass, momentum = self._columns(self.u[0]) * r, self._columns(self.cos * self.u[2] - self.sin * self.u[1]) * r
-        on = np.maximum(1 - abs(depth[..., None] - SHELLS) / SHELLS[1], 0) * (depth > 0.02)[..., None]
-        spin = (on * (momentum * r)[..., None]).sum((0, 1)) / np.maximum((on * (mass * r * r)[..., None]).sum((0, 1)), 1e-9)
-        missing = np.convolve(np.pad(self.wanted_spin(SHELLS)[0] - spin, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
-        self.torque = self.torque + SPIN_GAIN / 20 * missing
-        push = np.interp(depth, SHELLS, SPIN_GAIN * missing + self.torque) * r * np.clip((depth - 0.03) / 0.05, 0, 1)
-        push = self.u[0] * self._on_cells(push)
+        depth, r, field = self._depth(), (self.edges_r[:-1] + self.box.h / 2)[:, None], cell_field(self.b)
+        on = np.maximum(1 - abs(depth[..., None] - SHELLS) / SHELLS[1], 0) * (depth > 0.02)[..., None] * r[..., None]
+
+        def missing(wanted, got, weight):
+            share = (on * got[..., None]).sum((0, 1)) / np.maximum((on * weight[..., None]).sum((0, 1)), 1e-9)
+            return np.convolve(np.pad(wanted - share, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+
+        def outward(v):
+            return self._columns(v[0] * self.cos + v[1] * self.sin)
+        mass, field_r, field_z = self._columns(self.u[0]), outward(field), self._columns(field[2])
+        spin = missing(self.wanted_spin(SHELLS)[0], self._columns(self.cos * self.u[2] - self.sin * self.u[1]) * r, mass * r ** 2)
+        flow = missing(0, outward(self.u[1:3]) * field_r + self._columns(self.u[3]) * field_z, mass * (field_r ** 2 + field_z ** 2))
+        now = np.stack([spin, flow])
+        self.torque = self.torque + SPIN_GAIN / 20 * now
+        turn, along = [self._on_cells(np.interp(depth, SHELLS, push) * np.clip((depth - 0.03) / 0.05, 0, 1)) for push in SPIN_GAIN * now + self.torque]
+        x, y, _ = self.box.cells
         self.u = self.u.copy()
-        self._change(push * np.stack([-self.sin, self.cos, 0 * self.sin]))
+        self._change(self.u[0] * (turn * np.stack([-y, x, 0 * x]) + along * field))
 
     def _depth(self):
         """0 at the edge of the closed surfaces, 1 at their centre; on (r, z)."""

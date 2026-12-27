@@ -15,6 +15,11 @@ toroidal field, judges each in seconds to a minute (all layers of fine ripples, 
 | the same | kick of 2 % | 80 | 36 % | tilt 1.1, then 0.2 %; oval 0.5, then 0.03 %; triangle 0.5, then 0.09 %. The tilt wobbles between 0.1 and 0.4 % on the way and dies out slowly |
 | Ring of the next entry, core pitch 0.78 | tiny disturbance | 40 | 40 %, then 38 % | tilt, oval and triangle grow at 0.1 to 0.2 |
 
+**These runs had a flow that a real plasma would not have** and are being repeated. Along the field lines the plasma streamed at up to half the speed of the
+spin, driven by our own push that holds the spin. Collisions stop such a flow in a real plasma; now the simulation does so too. That lowers the motion from 34 to 27 %
+of the heat, as drawn. A second ring at 40 % pressure (motion 30 %) was calm for 60 Alfven times with this flow and then grew a tilt and an oval at 0.05 to 0.1. The
+2D judge, given its state with the flow, finds that tilt, and none without the flow.
+
 **Judging in 2D works, with these traps.** Each was found because a ring that looked calm failed in 3D.
 - A triangle lives on resistance where the pitch is 2/3 and an oval where it is 1/2. They turn with that layer and are missed if one looks only for the fastest mode.
 - Fine ripples must be calm without the help of the slope of the spin.
