@@ -86,7 +86,8 @@ def matrix(table, n, viscosity, resistance, outer_resistance):
     return sp.bmat(rows, format="csc")
 
 
-GASES = {"": (5e-4, 5e-4, 0.005), " torn": (1e-4, 1e-3, 0.005)}      # viscosity, resistance and the resistance outside; the second lets field lines tear
+# viscosity, resistance and the resistance outside. The second lets field lines tear. Four times the viscosity hides an oval that grows in 3D.
+GASES = {"": (1e-4, 2e-4, 0.005), " torn": (1e-4, 1e-3, 0.005)}
 
 
 def modes(table, n, near, gas="", count=5, floor=-0.06, mirrored=False):

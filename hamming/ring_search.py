@@ -19,7 +19,7 @@ SPREAD = dict(pressure=[0.030, 0.024, 0.023, 0.022, 0.027, 0.030, 0.032, 0.032],
 CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS, close together at the edge
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
-PITCH = 0.5, 0.97                           # no field line may close after one or two turns
+PITCH = 0.55, 0.97                          # no field line may close after one or two turns; the pitch still falls by 0.03 further in
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
 MOTION = 0.3                                # over the heat; more has a price
 PROBE = 0.1                                 # of SPREAD, to find slopes
@@ -93,9 +93,9 @@ def deformations(pool, ring, waves=(1, 2, 3)):
 
 def _slopes(task):
     """The overview and the growths, to first order, for changed numbers."""
-    numbers, found = task
-    seen, table = _overview(numbers), balance(unpack(numbers))
-    if seen is None:
+    numbers, found, rows = task
+    seen, table = _overview(numbers), balance(unpack(numbers), rows=rows)
+    if seen is None or table is None:
         return None
     changed = {key: matrix(table, key[0], *GASES[key[1]]) for key in {d[:2] for d in found}}
     return np.concatenate([seen, [np.vdot(left, changed[n, gas] @ state).real for n, gas, _, state, left in found]])
@@ -115,7 +115,8 @@ def improve(pool, ring, rounds, step=0.4):
     yield unpack(numbers), best, seen, found
     for _ in range(rounds):
         if slopes is None:
-            probed = pool.map(_slopes, [(x, found) for x in (numbers, *(numbers + PROBE * spread * np.identity(size)))], 1)
+            rows = len(balance(unpack(numbers))["z"])        # the same grid for all, so that their matrices compare
+            probed = pool.map(_slopes, [(x, found, rows) for x in (numbers, *(numbers + PROBE * spread * np.identity(size)))], 1)
             free = np.array([p is not None for p in probed[1:]])
             slopes = np.array([(p - probed[0]) / PROBE if p is not None else 0 * probed[0] for p in probed[1:]]).T
         # change every number by x; the excess of each limit may be bought at the price that `score` has for it

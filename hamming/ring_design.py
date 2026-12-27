@@ -26,9 +26,9 @@ HALO = 0.02        # flux over which the plasma on open lines thins out
 class Can:
     """Solves r d/dr (1/r d flux/dr) + d2 flux/dz2 = source on cell centres, with given flux on the wall."""
 
-    def __init__(self, cells, top, side, lid):
+    def __init__(self, cells, top, side, lid, rows=None):
         h = WALL / cells
-        nz = int(round(2 * top / h))
+        nz = rows or int(round(2 * top / h))
         self.h, self.hz, self.top = h, 2 * top / nz, top
         hz = self.hz
         self.r, self.z = (np.arange(cells) + 0.5) * h, (np.arange(nz) - nz / 2 + 0.5) * hz
@@ -62,12 +62,12 @@ class Can:
         return -(over_z[:, 2:] - over_z[:, :-2]) / 2 / self.hz / self.R, (over_r[2:] - over_r[:-2]) / 2 / self.h / self.R
 
 
-def can_of(ring, cells):
+def can_of(ring, cells, rows=None):
     """middle: flux added at half height of the wall; field: strength of the coil field; height: of the can; all near 0 or 1."""
     top = HEIGHT * ring["height"]
     side, lid = PchipInterpolator(np.linspace(0, 1, 5), FIELD), PchipInterpolator(np.linspace(0, WALL, 7), LID)
     return Can(cells, top, lambda z: ring["field"] * side(abs(z) / top) + 0.1 * ring["middle"] * np.cos(np.pi * z / 2 / top),
-               lambda r: ring["field"] * lid(r))
+               lambda r: ring["field"] * lid(r), rows)
 
 
 def spin_of(ring, depth):
@@ -85,12 +85,12 @@ def edge_share(ring):
     return pressure[0] / pressure.max()
 
 
-def balance(ring, cells=48, iterations=100):
+def balance(ring, cells=48, rows=None, iterations=100):
     """The ring as tables on (r, z), or None. The common size of pressure and toroidal field comes out so that the ring traps ring["flux"].
 
-    Giving the outer radius instead has two solutions, and which one is found depends on the grid.
+    rows: of cells along the axis, square ones if not given. Giving the outer radius instead has two solutions, and which one is found depends on the grid.
     """
-    can = can_of(ring, cells)
+    can = can_of(ring, cells, rows)
     R = can.R
     pressure = pressure_of(ring)
     squared = PchipInterpolator(DEPTHS, [0, *ring["toroidal"]])(S)       # (r times toroidal field)^2
@@ -200,7 +200,7 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. Calm in all layers and all large deformations.
+# Found by ring_search. Holds, but an oval in its core grows slowly; see EXPERIMENTS.md.
 RING = dict(
     pressure=[0.08586, 0.2025, 0.1428, 0.1731, 0.1739, 0.1905, 0.2153, 0.3333],      # at DEPTHS; only the shape counts
     toroidal=[0.02411, 0.04279, 0.1182, 0.1923, 0.3898, 0.4282, 0.602],      # (r times field)^2 at DEPTHS[1:]; only the shape counts

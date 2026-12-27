@@ -2,8 +2,8 @@
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge; in simulation it
-holds 42 % pressure without any controller, and nothing grows, neither on the finest 3D grid nor in a separate 2D check. But the pressure at its edge is still 40 % of the
-highest, which no real plasma would keep; a colder edge is being searched. The cost of the spin and a check with a second 3D code are open. All others are recorded with the reason why they failed.
+holds 42 % pressure without any controller and does not tilt, but an oval in its core still grows slowly. And the pressure at its edge is still 40 % of the
+highest, which no real plasma would keep. Both are being worked on. The cost of the spin and a check with a second 3D code are open. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs
