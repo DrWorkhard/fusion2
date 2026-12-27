@@ -200,10 +200,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. Holds, but an oval in its core grows slowly; see EXPERIMENTS.md.
+# Found by ring_search. No ripples, but a triangle and an oval still grow slowly; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.08586, 0.2025, 0.1428, 0.1731, 0.1739, 0.1905, 0.2153, 0.3333],      # at DEPTHS; only the shape counts
-    toroidal=[0.02411, 0.04279, 0.1182, 0.1923, 0.3898, 0.4282, 0.602],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.682, -0.7067, -0.7802, -0.9326, -0.8056],      # at SPIN_DEPTHS
-    density=[0.9739, 0.8543, 1.176],      # at DENSITY_DEPTHS, over that inside
-    middle=-0.1284, field=1.0074, height=0.9377, flux=0.17663)
+    pressure=[0.1496, 0.1606, 0.1719, 0.1405, 0.1744, 0.19, 0.2314, 0.2942],      # at DEPTHS; only the shape counts
+    toroidal=[0.0232, 0.05395, 0.1057, 0.2301, 0.3755, 0.4638, 0.6701],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.601, -0.7297, -0.8603, -0.8558, -0.7466],      # at SPIN_DEPTHS
+    density=[0.928, 0.862, 1.058],      # at DENSITY_DEPTHS, over that inside
+    middle=0.0069, field=1.0436, height=0.9680, flux=0.18148)

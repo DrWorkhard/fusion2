@@ -4,26 +4,33 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A ring that holds 42 % pressure without tilting; only an oval deep in its core still grows slowly (2026-12-27)
+## Cooling the edge of a ring while it stays calm: works from 80 to 59 %, below that the edge ripples (2026-12-27)
 Same can, same assumptions and units as in the next entry. `hamming/ring_search.py` finds every large deformation at any speed, and the ripples in 14 layers, then
 changes all 28 numbers of the ring together by linear programming towards a colder edge and more pressure. `python scripts/design_ring.py improve`
 
-| Ring | Edge / highest pressure | Coil | Motion / heat | Fastest growth in 2D, viscosity 5e-4 |
-| --- | --- | --- | --- | --- |
-| Start | 80 % | 38 % | 0.27 | oval 0.08 |
-| `RING` | 40 % | 42 % | 0.23 | none; ripples in all 47 layers stay calm (0.02) when the pressure falls 1.4 times as steeply |
-| Best so far | 33 % | 45 % | 0.21 | none |
+| Ring | Edge / highest pressure | Coil | Motion / heat | Fastest ripple | Fastest large deformation in 2D, viscosity 5e-4 |
+| --- | --- | --- | --- | --- | --- |
+| Start | 80 % | 38 % | 0.27 | 0.07 | oval 0.08 |
+| Calmest | 59 % | 39 % | 0.26 | 0.04 | tilt 0.01, torn tilt 0.06 |
+| Followed in 3D | 40 % | 42 % | 0.23 | 0.7 at depth 0.05 to 0.1 | none |
+| Coldest | 27 % | 46 % | 0.19 | 0.7 at depth 0.05 to 0.15 | none |
 
-- **`RING` in 3D**, 96 cells, kick of 2 %, no controller, 74 times: it holds 42 % at a motion of 0.24. Tilt falls from 1.0 to 0.25 %, triangle from 0.5 to 0.2 to 0.3 %. The oval
+- **`RING`** goes on from the calmest: edge 54 %, coil 42 %, motion 0.22, no ripple in any of 47 layers with 16 places of the wave each. With a viscosity of 1e-4 a triangle still
+  grows at 0.14, an oval at 0.08 and a tilt at 0.04.
+- **The two last rings are not calm.** Where the spin is nearly uniform the ripple check tried only one place of the wave, not the worst one, and the search went straight into that gap.
+  Corrected on the same day. The 3D grid is too coarse for ripples in so thin a layer.
+- **The third ring in 3D**, 96 cells, kick of 2 %, no controller, 74 times: it holds 42 % at a motion of 0.24. Tilt falls from 1.0 to 0.25 %, triangle from 0.5 to 0.2 to 0.3 %. The oval
   first falls from 0.6 to 0.07 %, then grows from time 45 on at 0.05 to 0.07 to 0.6 %.
 - **That oval sits in the innermost fifth of the ring, where the pitch falls to 0.5 and below.** In 2D it grows at 0.08 with a viscosity of 1e-4, on 48 and 64 cells, and is hidden with
   5e-4, as used for the table. The search now uses 1e-4 and keeps the pitch above 1/2 up to the centre.
-- **Tilt of `RING` on finer grids**, viscosity 5e-4: -0.005, -0.001, -0.007 at 48, 56 and 64 cells. At 32 and 40 cells the grid itself makes it tilt, at 0.12 and 0.03.
-- **Still open: the edge.** Field lines just outside end on the metal, so the pressure must go to nearly zero on closed surfaces. Below about 30 % the ripples at the edge come back.
-  48 rings with an edge at 4 % all rippled there at 0.1 to 0.5, whatever the spin and however wide the rise.
+- **Its tilt on finer grids**, viscosity 5e-4: -0.005, -0.001, -0.007 at 48, 56 and 64 cells. At 32 and 40 cells the grid itself makes it tilt, at 0.12 and 0.03.
+- **Still open: the edge.** Field lines just outside end on the metal, so the pressure must go to nearly zero on closed surfaces. 48 rings with an edge at 4 % all rippled there at 0.1 to 0.5, whatever the spin and however wide the rise.
+- **Better start from a cold edge.** The hot rings are calm because their pressure is nearly flat inside and falls in one step at the edge, where nothing checks it. 75 rings with 4 to 6 %
+  at the edge and pressure rising steadily inwards: without spin about 4 to 11 % coil are nearly free of ripples. With a spin that rises steadily from 0.05 to 0.3 at the edge to
+  1.2 or 1.3 in the core it is 30 % (ripples up to 0.07) and 38 % (0.18). Edge faster than core: worse. Tilt, oval and triangle of these rings still grow at 0.1 to 0.3; the search goes on from here.
 - **Different drift of ions and electrons does not save a cold edge at plant size** (150 ion skin depths). It calms ripples with more than about 18 waves in an edge that spins like a
   solid body, but hardly in one that does not, and it slows 8 waves only from 0.28 to 0.24.
-- Without spin `RING` does not tilt either, but it ripples. The spin is there for the ripples.
+- Without spin it does not tilt either. The spin is there for the ripples.
 
 **Rings that failed**, all with a kick of 2 % at 96 cells in 3D:
 - The start above holds 36 % for 120 times and looks calm, but its oval grows at 0.08 in 2D on two grids. Why the 3D run does not show it is open.
@@ -32,6 +39,8 @@ changes all 28 numbers of the ring together by linear programming towards a cold
   spin. Pressure profile and form feed it, not the spin.
 
 **Traps.** Each was found because a ring that looked calm failed.
+- A search finds every gap in its own checks. Look at a result that improves suddenly with a second, independent measure before going on.
+- A slope of the spin calms a ripple only if it moves it along the line fast enough against the shear of the field. If not, take the worst place of the wave.
 - Too much viscosity in 2D hides slow deformations that grow in 3D. Judge at 1e-4.
 - A search near a few turning speeds misses modes. Cover all speeds from zero to the fastest spin times n.
 - With 9 waves and more the 2D matrix grows modes of its own at 48 cells. Use the ripple theory there.

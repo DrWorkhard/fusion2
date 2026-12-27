@@ -11,7 +11,7 @@ def test_ring_is_balanced_on_every_grid_and_in_3d():
     assert abs(rim(coarse) - rim(table)) < 0.002
     np.testing.assert_allclose(pitch(coarse, [0.2, 0.5, 0.8]), pitch(table, [0.2, 0.5, 0.8]), rtol=0.03)
     share, motion = held(table)
-    assert 0.4 < share < 0.46 and 0.2 < motion < 0.26 and edge_share(RING) < 0.41
+    assert 0.39 < share < 0.44 and 0.2 < motion < 0.24 and edge_share(RING) < 0.55
     ring = DesignedRing(RING, 40)
     levels, turns = ring.pitch()
     np.testing.assert_allclose(turns.reshape(4, -1).mean(1), pitch(table, levels).reshape(4, -1).mean(1), rtol=0.08)
@@ -21,11 +21,10 @@ def test_ring_is_balanced_on_every_grid_and_in_3d():
     np.testing.assert_allclose(ring.measure()["net"], before, rtol=0.1)
 
 
-def test_ring_is_calm_while_it_spins():
-    """Without spin the pressure drives ripples."""
-    still = {**RING, "spin": [0.001 * s for s in RING["spin"]]}
-    assert growth(balance(RING), 1, " torn").real < 0.02      # coarser grids make the ring tilt
-    assert ripples(RING, balance(RING)).max() < 0.01 < 0.1 < ripples(still, balance(still)).max()
+def test_ring_is_calm_until_its_edge_is_cold():
+    cold = {**RING, "pressure": [0.02, 0.1, *RING["pressure"][2:]]}
+    assert growth(balance(RING), 1, " torn").real < 0.05      # coarser grids make the ring tilt
+    assert ripples(RING, balance(RING)).max() < 0.01 < 0.1 < ripples(cold, balance(cold)).max()
 
 
 def test_left_vectors_predict_how_growth_changes():

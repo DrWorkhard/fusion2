@@ -82,6 +82,8 @@ def main():
     parser.add_argument("--time", type=float, default=80, help="Alfven times after it")
     parser.add_argument("--kick", type=float, default=0.02)
     parser.add_argument("--save")
+    parser.add_argument("--step", type=float, default=0.4, help="first change per round, in typical changes")
+    parser.add_argument("--verbose", action="store_true", help="show every try")
     args = parser.parse_args()
     ring = RING
     if args.ring and (os.path.exists(args.ring) or args.what != "improve"):
@@ -93,7 +95,7 @@ def main():
         if args.what == "judge":
             seen, found = overview(ring, balance(ring)), all_deformations(pool, ring, waves=WHOLE)
             return report(score(seen, [d[2].real for d in found]), seen, found)
-        for better, *findings in improve(pool, ring, args.rounds):
+        for better, *findings in improve(pool, ring, args.rounds, args.step, args.verbose):
             report(*findings)
             if args.ring:
                 with open(args.ring, "w") as f:

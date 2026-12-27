@@ -19,7 +19,7 @@ SPREAD = dict(pressure=[0.030, 0.024, 0.023, 0.022, 0.027, 0.030, 0.032, 0.032],
 CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS, close together at the edge
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
-PITCH = 0.55, 0.97                          # no field line may close after one or two turns; the pitch still falls by 0.03 further in
+PITCH = 0.55, 2.0                           # no field line may close after two turns; the pitch still falls by 0.03 further in
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
 MOTION = 0.3                                # over the heat; more has a price
 PROBE = 0.1                                 # of SPREAD, to find slopes
@@ -47,7 +47,7 @@ def ripples(ring, table, steeper=1.0):
     layers, found = surfaces(round_part(table)), []
     for layer in (layers[i] for i in CHECKED):
         spin, slope = float(spin_of(ring, layer["depth"])), float(spin_of(ring, layer["depth"] + 0.05) - spin_of(ring, layer["depth"] - 0.05)) / 0.1
-        found.append(ripple_growth({**layer, "heat_slope": steeper * layer["heat_slope"]}, spin, slope if abs(slope) > 0.05 else 0.0))
+        found.append(ripple_growth({**layer, "heat_slope": steeper * layer["heat_slope"]}, spin, slope))
     return np.clip(found, -0.3, 1)
 
 
@@ -107,7 +107,7 @@ def _again(task):
     return 9.0 if table is None else max((w.real for w, _, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4)), default=-0.06)
 
 
-def improve(pool, ring, rounds, step=0.4):
+def improve(pool, ring, rounds, step=0.4, verbose=False):
     """Yields (ring, score, overview, deformations) after each round."""
     numbers, spread = pack(ring), pack(SPREAD)
     seen, found = _overview(numbers), deformations(pool, ring)
@@ -133,6 +133,10 @@ def improve(pool, ring, rounds, step=0.4):
         tracked = [d for i, d in enumerate(found) if not any(d[:2] == e[:2] and abs(d[2].imag - e[2].imag) < 0.35 for e in found[:i])]
         growths = np.reshape(pool.map(_again, [(x, n, gas, w.imag) for x in tries for n, gas, w, _, _ in tracked], 1), (len(tries), -1))
         scores = [-9 if look is None else score(look, g) for look, g in zip(looks, growths)]
+        if verbose:
+            for x, look, g, points in zip(tries, looks, growths, scores):
+                print(f"  try {points:.3f} " + ("nothing" if look is None else f"held {look[0]:.3f} motion {look[1]:.3f} edge {look[2]:.2f} pitch out {np.maximum(look[3:3 + 2 * len(DEPTHS)], 0).sum():.2f} "
+                      f"ripples {np.maximum(look[3 + 2 * len(DEPTHS):] - 0.02, 0).sum():.2f}") + " grows " + " ".join(f"{d[0]}{d[1][:2]} {v:.3f}" for d, v in zip(tracked, g)), flush=True)
         i = int(np.argmax(scores))
         better = False
         if scores[i] > best + 1e-3:

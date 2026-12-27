@@ -110,9 +110,12 @@ def surfaces(part):
 def growth(surface, spin, spin_slope=0.0):
     """Growth rate of the fastest ripple; at or below zero: calm, -inf: torn apart at once. spin: of this surface; spin_slope: its change per unit of depth.
 
-    Without a slope the place where the ripple stands upright matters, so that each quarter of the turn is tried; with one it wanders.
+    With a slope the place where the ripple stands upright wanders. Without one, or with one too weak against the shear of the field, it stays, and each
+    eighth of the turn is tried.
     """
-    return follow(surface, spin, spin_slope) if spin_slope else max(frozen(surface, spin, start) for start in range(0, POINTS, POINTS // 4))
+    if equations(surface, spin, spin_slope)[1]["tilt"]:
+        return follow(surface, spin, spin_slope)
+    return max(frozen(surface, spin, start, spin_slope) for start in range(0, POINTS, POINTS // 8))
 
 
 def equations(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
@@ -186,9 +189,9 @@ def march(state, steps, dt, line):
         state[:, -3:] = 0
 
 
-def frozen(surface, spin, start):
-    """Without a slope of the spin nothing changes in time: the growth is an eigenvalue. The matrix is found by probing every 16th point at once."""
-    gap, line, known = 16, *equations(surface, spin, 0, start)
+def frozen(surface, spin, start, spin_slope=0.0):
+    """While the ripple does not wander nothing changes in time: the growth is an eigenvalue. The matrix is found by probing every 16th point at once."""
+    gap, line, known = 16, *equations(surface, spin, spin_slope, start)
     m = len(known["density"])
     points, rows, columns, values = np.arange(m), [], [], []
     for column in range(4):
