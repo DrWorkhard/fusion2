@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## A bred ring stays calm on the finest grid without any controller, at 37 % pressure, as long as it is not kicked hard (2026-12-27)
+## A bred ring stays calm on the finest grid without any controller, at 37 % pressure, and recovers from a hard kick (2026-12-27)
 Same can, same assumptions and units as in the next entry. `scripts/design_ring.py` draws rings on (r, z) with free profiles of pressure, spin and
 toroidal field, judges each in seconds to a minute (all layers of fine ripples, tilt, oval, triangle) and breeds better ones. The best was followed in 3D,
 96 cells, nothing pushing against the deformations:
@@ -12,7 +12,7 @@ toroidal field, judges each in seconds to a minute (all layers of fine ripples, 
 | Ring | Start | Time | Coil | What happens |
 | --- | --- | --- | --- | --- |
 | **Bred ring**, spin 0.7 to 0.9, pitch 0.83 to 0.56 (falls inwards), motion 34 % of the heat | tiny disturbance | 80 | 37 % | tilt, oval and triangle stay at about 0.01 %, no growth |
-| the same | kick of 2 % | 40 | 38 % | tilt falls from 1.4 to 0.4 %, then creeps up to 0.5 %; oval 0.07 %; triangle 0.16, then 0.25 % |
+| the same | kick of 2 % | 80 | 36 % | tilt 1.1, then 0.2 %; oval 0.5, then 0.03 %; triangle 0.5, then 0.09 %. The tilt wobbles between 0.1 and 0.4 % on the way and dies out slowly |
 | Ring of the next entry, core pitch 0.78 | tiny disturbance | 40 | 40 %, then 38 % | tilt, oval and triangle grow at 0.1 to 0.2 |
 
 **Judging in 2D works, with these traps.** Each was found because a ring that looked calm failed in 3D.
@@ -20,7 +20,8 @@ toroidal field, judges each in seconds to a minute (all layers of fine ripples, 
 - Fine ripples must be calm without the help of the slope of the spin.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
-- Predicted for the bred ring: tilt +0.02, all else calm. That fits the slow creep after the kick, so the next ring needs a margin in the tilt.
+- Predicted for the bred ring: tilt +0.02, all else calm. In 3D the tilt just about dies out, so a prediction of 0.02 is the edge of what works.
+- Breeding is slow here. Better: vary each of the 23 numbers of a ring once, then change all together by linear programming, 15 minutes a round on 2 cores.
 
 **An error of ours, now fixed.** The simulation used to set the spin at every point of (r, z). At 96 cells this breeds round stripes two or three cells wide, which
 then drive tilt and oval and cost a seventh of the pressure. Now each closed surface is pushed as a whole. All runs of the next entry had the error; the old
