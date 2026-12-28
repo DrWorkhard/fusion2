@@ -31,7 +31,7 @@ def derivatives(nr, nz, h, hz, axis, wall):
     return sp.kron(d_r, i_z).tocsr(), sp.kron(i_r, d_z).tocsr(), (sp.kron(d_rr, i_z) + sp.kron(i_r, d_zz)).tocsr()
 
 
-def matrix(table, n, viscosity, resistance, outer_resistance):
+def matrix(table, n, viscosity, resistance, outer_resistance, shell_resistance=0):
     """The state changes at the rate matrix @ state."""
     shape = table["density"].shape
     grid, size = (*shape, table["h"], table["hz"]), shape[0] * shape[1]
@@ -90,8 +90,14 @@ def matrix(table, n, viscosity, resistance, outer_resistance):
         rows.append([push[i][j] for j in range(3)] + [drift[i][j] + poor[i][j] + fine[i][j] for j in range(3)] + [none, none])
     rows.append([-diag(slopes["p"][j]) - GAMMA * diag(p) @ diverge[j] for j in range(3)] + [none] * 3 + [decay, none])
     rows.append([-diag(slopes["density"][j]) - diag(density) @ diverge[j] for j in range(3)] + [none] * 4 + [decay])
-    metal = np.tile(np.clip((table["flux"].ravel() / -table["flux"].min() - SHELL) / 0.03 + 0.5, 0, 1), 8)
-    return (sp.diags(1 - metal) @ sp.bmat(rows, format="csr") - sp.diags(2 * metal)).tocsc()        # nothing moves in the metal, and no field gets in
+    metal = np.clip((table["flux"].ravel() / -table["flux"].min() - SHELL) / 0.03 + 0.5, 0, 1)
+    held = -2 * sp.identity(size)       # nothing moves in the metal, and no field gets in
+    within = [[held if i == j else none for j in range(8)] for i in range(8)]
+    if shell_resistance:                # the field seeps in
+        for i, row in enumerate(spread(np.full(size, shell_resistance))):
+            within[3 + i][3:6] = row
+    metal = np.tile(metal, 8)
+    return (sp.diags(1 - metal) @ sp.bmat(rows, format="csr") + sp.diags(metal) @ sp.bmat(within, format="csr")).tocsc()
 
 
 # viscosity, resistance and the resistance outside. Waves deep in the ring need a good conductor to show, the tilt grows faster in a poor one.

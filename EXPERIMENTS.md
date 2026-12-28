@@ -41,7 +41,16 @@ What makes the difference, in the order it was found:
 - **The new `RING` holds its field lines.** At time 246 on 96 cells, followed for 1200 radii, none escapes from depth 0.3 inwards, and a sixth from 0.2. In a ring with 2 % tilt and oval half of
   them escaped from 0.3. The simulation has no loss of heat along the lines, so that its pressure does not show a leak.
 - It has no growing ripples in any layer. On 64 cells it is held for 240 times too, with a tilt up to 1.5 %.
-- **What is left:** slow growth in 2D: 0.02 for the tilt, 0.03 for a triangle and 0.04 for 5 crests; settled, 0.03 for the oval. The motion rose to 30 %. A second code is missing.
+- **A better conductor does not wake it.** With viscosity and resistance down to a fifth and a quarter, on 88 cells, the tilt grows at 0.03, triangle 0.03, 5 crests 0.04, 6 crests 0.055, the oval
+  not at all. Earlier rings had waves that went from 0.04 to 0.10 with a third.
+- **A second 3D program agrees.** Athena++ of Princeton (version 24.0, Zenodo 11660592), given the same start, shell and controllers, holds the ring at 41 % (64 cells,
+  calm for 240 times, tilt at most 1.1 %). It solves the same equations with the same kind of scheme, so it rules out mistakes in the program, not in the physics.
+  With its sharper scheme (parabolic instead of straight lines within cells) the ring is livelier, as on 96 cells: until time 59 the tilt swings between 0.5 and 2.4 %, the oval stays at 0.5 %,
+  the triangle creeps from 0.6 to 0.9 %, and it holds 40 %.
+- **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
+  resistance: 0.001 at 1e-5, 0.008 at 1e-4, 0.055 at 1e-3. Copper in a plant has 3e-9, which gives about a second, or some 50 ms if it is only 1 cm thick. Coils behind it can catch that.
+- **What is left:** slow growth in 2D: 0.02 for the turning tilt, 0.05 for a tilt that stands still, 0.03 for a triangle, 0.04 for 5 crests and 0.03 for the oval. The standing ones do not show in
+  3D, but its grids act like a resistance of about 1e-3, which would hide them; the search counts them now. The motion rose to 30 %.
 
 Also learnt:
 - **The same pitch everywhere is bad:** at 0.65 to 0.75 waves with 2 and 3 crests grow at 0.13 to 0.24. So is a steep change: pitch 0.95 to 0.56 or 0.64 to 1.06 gives 30 to 33 % coil and
@@ -71,6 +80,7 @@ Also learnt:
 - With a perfectly conducting plasma outside, resistance makes the ring tilt slowly. The plasma there is cold and conducts badly.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
+- A metal cell must keep its field exactly. Check that first in any 3D program: one zeroing in the wrong branch of the code made a calm ring tip over.
 - Calm for 120 times is not calm for good, and a coarse grid can look better than it is: the ring that tips over at time 240 on 96 cells is still there at time 480 on 64.
 - The 3D simulation heated cell by cell. In a spinning ring the pressure grows outwards along each surface; evening that out bent the profile and woke a triangle at 0.04. It now
   heats whole surfaces. A weak control of the spin winds up at the edge and overshoots next to it.

@@ -20,9 +20,9 @@ CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS,
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
 PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
-WAVES = 1, 2, 3, 4, 5, 8                     # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
+WAVES = 1, 2, 3, 4, 5, 6, 8                  # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
-MOTION = 0.3                                # over the heat; more has a price
+MOTION = 0.2                                # over the heat; more has a price
 EDGE_SPIN, EDGE_DENSITY = -0.15, 0.55         # the edge rubs on the exhaust and loses plasma to it; this is what the 3D simulation settles to
 CELLS = 56                                  # across the ring; with 48 the waves of a good conductor are too coarse
 COLD = 0.15                                 # pressure at the edge, over the highest, that is low enough for now
@@ -30,7 +30,7 @@ EDGE = 12.0                                 # price of more
 RIPPLES = 4.0                               # price of growth of the finest ripples, for each layer
 UNREST = 6.0                                # price of growth of a large deformation, counted from -RESERVED: once settled in 3D the ring is less calm than drawn
 RESERVED = 0.04
-STILL = 0.06                                # what turns more slowly does not count, see _find
+STILL = 0.015                               # closer to zero, growth and turning, lies a crowd that neither grows nor turns
 PROBE = 0.1                                 # of SPREAD, to find slopes
 
 
@@ -88,8 +88,7 @@ def score(seen, growths):
 
 def _find(task):
     numbers, n, near, gas, *floor = task
-    # what does not turn is a stream along the axis, in the outermost layer of the ring; it is gone once the ring has settled in 3D
-    return [(n, gas, *found) for found in modes(balance(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if abs(found[0].imag) > STILL]
+    return [(n, gas, *found) for found in modes(balance(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if abs(found[0]) > STILL]
 
 
 def deformations(pool, ring, waves=WAVES):
@@ -133,7 +132,7 @@ def _slopes(task):
 def _again(task):
     numbers, n, gas, turning = task
     table = balance(unpack(numbers), CELLS)
-    return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4) if abs(w.imag) > STILL), default=-0.06)
+    return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4) if abs(w) > STILL), default=-0.06)
 
 
 def improve(pool, ring, rounds, step=0.4, verbose=False):
