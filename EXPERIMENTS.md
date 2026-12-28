@@ -33,8 +33,12 @@ What makes the difference, in the order it was found:
   only thanks to it. The search now uses 2e-5 and a viscosity of 5e-5 on 56 cells. A plant conducts better still.
 - **Draw the edge as it will be.** It rubs on the exhaust: spin falls to -0.15 and density to a half. Drawn otherwise, a tilt wakes at 0.02 in 3D, and in 2D as soon as the settled
   profiles are put in. Putting single settled profiles into the drawn ring shows which one does it.
-- **What is left:** in the outermost sixth ripples too fine for the 3D grid grow at up to 0.18 in theory, driven by the steep rise of the spin there. A wave with 4 crests grows at 0.04
-  in 2D. A longer run and one on a second grid are missing.
+- **The slow growth that remains stops by itself.** On 64 cells `RING` is calm for 120 times too, with 47 %. Until time 480 its tilt rises to 6 % at time 270 and falls back to 1 %,
+  the oval peaks at 2.1 %, and the pressure stays at 45 to 47 %. A second ring, drawn without fine ripples at the edge (22 % edge pressure), tilts by up to 7.6 % and holds 45 %.
+- **But the deformed ring leaks at its edge.** Field lines of `RING` at time 416, with 2 % tilt and oval, followed for 1200 radii: none escapes from the inner half, 8 % from depth 0.4,
+  half from 0.3, 83 % from 0.2. The simulation has no heat flow along field lines, so that its pressure does not show this loss.
+- **What is left:** in the outermost sixth of `RING` ripples too fine for the 3D grid grow at up to 0.18 in theory, driven by the steep rise of the spin there. Drawn without them, a
+  triangle and a wave with 5 crests grow at 0.04 and 0.03. The long run on 96 cells is missing.
 
 Also learnt:
 - **The same pitch everywhere is bad:** at 0.65 to 0.75 waves with 2 and 3 crests grow at 0.13 to 0.24. So is a steep change: pitch 0.95 to 0.56 or 0.64 to 1.06 gives 30 to 33 % coil and
