@@ -2,7 +2,7 @@ import numpy as np
 
 from hamming.designed_ring import DesignedRing
 from hamming.ring_design import RING, balance, edge_share, held, pitch, rim
-from hamming.ring_growth import GASES, growth, matrix, modes
+from hamming.ring_growth import GASES, growth, matrix, mirror, modes
 from hamming.ring_search import pack, ripples, unpack
 
 
@@ -28,9 +28,11 @@ def test_ring_is_calm_until_its_edge_is_cold():
 
 
 def test_left_vectors_predict_how_growth_changes():
-    table, other = balance(RING, 32), balance({**RING, "field": 1.002 * RING["field"]}, 32)
-    growth_before, state, left = max(modes(table, 2, 0.1 + 1.8j, floor=-1, mirrored=True), key=lambda found: found[0].real)
+    table, other = balance(RING, 32), balance({**RING, "height": 1.01 * RING["height"]}, 32)
+    growth_before, state = max(modes(table, 2, 0.1 + 1.8j, floor=-1), key=lambda found: found[0].real)
+    left = mirror(table, 2, "", growth_before, state)
     predicted = np.vdot(left, (matrix(other, 2, *GASES[""]) - matrix(table, 2, *GASES[""])) @ state)
-    after = min((w for w, _, _ in modes(other, 2, growth_before + 0.02, floor=-1)), key=lambda w: abs(w - growth_before))
-    np.testing.assert_allclose(after - growth_before, predicted, rtol=0.1)
-    np.testing.assert_allclose(pack(unpack(pack(RING))), pack(RING))
+    after = min((w for w, _ in modes(other, 2, growth_before + 0.02, floor=-1)), key=lambda w: abs(w - growth_before))
+    np.testing.assert_allclose(after - growth_before, predicted, rtol=0.05)
+    allowed = unpack(pack(RING))
+    np.testing.assert_allclose(pack(unpack(pack(allowed))), pack(allowed))

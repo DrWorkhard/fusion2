@@ -12,7 +12,7 @@ from scipy.ndimage import gaussian_filter1d
 WALL = 1.08
 DEPTHS = np.array([0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1])          # where pressure and toroidal field are given
 SPIN_DEPTHS = np.array([0, 0.2, 0.47, 0.73, 1])
-DENSITY_DEPTHS = np.array([0, 0.12, 0.3, 0.55, 1])                   # density is 1 at the last two
+DENSITY_DEPTHS = np.array([0, 0.12, 0.3, 0.55, 1])
 HEIGHT = 0.7123                                                      # half the height of the can for height = 1
 FIELD = np.array([0.069, 0.086, 0.130, 0.187, 0.247])                # flux on the wall from the middle to the lid, for field = 1
 LID = np.array([0, 0.007, 0.027, 0.062, 0.110, 0.171, 0.247])        # and on the lid from the axis to the wall
@@ -101,7 +101,7 @@ def balance(ring, cells=48, rows=None, iterations=100):
     rise = np.clip(S / 0.06, 0, 1)
     rise = rise * rise * (3 - 2 * rise)
     spin = spin_of(ring, S) * rise
-    density = DENSITY * gaussian_filter1d(PchipInterpolator(DENSITY_DEPTHS, [*ring["density"], 1, 1])(S), 2, mode="nearest")
+    density = DENSITY * gaussian_filter1d(PchipInterpolator(DENSITY_DEPTHS, ring["density"])(S), 2, mode="nearest")
     push = density * spin ** 2 / 2
     slope = {k: np.gradient(f, S) for k, f in dict(pressure=pressure, squared=squared, push=push).items()}
 
@@ -160,7 +160,7 @@ def balance(ring, cells=48, rows=None, iterations=100):
 
 
 def pitch(table, depths):
-    """Turns the short way per turn the long way."""
+    """Turns the long way per turn the short way: a wave with n crests around the axis can close on itself where n times the pitch is a whole number."""
     t, s, cell = table["toroidal"], table["depth"], table["h"] * table["hz"]
     a, b = [np.array([(t * np.clip((s - d) / 0.04 + 0.5, 0, 1)).sum() * cell for d in np.asarray(depths) + shift]) for shift in (-0.03, 0.03)]
     return (a - b) / 0.06 / -table["flux"].min() / 2 / np.pi
@@ -205,5 +205,5 @@ RING = dict(
     pressure=[0.1496, 0.1606, 0.1719, 0.1405, 0.1744, 0.19, 0.2314, 0.2942],      # at DEPTHS; only the shape counts
     toroidal=[0.0232, 0.05395, 0.1057, 0.2301, 0.3755, 0.4638, 0.6701],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
     spin=[-0.601, -0.7297, -0.8603, -0.8558, -0.7466],      # at SPIN_DEPTHS
-    density=[0.928, 0.862, 1.058],      # at DENSITY_DEPTHS, over that inside
+    density=[0.928, 0.862, 1.058, 1, 1],      # at DENSITY_DEPTHS
     middle=0.0069, field=1.0436, height=0.9680, flux=0.18148)

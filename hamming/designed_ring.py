@@ -1,10 +1,12 @@
 """A ring drawn on (r, z) by ring_design, put into the 3D simulation and held there at its own profiles of pressure, spin and pitch."""
 import numpy as np
+from scipy.ndimage import binary_dilation
 from scipy.interpolate import RegularGridInterpolator
 
 from hamming import ring_design
 from hamming.fluid3d import cell_field, conserved
 from hamming.ring_design import WALL
+from hamming.ring_growth import SHELL
 from hamming.spinning_ring import FLOOR
 from hamming.steady_ring import STEADY, SteadyRing
 
@@ -41,6 +43,10 @@ class DesignedRing(SteadyRing):
                 potential.append(around((far, np.broadcast_to(np.clip(up, z[0], z[-1]), far.shape))) * (far < 1.04))
         self.b = box.curl(potential)
         x, y, up = box.cells
+        outside = on_cells(table["flux"]) / -table["flux"].min()
+        shell = (outside > SHELL) & (box.sink >= 0)         # follows the field; plasma that touches it is absorbed
+        box.sink[binary_dilation(shell) & ~shell & (outside > 0.03) & (box.sink == 0)] = 5.0
+        box.sink[shell] = -50.0
         spin = on_cells(table["speed"] / r[:, None]) * (box.sink == 0)
         self.u = conserved(np.maximum(on_cells(table["density"]), 0.05), np.stack([-y * spin, x * spin, 0 * x]),
                            np.maximum(on_cells(table["pressure"]), FLOOR), self.b)

@@ -25,7 +25,7 @@ WAVES = 1, 2, 3        # kicked and watched in 3D
 def report(points, seen, found):
     rippling, steeper = seen[3 + 2 * len(DEPTHS):].reshape(2, len(CHECKED)).max(1)
     print(f"score {points:.3f}  held {seen[0]:.3f}  motion {seen[1]:.3f}  edge {seen[2]:.2f}  ripples {rippling:.3f}  steeper {steeper:.3f}  "
-          + "  ".join(f"{WHOLE.get(n, n)}{gas} {w.real:.3f}" for n, gas, w, _, _ in found[:8]), flush=True)
+          + "  ".join(f"{WHOLE.get(n, n)}{gas} {w.real:.3f}" for n, gas, w, _ in found[:8]), flush=True)
 
 
 def deformations(ring):
@@ -33,8 +33,11 @@ def deformations(ring):
     f = cell_field(ring.b)
     turn = ring.cos + 1j * ring.sin
     radial = (f[0] * ring.cos + f[1] * ring.sin) * ring.core
-    inner = ring.edges_r[:-1] < 1
-    sizes = [2 * (abs(ring._columns((radial * turn ** -n).real) + 1j * ring._columns((radial * turn ** -n).imag)) ** 2)[inner].mean() for n in WAVES]
+    r = ring.edges_r[:-1]
+    sizes = []
+    for n in WAVES:
+        seen = (r < 1) & (r > (n > 1) * 1.5 * ring.box.h)      # the few cells around the axis cannot tell two or three waves from one
+        sizes.append(2 * (abs(ring._columns((radial * turn ** -n).real) + 1j * ring._columns((radial * turn ** -n).imag)) ** 2)[seen].mean())
     return np.sqrt(np.array(sizes) / (f[2] ** 2)[ring.core].mean())
 
 
@@ -93,7 +96,7 @@ def main():
         return follow(ring, args.cells, args.settle, args.time, args.kick, args.save)
     with Pool(args.cores) as pool:
         if args.what == "judge":
-            seen, found = overview(ring, balance(ring)), all_deformations(pool, ring, waves=WHOLE)
+            seen, found = overview(ring, balance(ring)), all_deformations(pool, ring)
             return report(score(seen, [d[2].real for d in found]), seen, found)
         for better, *findings in improve(pool, ring, args.rounds, args.step, args.verbose):
             report(*findings)

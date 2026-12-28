@@ -32,6 +32,29 @@ changes all 28 numbers of the ring together by linear programming towards a cold
   oval still grow at 0.05 to 0.07 in 2D. In 3D it holds 45 % for 25 times without a controller, then tilts by 50 % until time 41.
 - **The tilt of cold-edge rings is not driven by pressure.** It stays at 0.05 to 0.29 with 40 % of the pressure, a flatter can, less spin, other wall gaps, and with a pitch below 1 everywhere.
   It turns about as fast as the outer layers, and an outer layer that spins faster (0.4 instead of 0.05) slows it from 0.11 to 0.03, but then the outermost layer ripples.
+- **None of the cold-edge rings is calm: waves with 5 to 8 crests around the axis were never checked, and they grow at 0.1 to 0.5.** The matrix covered 1 to 3 crests, the ripple
+  theory only very many, and it assumes a pitch that changes over the wave. Where the pitch is nearly constant it says "calm" and is wrong.
+
+  | Ring | Coil | Pitch, edge to core | 1 to 3 crests | 5 crests | 8 crests |
+  | --- | --- | --- | --- | --- | --- |
+  | The one above | 43 % | 1.27 to 0.59 | 0.07 | 0.11 | 0.23 |
+  | Steered on from fast outer layers | 46 % | 0.94, then 0.54 to 0.61 | 0.08 | 0.32, on 96 cells 0.27 | 0.3 (7 crests) |
+  | Pitch falls evenly | 30 % | 0.95 to 0.56 | 0.21 | 0.25 | 0.14 |
+  | Pitch rises evenly | 33 % | 0.64 to 1.06 | 0.20 | 0.44 | 0.50 |
+  | Same pitch everywhere | 44, 40, 37 % | 0.65, 0.70, 0.75 | 0.19, 0.24, 0.19 | | |
+- **Closed again by the search with 1, 2, 3, 5 and 8 crests at once.** In ten rounds from the first ring of this table: 42 % coil, 13 % at the edge, motion 0.25, and with 4, 5, 6, 7, 8,
+  10 and 12 crests nothing grows faster than 0.02, on 56 cells. So a spin that rises steadily inwards does tear apart every short wave at this pressure.
+- **What remains is the tilt of the ring as a whole, and its surroundings drive it.** With bad conductors around it (0.1) it grows at 0.26, with 0.005 at 0.16, with 0.001 at 0.09.
+  **A metal shell that follows the field outside the ring** (`SHELL`, 0.03 radii away at half height, up to 0.1 at the ends, open along the axis for the exhaust) brings it to
+  0.05 in a poor conductor and to 0.02 to 0.04 in a good one, whatever is in the gap. At a third of that distance it does harm. The search now has it: 39 % coil, 14 % at the edge, all
+  below 0.05.
+- **That ring in 3D without a controller, kick of 2 %:** on 64 cells calm for 95 times at 42 % (tilt 0.2 to 0.5 %, oval and triangle below 0.06 %). On 96 cells it holds 40 % and
+  the tilt falls from 2.8 to 0.5 % until time 61, then grows at 0.09 to 16 % at time 96. The finer grid damps less. Better than the 25 times before, not calm.
+- **The rest of the tilt sits in the core**, turns at 0.3 and grows at 0.03 to 0.06 for almost every change of height, gap, pressure, spin and pitch. A dense mantle around a core half
+  as dense would stop it, but density evens out inwards, so it is not allowed. An even density is no better for the tilt, but it lifts the held pressure to 47 %.
+- **A better conductor slows the tilt and speeds up the waves inside.** At 96 cells the tilt falls from 0.09 to 0.054 to 0.02 with a resistance of 2e-4, 5e-5 and 1e-5; an oval in the
+  middle rises from below 0 to 0.06 to 0.09. The search now uses 5e-5.
+- **The ring that has settled in 3D tilts twice as fast as the one that was drawn** (0.11 against 0.05). A design needs that much reserve.
 - **Different drift of ions and electrons does not save a cold edge at plant size** (150 ion skin depths). It calms ripples with more than about 18 waves in an edge that spins like a
   solid body, but hardly in one that does not, and it slows 8 waves only from 0.28 to 0.24.
 - Without spin it does not tilt either. The spin is there for the ripples.
@@ -43,10 +66,14 @@ changes all 28 numbers of the ring together by linear programming towards a cold
   spin. Pressure profile and form feed it, not the spin.
 
 **Traps.** Each was found because a ring that looked calm failed.
+- The search had put a hollow into the pressure at a third of the depth. Heat flows outwards, so none can last. The pressure now has to rise inwards; it costs 1 % coil.
 - A search finds every gap in its own checks. Look at a result that improves suddenly with a second, independent measure before going on.
 - A slope of the spin calms a ripple only if it moves it along the line fast enough against the shear of the field. If not, take the worst place of the wave.
 - Too much viscosity in 2D hides slow deformations that grow in 3D. Judge at 1e-4.
 - A search near a few turning speeds misses modes. Cover all speeds from zero to the fastest spin times n.
+- In a good conductor the matrix grows waves of its own, a few cells long, at up to 0.6 on 48 to 72 cells. A weak damping of such waves (`GRAIN`) removes them, and 48 cells then
+  agree with 96 within 0.02 to 0.04.
+- The few cells around the axis cannot tell three crests from one. The "triangle" of older 3D runs, always 0.44 times the tilt, was the tilt.
 - With 9 waves and more the 2D matrix grows modes of its own at 48 cells. Use the ripple theory there.
 - A calm layer does not show how close it is to rippling, so that the search runs blindly into the limit. Check each also with a steeper fall of pressure.
 - The profiles are smoothed. Read edge pressures from `edge_share`, not from the numbers of the ring.

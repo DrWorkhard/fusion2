@@ -1,16 +1,20 @@
 """How fast a ring drawn by ring_design.balance tilts, turns oval or triangular: linear fluid theory on (r, z), a minute per answer.
 
 The state holds velocity, vector potential, pressure and density of a deformation e^(i n angle). Its fastest growth is an eigenvalue of a sparse
-matrix. Outside the closed surfaces the gas is thick, slow and a poor conductor; without that the grid breeds modes of its own there.
+matrix. The ring sits in a metal shell. Between them the gas is thick, slow and a poor conductor; without that the grid breeds modes of its own there.
 """
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sla
 
+from hamming.sparse_solver import factor
+
 GAMMA = 5 / 3
 OUTSIDE = 0.04      # depth over which the plasma turns into the outside
 STICKY = 0.05       # viscosity outside
 DRAG = 3.0          # and friction
+GRAIN = 0.001       # damping of waves two to five cells long, which the grid makes unstable in a good conductor; 12 cells: below 0.01
+SHELL = 0.15        # open flux, over the flux the ring traps, between ring and metal shell; the shell follows the field there and leaves the axis open
 FASTEST = 3.0       # Alfven speed at which density is raised, outside mostly
 
 
@@ -68,48 +72,50 @@ def matrix(table, n, viscosity, resistance, outer_resistance):
         odd, even, mix = d @ (odd_2 - flat - over_r @ over_r), d @ (even_2 - flat), d @ (2j * n * over_r @ over_r)
         return [[odd, -mix, none], [mix, odd, none], [none, none, even]]
     thick, poor, slow = spread(viscosity + STICKY * (1 - inside)), spread(resistance + outer_resistance * (1 - inside)), diag(DRAG * (1 - inside))
+    fine = spread(np.ones(size))
+    fine = [[-GRAIN * table["h"] ** 3 * f for f in row] for row in product(fine, fine)]
     turning = [[none, 2 * diag(speed / r), none], [-diag(round_odd @ speed + speed / r), none, -diag(free_z @ speed)], [none] * 3]
     drift = product(cross([0 * speed, speed, 0 * speed], -1), curl)
     push = cross(b, 1)
     slopes = {k: (round_even @ f, 0 * f, free_z @ f) for k, f in (("p", p), ("density", density))}
     diverge = [odd_r + over_r, around, d_z]
-    decay = -carried + resistance * (free_2 - n * n * over_r @ over_r)
+    fine_free = free_2 - n * n * over_r @ over_r
+    decay = -carried + resistance * fine_free - GRAIN * table["h"] ** 3 * fine_free @ fine_free
 
     rows = []
     for i, gradient in enumerate((free_r, around, free_z)):
-        rows.append([thick[i][j] + turning[i][j] - (carried + slow if i == j else none) for j in range(3)]
+        rows.append([thick[i][j] + fine[i][j] + turning[i][j] - (carried + slow if i == j else none) for j in range(3)]
                     + [light @ (bend[i][j] + press[i][j]) for j in range(3)] + [-light @ gradient, light @ diag(speed ** 2 / r) if i == 0 else none])
     for i in range(3):
-        rows.append([push[i][j] for j in range(3)] + [drift[i][j] + poor[i][j] for j in range(3)] + [none, none])
+        rows.append([push[i][j] for j in range(3)] + [drift[i][j] + poor[i][j] + fine[i][j] for j in range(3)] + [none, none])
     rows.append([-diag(slopes["p"][j]) - GAMMA * diag(p) @ diverge[j] for j in range(3)] + [none] * 3 + [decay, none])
     rows.append([-diag(slopes["density"][j]) - diag(density) @ diverge[j] for j in range(3)] + [none] * 4 + [decay])
-    return sp.bmat(rows, format="csc")
+    metal = np.tile(np.clip((table["flux"].ravel() / -table["flux"].min() - SHELL) / 0.03 + 0.5, 0, 1), 8)
+    return (sp.diags(1 - metal) @ sp.bmat(rows, format="csr") - sp.diags(2 * metal)).tocsc()        # nothing moves in the metal, and no field gets in
 
 
-# viscosity, resistance and the resistance outside. The second lets field lines tear. Four times the viscosity hides an oval that grows in 3D.
-GASES = {"": (1e-4, 2e-4, 0.005), " torn": (1e-4, 1e-3, 0.005)}
+# viscosity, resistance and the resistance outside. Waves deep in the ring need a good conductor to show, the tilt grows faster in a poor one.
+# Four times the viscosity hides an oval that grows in 3D.
+GASES = {"": (1e-4, 5e-5, 0.005), " torn": (1e-4, 3e-4, 0.005)}
 
 
-def modes(table, n, near, gas="", count=5, floor=-0.06, mirrored=False):
-    """Growth + i turning of the deformations nearest to the complex number `near`, each with its state and, if `mirrored`, its left vector.
-
-    The left vector, scaled here, gives the change of the growth for any small change of the ring: left^H (new matrix - matrix) state.
-    """
+def modes(table, n, near, gas="", count=5, floor=-0.06):
+    """Growth + i turning of the deformations nearest to the complex number `near`, each with its state."""
     m = matrix(table, n, *GASES[gas])
-    solver, start = sla.splu(m - near * sp.identity(m.shape[0], dtype=complex, format="csc"), permc_spec="COLAMD"), np.ones(m.shape[0], complex)
-    values, states = sla.eigs(sla.LinearOperator(m.shape, solver.solve, dtype=complex), k=count, which="LM", tol=1e-6, v0=start)
+    solver = factor(m - near * sp.identity(m.shape[0], dtype=complex, format="csc"))
+    values, states = sla.eigs(sla.LinearOperator(m.shape, solver.solve, dtype=complex), k=count, which="LM", tol=1e-3, ncv=14, v0=np.ones(m.shape[0], complex))
     values = near + 1 / values
-    keep = np.flatnonzero(values.real > floor)
-    if not mirrored or not len(keep):
-        return [(complex(values[i]), states[:, i], None) for i in keep]
-    back = sla.LinearOperator(m.shape, lambda x: solver.solve(np.asarray(x, complex).ravel(), trans="H"), dtype=complex)
-    others, lefts = sla.eigs(back, k=count + 1, which="LM", tol=1e-6, v0=start)
-    others, found = near + 1 / np.conj(others), []
-    for i in keep:
-        twin = np.argmin(abs(others - values[i]))
-        if abs(others[twin] - values[i]) < 1e-4:
-            found.append((complex(values[i]), states[:, i], lefts[:, twin] / np.conj(np.vdot(lefts[:, twin], states[:, i]))))
-    return found
+    return [(complex(values[i]), states[:, i]) for i in np.flatnonzero(values.real > floor)]
+
+
+def mirror(table, n, gas, value, state):
+    """The left vector of a deformation. It gives the change of its growth for any small change of the ring: left^H (new matrix - matrix) state."""
+    m = matrix(table, n, *GASES[gas])
+    solver, left = factor(m - (value + 1e-4) * sp.identity(m.shape[0], dtype=complex, format="csc")), state
+    for _ in range(4):
+        left = solver.solve(left, "H")
+        left /= np.linalg.norm(left)
+    return left / np.conj(np.vdot(left, state))
 
 
 def places(table, n):
