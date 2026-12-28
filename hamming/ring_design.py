@@ -209,7 +209,7 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. In 3D it is held for 240 Alfven times on 64 and on 96 cells without a controller of its shape; see EXPERIMENTS.md.
+# Found by ring_search. In 3D it is held for 240 Alfven times on 64 and 300 on 96 cells without a controller of its shape; see EXPERIMENTS.md.
 RING = dict(
     pressure=[0.0525, 0.1074, 0.1212, 0.1593, 0.1727, 0.2243, 0.3455, 0.5569],      # at DEPTHS; only the shape counts
     toroidal=[0.0192, 0.0448, 0.1621, 0.2696, 0.4340, 0.5380, 0.5993],      # (r times field)^2 at DEPTHS[1:]; only the shape counts

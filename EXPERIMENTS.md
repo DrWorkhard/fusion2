@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## How cold can the edge of a ring be while it stays calm? 14 % for 240 times without a controller (2026-12-28)
+## How cold can the edge of a ring be while it stays calm? 14 % for 300 times without a controller (2026-12-28)
 Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1 to 5 and 8 crests
 around the axis at any speed, and the ripples in 14 layers. Then it changes all numbers of the ring together by linear programming towards a colder edge and more pressure.
 Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of tilt or oval; heat, fuel, spin and pitch are held. The edge pressure is given over the highest one.
@@ -19,7 +19,7 @@ Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of
 | No layer with pitch 1 | 27 % | 43 % | 0.25 | 120 times: tilt below 0.9 %; from time 95 on an oval grows at 0.05 to 0.36 % |
 | Calm in 2D also with a good conductor | 18 % | 42 % | 0.23 | 120 times: tilt grows at 0.02 to 2.6 %, the rest below 0.3 % |
 | The same, drawn with a slow and thin edge | 17 % | 44 % | 0.22 | calm for 120 times, then oval and triangle grow at 0.05 and 0.035; tips over at time 240 |
-| **`RING`**: one temperature on every surface | 14 % | 41 % | 0.32 | 250 times and on: tilt wavers between 0.4 and 2.1 %, oval and triangle below 0.8 %, pressure steady |
+| **`RING`**: one temperature on every surface | 14 % | 41 % | 0.32 | calm for 300 times: tilt wavers between 0.4 and 2.1 %, oval and triangle below 0.8 %, pressure steady |
 
 What makes the difference, in the order it was found:
 - **Start from a cold edge and let the pressure rise steadily inwards.** Hot rings are calm because their pressure is flat inside and falls in one step at the edge, where nothing checks it.
