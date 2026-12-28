@@ -2,8 +2,8 @@
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge; in simulation it
-holds about 40 % pressure without any controller. But it is calm only while its edge is hot, at 60 % of the highest pressure, which no real plasma would keep. With a colder
-edge fine ripples grow there. The cost of the spin and a check with a second 3D code are open. All others are recorded with the reason why they failed.
+holds about 40 % pressure for 120 Alfven times without any controller, with a pressure at its edge of 27 % of the highest. An oval still grows slowly at the end, and a plant needs a
+colder edge. The cost of the spin and a check with a second 3D code are open. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs

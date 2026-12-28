@@ -200,10 +200,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. No ripples, but a triangle and an oval still grow slowly; see EXPERIMENTS.md.
+# Found by ring_search. In 3D on 96 cells it stays calm for 100 Alfven times without a controller, then an oval grows slowly; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.1496, 0.1606, 0.1719, 0.1405, 0.1744, 0.19, 0.2314, 0.2942],      # at DEPTHS; only the shape counts
-    toroidal=[0.0232, 0.05395, 0.1057, 0.2301, 0.3755, 0.4638, 0.6701],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.601, -0.7297, -0.8603, -0.8558, -0.7466],      # at SPIN_DEPTHS
-    density=[0.928, 0.862, 1.058, 1, 1],      # at DENSITY_DEPTHS
-    middle=0.0069, field=1.0436, height=0.9680, flux=0.18148)
+    pressure=[0.0507, 0.0768, 0.0769, 0.1288, 0.1292, 0.1728, 0.2163, 0.2164],      # at DEPTHS; only the shape counts
+    toroidal=[0.0146, 0.0452, 0.1646, 0.2553, 0.4003, 0.4961, 0.5982],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.2462, -0.3537, -0.4608, -0.5492, -0.9216],      # at SPIN_DEPTHS
+    density=[1.2761, 1.2761, 1.293, 1.293, 1.293],      # at DENSITY_DEPTHS
+    middle=0.2180, field=0.9872, height=1.0090, flux=0.15253)

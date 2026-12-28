@@ -19,11 +19,11 @@ SPREAD = dict(pressure=[0.030, 0.024, 0.023, 0.022, 0.027, 0.030, 0.032, 0.032],
 CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS, close together at the edge
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
-PITCH = 0.55, 2.0                           # below 1/2 an oval grows in the core; the pitch still falls by 0.03 further in
+PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
 WAVES = 1, 2, 3, 5, 8                       # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
 MOTION = 0.3                                # over the heat; more has a price
-UNREST = 6.0                                # price of growth of a large deformation, counted from -0.02: once settled in 3D the ring is less calm than drawn
+UNREST = 6.0                                # price of growth of a large deformation, counted from -0.04: once settled in 3D the ring is less calm than drawn
 PROBE = 0.1                                 # of SPREAD, to find slopes
 
 
@@ -73,14 +73,14 @@ def score(seen, growths):
     """Held pressure less a price for a hot edge, for motion and for whatever is not calm."""
     pressure, motion, edge, excess = seen[0], seen[1], seen[2], seen[3:]
     pitch, rippling = excess[:2 * len(DEPTHS)], excess[2 * len(DEPTHS):]
-    return (0.6 * pressure - 2 * edge - 0.4 * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - np.maximum(rippling - 0.02, 0).sum()
-            - UNREST * np.maximum(np.asarray(growths) + 0.02, 0).sum())
+    return (0.6 * pressure - 5 * edge - 0.4 * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - np.maximum(rippling - 0.02, 0).sum()
+            - UNREST * np.maximum(np.asarray(growths) + 0.04, 0).sum())
 
 
 def _find(task):
     numbers, n, near, gas = task
-    # what neither turns nor grows sits outside the ring
-    return [(n, gas, *found) for found in modes(balance(unpack(numbers)), n, near, gas) if abs(found[0].imag) > 0.04 or found[0].real > 0.003]
+    # what does not turn is a stream along the axis, in the outermost layer of the ring; it is gone once the ring has settled in 3D
+    return [(n, gas, *found) for found in modes(balance(unpack(numbers)), n, near, gas) if abs(found[0].imag) > 0.06]
 
 
 def deformations(pool, ring, waves=WAVES):
@@ -131,10 +131,10 @@ def improve(pool, ring, rounds, step=0.4, verbose=False):
         limits = np.concatenate([seen[3:], [d[2].real for d in found]])
         count, pitches = len(limits), 2 * len(DEPTHS)
         price = np.concatenate([np.full(pitches, 0.5), np.full(count - pitches - len(found), 1.0), np.full(len(found), UNREST)])
-        gain = -0.6 * slopes[0] + 2 * slopes[2] + (0.4 * slopes[1] if seen[1] > MOTION - 0.01 else 0)
+        gain = -0.6 * slopes[0] + 5 * slopes[2] + (0.4 * slopes[1] if seen[1] > MOTION - 0.01 else 0)
         tries = []
         for reach in step * np.array([0.35, 0.7, 1.4, 2.5]):
-            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits - np.where(np.arange(count) < count - len(found), 0, 0.02),
+            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits - np.where(np.arange(count) < count - len(found), 0, 0.04),
                              bounds=[(-reach, reach) if ok else (0, 0) for ok in free] + [(0, None)] * count)
             tries.append(pack(unpack(numbers + spread * answer.x[:size])))
         looks = pool.map(_overview, tries, 1)
