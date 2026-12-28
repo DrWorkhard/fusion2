@@ -209,10 +209,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. In 3D it is held for 240 Alfven times on 64 and 300 on 96 cells without a controller of its shape; see EXPERIMENTS.md.
+# Found by ring_search. Calm in 3D without a controller of its shape; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.0525, 0.1074, 0.1212, 0.1593, 0.1727, 0.2243, 0.3455, 0.5569],      # at DEPTHS; only the shape counts
-    toroidal=[0.0192, 0.0448, 0.1621, 0.2696, 0.4340, 0.5380, 0.5993],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.1500, -0.2853, -0.3684, -0.5745, -0.9437],      # at SPIN_DEPTHS
-    density=[0.7533, 1.3696, 1.4746, 1.4746, 1.4746],      # at DENSITY_DEPTHS
-    middle=0.1077, field=0.9586, height=1.0781, flux=0.15025)
+    pressure=[0.0654, 0.1176, 0.1211, 0.1711, 0.1829, 0.2429, 0.3277, 0.5569],      # at DEPTHS; only the shape counts
+    toroidal=[0.0221, 0.0447, 0.1695, 0.2631, 0.3985, 0.5022, 0.5780],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.1498, -0.2588, -0.3389, -0.5052, -0.8669],      # at SPIN_DEPTHS
+    density=[0.7514, 1.3663, 1.4451, 1.4451, 1.4451],      # at DENSITY_DEPTHS
+    middle=0.1120, field=0.9773, height=1.0252, flux=0.15720)

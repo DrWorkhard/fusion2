@@ -22,15 +22,16 @@ RESERVE = 0.05                              # growth allowed when steeper
 PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
 WAVES = 1, 2, 3, 4, 5, 6, 8                  # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
-MOTION = 0.2                                # over the heat; more has a price
+MOTION = 0.15                               # over the heat; more has a price
+PUSH = 3.0                                  # that price
 EDGE_SPIN, EDGE_DENSITY = -0.15, 0.55         # the edge rubs on the exhaust and loses plasma to it; this is what the 3D simulation settles to
 CELLS = 56                                  # across the ring; with 48 the waves of a good conductor are too coarse
-COLD = 0.15                                 # pressure at the edge, over the highest, that is low enough for now
+COLD = 0.2                                  # pressure at the edge, over the highest, that is low enough for now
 EDGE = 12.0                                 # price of more
 RIPPLES = 4.0                               # price of growth of the finest ripples, for each layer
-UNREST = 6.0                                # price of growth of a large deformation, counted from -RESERVED: once settled in 3D the ring is less calm than drawn
-RESERVED = 0.04
-STILL = 0.015                               # closer to zero, growth and turning, lies a crowd that neither grows nor turns
+UNREST = 6.0                                # price of growth of a large deformation beyond SLOW; rings that grow at 0.01 here wobble by a few percent in Athena++
+SLOW = 0.0
+STILL = 0.06, 0.06                          # crests that move past the wall more slowly than the first grow at up to the second, whatever is changed; in 3D they stop at 2 %
 PROBE = 0.1                                 # of SPREAD, to find slopes
 
 
@@ -82,13 +83,17 @@ def score(seen, growths):
     """Held pressure less a price for a hot edge, for motion and for whatever is not calm."""
     pressure, motion, edge, excess = seen[0], seen[1], seen[2], seen[3:]
     pitch, rippling = excess[:2 * len(DEPTHS)], excess[2 * len(DEPTHS):]
-    return (0.6 * pressure - EDGE * max(0, edge - COLD) - 0.4 * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - RIPPLES * np.maximum(rippling - 0.02, 0).sum()
-            - UNREST * np.maximum(np.asarray(growths) + RESERVED, 0).sum())
+    return (0.6 * pressure - EDGE * max(0, edge - COLD) - PUSH * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - RIPPLES * np.maximum(rippling - 0.02, 0).sum()
+            - UNREST * np.maximum(np.asarray(growths) - SLOW, 0).sum())
+
+
+def counts(n, growth):
+    return abs(growth.imag) / n > STILL[0] or growth.real > STILL[1]
 
 
 def _find(task):
     numbers, n, near, gas, *floor = task
-    return [(n, gas, *found) for found in modes(balance(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if abs(found[0]) > STILL]
+    return [(n, gas, *found) for found in modes(balance(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if counts(n, found[0])]
 
 
 def deformations(pool, ring, waves=WAVES):
@@ -132,7 +137,7 @@ def _slopes(task):
 def _again(task):
     numbers, n, gas, turning = task
     table = balance(unpack(numbers), CELLS)
-    return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4) if abs(w) > STILL), default=-0.06)
+    return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4) if counts(n, w)), default=-0.06)
 
 
 def improve(pool, ring, rounds, step=0.4, verbose=False):
@@ -153,10 +158,10 @@ def improve(pool, ring, rounds, step=0.4, verbose=False):
         limits = np.concatenate([seen[3:], [d[2].real for d in found]])
         count, pitches = len(limits), 2 * len(DEPTHS)
         price = np.concatenate([np.full(pitches, 0.5), np.full(count - pitches - len(found), RIPPLES), np.full(len(found), UNREST)])
-        gain = -0.6 * slopes[0] + (EDGE * slopes[2] if seen[2] > COLD - 0.003 else 0) + (0.4 * slopes[1] if seen[1] > MOTION - 0.01 else 0)
+        gain = -0.6 * slopes[0] + (EDGE * slopes[2] if seen[2] > COLD - 0.003 else 0) + (PUSH * slopes[1] if seen[1] > MOTION - 0.01 else 0)
         tries = []
         for reach in step * np.array([0.35, 0.7, 1.4, 2.5]):
-            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits - np.where(np.arange(count) < count - len(found), 0, RESERVED),
+            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits - np.where(np.arange(count) < count - len(found), 0, -SLOW),
                              bounds=[(-reach, reach) if ok else (0, 0) for ok in free] + [(0, None)] * count)
             tries.append(pack(unpack(numbers + spread * answer.x[:size])))
         looks = pool.map(_overview, tries, 1)
