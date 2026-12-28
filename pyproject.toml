@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-fast = ["mkl==2026.1.0"]
+fast = ["mkl==2026.3.0"]
 test = ["pytest"]
 
 [tool.setuptools]

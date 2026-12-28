@@ -19,7 +19,7 @@ STEP = 0.05
 STIFF = 0.2         # depth of the outer layer that turns like a solid body
 POLOIDAL = 1.05     # share of the starting flux that is held
 SHELLS = np.linspace(0, 1, 21)   # depths at which spin and flow are held
-SPIN_GAIN = 0.1     # share of the missing spin that is given back at once, four times per Alfven time
+SPIN_GAIN = 0.8     # share of the missing spin that is given back at once, four times per Alfven time; with 0.1 the edge drags, the push grows and overshoots
 PITCH_RATE = 0.1    # largest relative change per Alfven time that the drive of the pitch makes
 DEPTHS = (0, 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1)   # from the edge of the closed surfaces to their centre
 PRESSURE = (0.5, 0.8, 0.8, 0.8, 0.8, 0.95, 1.1, 1.25, 1.4, 1.5, 1.55, 1.55)   # held there, relative; density is even
@@ -65,17 +65,27 @@ class SteadyRing(SpinningRing):
             self._drive_poloidal(self.held["flux"])
             self._drive_pitch()
 
+    def _shells(self, f, weight=1.0):
+        """Mean over the closed surfaces near each of the SHELLS; f on (r, z)."""
+        depth = self._depth()
+        near = np.maximum(1 - abs(depth[..., None] - SHELLS) / SHELLS[1], 0) * ((depth > 0.02) * (self.edges_r[:-1, None] + self.box.h / 2) * weight)[..., None]
+        return (near * f[..., None]).sum((0, 1)) / np.maximum(near.sum((0, 1)), 1e-9)
+
     def _hold_profiles(self):
-        """Fuel and heat, or drain, every closed surface towards its share of the mass and heat inside."""
+        """Fuel and heat, or drain, every closed surface as a whole towards its share of the mass and heat inside.
+
+        Not cell by cell: in a spinning ring the pressure grows outwards along each surface, and evening that out stirs the plasma.
+        """
         depth, h = self._depth(), self.box.h
         inside = np.clip((depth - 0.02) / 0.06, 0, 1)
         volume = inside * 2 * np.pi * (self.edges_r[:-1, None] + h / 2) * h ** 2
         p = np.maximum(pressure(self.u, self.b) - FLOOR, 0)
-        fuel = self.held["mass"] / volume.sum() / np.maximum(self._columns(self.u[0]), 1e-3)
-        fuel = self._on_cells(np.clip(fuel - 1, -0.2, 0.2) / 4 * inside)
-        wanted = np.interp(depth, self.depths, self.profile)
-        wanted *= self.held["heat"] / (wanted * volume).sum()
-        heat = self._on_cells(np.clip(wanted / np.maximum(self._columns(p), 1e-4) - 1, -0.3, 0.5) / 4 * inside)
+        fuel = self.held["mass"] / volume.sum() / np.maximum(self._shells(self._columns(self.u[0])), 1e-3)
+        fuel = self._on_cells(np.interp(depth, SHELLS, np.clip(fuel - 1, -0.2, 0.2) * (SHELLS > 0.08)) / 4 * inside)      # the edge may thin out
+        wanted = np.interp(SHELLS, self.depths, self.profile)
+        wanted *= self.held["heat"] / (np.interp(depth, SHELLS, wanted) * volume).sum()
+        heat = np.clip(wanted / np.maximum(self._shells(self._columns(p)), 1e-4) - 1, -0.3, 0.5)
+        heat = self._on_cells(np.interp(depth, SHELLS, heat) / 2 * inside)
         self.u = self.u.copy()
         self._change(self.u[1:4] * fuel, self.u[0] * fuel)
         self.u[4] += (1.5 * p * heat).astype(self.u.dtype)
@@ -105,7 +115,7 @@ class SteadyRing(SpinningRing):
 
         def missing(wanted, got, weight):
             share = (on * got[..., None]).sum((0, 1)) / np.maximum((on * weight[..., None]).sum((0, 1)), 1e-9)
-            return np.convolve(np.pad(wanted - share, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+            return np.convolve(np.pad((wanted - share) * (SHELLS > 0.12), 1, mode="edge"), [0.25, 0.5, 0.25], "valid")       # the edge rubs on the exhaust and may lag
 
         def outward(v):
             return self._columns(v[0] * self.cos + v[1] * self.sin)
@@ -113,7 +123,7 @@ class SteadyRing(SpinningRing):
         spin = missing(self.wanted_spin(SHELLS)[0], self._columns(self.cos * self.u[2] - self.sin * self.u[1]) * r, mass * r ** 2)
         flow = missing(0, outward(self.u[1:3]) * field_r + self._columns(self.u[3]) * field_z, mass * (field_r ** 2 + field_z ** 2))
         now = np.stack([spin, flow])
-        self.torque = self.torque + SPIN_GAIN / 20 * now
+        self.torque = self.torque + SPIN_GAIN / 160 * now
         turn, along = [self._on_cells(np.interp(depth, SHELLS, push) * np.clip((depth - 0.03) / 0.05, 0, 1)) for push in SPIN_GAIN * now + self.torque]
         x, y, _ = self.box.cells
         self.u = self.u.copy()

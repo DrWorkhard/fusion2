@@ -200,10 +200,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. In 3D on 96 cells it stays calm for 100 Alfven times without a controller, then an oval grows slowly; see EXPERIMENTS.md.
+# Found by ring_search. In 3D on 96 cells it stays calm for 120 Alfven times without a controller; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.0507, 0.0768, 0.0769, 0.1288, 0.1292, 0.1728, 0.2163, 0.2164],      # at DEPTHS; only the shape counts
-    toroidal=[0.0146, 0.0452, 0.1646, 0.2553, 0.4003, 0.4961, 0.5982],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.2462, -0.3537, -0.4608, -0.5492, -0.9216],      # at SPIN_DEPTHS
-    density=[1.2761, 1.2761, 1.293, 1.293, 1.293],      # at DENSITY_DEPTHS
-    middle=0.2180, field=0.9872, height=1.0090, flux=0.15253)
+    pressure=[0.0252, 0.0728, 0.0852, 0.1175, 0.1343, 0.1712, 0.2115, 0.2425],      # at DEPTHS; only the shape counts
+    toroidal=[0.0187, 0.0495, 0.1583, 0.2653, 0.3954, 0.5034, 0.5893],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.1500, -0.3299, -0.4365, -0.5340, -0.8970],      # at SPIN_DEPTHS
+    density=[0.7370, 1.3401, 1.3401, 1.3401, 1.3401],      # at DENSITY_DEPTHS
+    middle=0.1132, field=0.9989, height=0.9997, flux=0.15485)

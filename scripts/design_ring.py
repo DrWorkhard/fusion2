@@ -15,7 +15,7 @@ import numpy as np
 from hamming.designed_ring import DesignedRing
 from hamming.fluid3d import cell_field
 from hamming.ring_design import RING, balance
-from hamming.ring_search import CHECKED, DEPTHS, improve, overview, score
+from hamming.ring_search import CHECKED, DEPTHS, distinct, improve, overview, score
 from hamming.ring_search import deformations as all_deformations
 
 WHOLE = {1: "tilt", 2: "oval", 3: "triangle", 4: "square"}
@@ -97,7 +97,7 @@ def main():
     with Pool(args.cores) as pool:
         if args.what == "judge":
             seen, found = overview(ring, balance(ring)), all_deformations(pool, ring)
-            return report(score(seen, [d[2].real for d in found]), seen, found)
+            return report(score(seen, [d[2].real for d in distinct(found)]), seen, found)
         for better, *findings in improve(pool, ring, args.rounds, args.step, args.verbose):
             report(*findings)
             if args.ring:

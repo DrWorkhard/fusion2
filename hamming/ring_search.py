@@ -20,10 +20,17 @@ CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS,
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
 PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
-WAVES = 1, 2, 3, 5, 8                       # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
+WAVES = 1, 2, 3, 4, 5, 8                     # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
 MOTION = 0.3                                # over the heat; more has a price
-UNREST = 6.0                                # price of growth of a large deformation, counted from -0.04: once settled in 3D the ring is less calm than drawn
+EDGE_SPIN, EDGE_DENSITY = -0.15, 0.55         # the edge rubs on the exhaust and loses plasma to it; this is what the 3D simulation settles to
+CELLS = 56                                  # across the ring; with 48 the waves of a good conductor are too coarse
+COLD = 0.15                                 # pressure at the edge, over the highest, that is low enough for now
+EDGE = 12.0                                 # price of more
+RIPPLES = 4.0                               # price of growth of the finest ripples, for each layer
+UNREST = 6.0                                # price of growth of a large deformation, counted from -RESERVED: once settled in 3D the ring is less calm than drawn
+RESERVED = 0.04
+STILL = 0.06                                # what turns more slowly does not count, see _find
 PROBE = 0.1                                 # of SPREAD, to find slopes
 
 
@@ -37,6 +44,8 @@ def unpack(numbers):
     ring["toroidal"] = np.maximum.accumulate(np.maximum(ring["toroidal"], 1e-3)).tolist()
     ring["height"] = float(np.clip(ring["height"], 0.7, 1.2))
     ring["density"] = np.maximum.accumulate(np.clip(ring["density"], 0.06, 4)).tolist()            # nor a dense mantle around a thin core
+    ring["spin"][0] = max(ring["spin"][0], EDGE_SPIN)
+    ring["density"][0] = EDGE_DENSITY * ring["density"][1]
     return ring
 
 
@@ -62,7 +71,7 @@ def overview(ring, table):
 
 def _overview(numbers):
     ring = unpack(numbers)
-    table = balance(ring)
+    table = balance(ring, CELLS)
     try:
         return None if table is None else overview(ring, table)
     except (IndexError, ValueError):       # no closed surfaces near the edge
@@ -73,35 +82,48 @@ def score(seen, growths):
     """Held pressure less a price for a hot edge, for motion and for whatever is not calm."""
     pressure, motion, edge, excess = seen[0], seen[1], seen[2], seen[3:]
     pitch, rippling = excess[:2 * len(DEPTHS)], excess[2 * len(DEPTHS):]
-    return (0.6 * pressure - 5 * edge - 0.4 * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - np.maximum(rippling - 0.02, 0).sum()
-            - UNREST * np.maximum(np.asarray(growths) + 0.04, 0).sum())
+    return (0.6 * pressure - EDGE * max(0, edge - COLD) - 0.4 * max(0, motion - MOTION) - 0.5 * np.maximum(pitch, 0).sum() - RIPPLES * np.maximum(rippling - 0.02, 0).sum()
+            - UNREST * np.maximum(np.asarray(growths) + RESERVED, 0).sum())
 
 
 def _find(task):
-    numbers, n, near, gas = task
+    numbers, n, near, gas, *floor = task
     # what does not turn is a stream along the axis, in the outermost layer of the ring; it is gone once the ring has settled in 3D
-    return [(n, gas, *found) for found in modes(balance(unpack(numbers)), n, near, gas) if abs(found[0].imag) > 0.06]
+    return [(n, gas, *found) for found in modes(balance(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if abs(found[0].imag) > STILL]
 
 
 def deformations(pool, ring, waves=WAVES):
     """Every one that grows or nearly does, fastest first: waves around the axis, gas, growth + i turning, state."""
-    table, numbers, kept = balance(ring), pack(ring), []
+    table, numbers, kept = balance(ring, CELLS), pack(ring), []
     for found in pool.imap(_find, [(numbers, n, near, gas) for n in waves for near in places(table, n) for gas in (GASES if n == 1 else [""])]):
         for new in found:
             if not any(new[:2] == old[:2] and abs(new[2] - old[2]) < 0.004 for old in kept):
                 kept.append(new)
-    return sorted(kept, key=lambda d: -d[2].real)[:16]
+    return sorted(kept, key=lambda d: -d[2].real)[:26]        # calm ones too: a small change can wake them
+
+
+def with_sleeping(pool, numbers, found, woken):
+    """Adds deformations that die out fast here, but grew after an earlier try: near the turning at which that try woke them."""
+    for new in pool.imap(_find, [(numbers, n, 0.05 + 1j * turning, gas, -0.8) for n, gas, turning in woken]):
+        close = [d for d in new if not any(d[:2] == e[:2] and abs(d[2] - e[2]) < 0.004 for e in found)]
+        found = found + sorted(close, key=lambda d: -d[2].real)[:3]
+    return found
+
+
+def distinct(found):
+    """Without those that turn about as fast as a faster growing one with as many crests; these are looked for together."""
+    return [d for i, d in enumerate(found) if not any(d[:2] == e[:2] and abs(d[2].imag - e[2].imag) < 0.35 for e in found[:i])]
 
 
 def _mirror(task):
     numbers, n, gas, value, state = task
-    return mirror(balance(unpack(numbers)), n, gas, value, state)
+    return mirror(balance(unpack(numbers), CELLS), n, gas, value, state)
 
 
 def _slopes(task):
     """The overview and the growths, to first order, for changed numbers."""
     numbers, found, rows = task
-    seen, table = _overview(numbers), balance(unpack(numbers), rows=rows)
+    seen, table = _overview(numbers), balance(unpack(numbers), CELLS, rows)
     if seen is None or table is None:
         return None
     changed = {key: matrix(table, key[0], *GASES[key[1]]) for key in {d[:2] for d, _ in found}}
@@ -110,35 +132,36 @@ def _slopes(task):
 
 def _again(task):
     numbers, n, gas, turning = task
-    table = balance(unpack(numbers))
-    return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4)), default=-0.06)
+    table = balance(unpack(numbers), CELLS)
+    return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4) if abs(w.imag) > STILL), default=-0.06)
 
 
 def improve(pool, ring, rounds, step=0.4, verbose=False):
     """Yields (ring, score, overview, deformations) after each round."""
     numbers, spread = pack(unpack(pack(ring))), pack(SPREAD)
     seen, found = _overview(numbers), deformations(pool, unpack(numbers))
-    best, slopes, size = score(seen, [d[2].real for d in found]), None, len(numbers)
+    best, slopes, size = score(seen, [d[2].real for d in distinct(found)]), None, len(numbers)
+    woken = []
     yield unpack(numbers), best, seen, found
     for _ in range(rounds):
         if slopes is None:
             pairs = list(zip(found, pool.map(_mirror, [(numbers, *d) for d in found], 1)))
-            rows = len(balance(unpack(numbers))["z"])        # the same grid for all, so that their matrices compare
+            rows = len(balance(unpack(numbers), CELLS)["z"])        # the same grid for all, so that their matrices compare
             probed = pool.map(_slopes, [(x, pairs, rows) for x in (numbers, *(numbers + PROBE * spread * np.identity(size)))], 1)
             free = np.array([p is not None for p in probed[1:]])
             slopes = np.array([(p - probed[0]) / PROBE if p is not None else 0 * probed[0] for p in probed[1:]]).T
         # change every number by x; the excess of each limit may be bought at the price that `score` has for it
         limits = np.concatenate([seen[3:], [d[2].real for d in found]])
         count, pitches = len(limits), 2 * len(DEPTHS)
-        price = np.concatenate([np.full(pitches, 0.5), np.full(count - pitches - len(found), 1.0), np.full(len(found), UNREST)])
-        gain = -0.6 * slopes[0] + 5 * slopes[2] + (0.4 * slopes[1] if seen[1] > MOTION - 0.01 else 0)
+        price = np.concatenate([np.full(pitches, 0.5), np.full(count - pitches - len(found), RIPPLES), np.full(len(found), UNREST)])
+        gain = -0.6 * slopes[0] + (EDGE * slopes[2] if seen[2] > COLD - 0.003 else 0) + (0.4 * slopes[1] if seen[1] > MOTION - 0.01 else 0)
         tries = []
         for reach in step * np.array([0.35, 0.7, 1.4, 2.5]):
-            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits - np.where(np.arange(count) < count - len(found), 0, 0.04),
+            answer = linprog(np.concatenate([gain, price]), A_ub=np.hstack([slopes[3:], -np.identity(count)]), b_ub=-0.01 - limits - np.where(np.arange(count) < count - len(found), 0, RESERVED),
                              bounds=[(-reach, reach) if ok else (0, 0) for ok in free] + [(0, None)] * count)
             tries.append(pack(unpack(numbers + spread * answer.x[:size])))
         looks = pool.map(_overview, tries, 1)
-        tracked = [d for i, d in enumerate(found) if not any(d[:2] == e[:2] and abs(d[2].imag - e[2].imag) < 0.35 for e in found[:i])]
+        tracked = distinct(found)
         growths = np.reshape(pool.map(_again, [(x, n, gas, w.imag) for x in tries for n, gas, w, _ in tracked], 1), (len(tries), -1))
         scores = [-9 if look is None else score(look, g) for look, g in zip(looks, growths)]
         if verbose:
@@ -149,12 +172,18 @@ def improve(pool, ring, rounds, step=0.4, verbose=False):
         better = False
         if scores[i] > best + 1e-3:
             again = deformations(pool, unpack(tries[i]))
-            full = score(looks[i], [d[2].real for d in again])
+            full = score(looks[i], [d[2].real for d in distinct(again)])
             better = full > best + 1e-3
+            if verbose:
+                print(f"  full check {full:.3f}  " + "  ".join(f"{n}{gas[:2]} {w.real:.3f}/{w.imag:.2f}" for n, gas, w, _ in distinct(again)[:9]), flush=True)
         if better:
-            numbers, seen, found, best, slopes, step = tries[i], looks[i], again, full, None, min(step * (0.6, 1, 1.5, 2)[i], 1.5)
+            numbers, seen, found, best, slopes, step = tries[i], looks[i], with_sleeping(pool, tries[i], again, woken), full, None, min(step * (0.6, 1, 1.5, 2)[i], 1.5)
         else:
-            step *= 0.3
+            new = [d[:2] + (d[2].imag,) for d in distinct(again) if d[2].real > 0] if scores[i] > best + 1e-3 else []
+            new = [w for w in new if not any(w[:2] == d[:2] and abs(w[2] - d[2].imag) < 0.15 for d in distinct(found))]
+            if new:
+                woken, found, slopes = woken + new, with_sleeping(pool, numbers, found, new), None
+            step *= 0.6 if new else 0.3
         yield unpack(numbers), best, seen, found
         if step < 0.015:
             return

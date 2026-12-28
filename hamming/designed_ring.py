@@ -4,11 +4,11 @@ from scipy.ndimage import binary_dilation
 from scipy.interpolate import RegularGridInterpolator
 
 from hamming import ring_design
-from hamming.fluid3d import cell_field, conserved
+from hamming.fluid3d import cell_field, conserved, pressure
 from hamming.ring_design import WALL
 from hamming.ring_growth import SHELL
 from hamming.spinning_ring import FLOOR
-from hamming.steady_ring import STEADY, SteadyRing
+from hamming.steady_ring import SHELLS, STEADY, SteadyRing
 
 
 class DesignedRing(SteadyRing):
@@ -54,9 +54,7 @@ class DesignedRing(SteadyRing):
         self.b0 = abs(cell_field(self.b)[2][self.room & (box.to_wall < 0.15) & (abs(up) < 0.2)].mean())
 
         depth, volume = table["depth"], table["volume"]
-        self.depths = np.array([0, 0.05, *np.arange(0.1, 1.01, 0.1)])
-        near = [np.maximum(1 - abs(depth - d) / 0.05, 0) * volume * (depth > 1e-3) for d in self.depths]
-        self.profile = [np.average(table["pressure"], weights=w) for w in near]
+        self.depths, self.profile = SHELLS, self._shells(self._columns(np.maximum(pressure(self.u, self.b) - FLOOR, 0)))
         inside = np.clip((depth - 0.02) / 0.06, 0, 1) * volume
         self.held = dict(mass=(inside * table["density"]).sum(), heat=(inside * table["pressure"]).sum(), flux=self._poloidal_flux().min())
         self.pitch_at_start = self.pitch()

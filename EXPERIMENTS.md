@@ -4,10 +4,10 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## How cold can the edge of a ring be while it stays calm? 27 % for 95 times without a controller, then an oval grows slowly (2026-12-28)
-Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1, 2, 3, 5 and 8 crests
+## How cold can the edge of a ring be while it stays calm? 17 % for 120 times without a controller (2026-12-28)
+Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1 to 5 and 8 crests
 around the axis at any speed, and the ripples in 14 layers. Then it changes all numbers of the ring together by linear programming towards a colder edge and more pressure.
-Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller. The edge pressure is given over the highest one.
+Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of tilt or oval; heat, fuel, spin and pitch are held. The edge pressure is given over the highest one.
 
 | Ring | Edge | Coil | Motion / heat | In 3D |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,9 @@ Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller. T
 | Edge spins faster than core | 10 % | 54 % | | tilts at 0.35, over after 20 times |
 | Spin rises inwards | 17 % | 45 % | 0.32 | tilts by 50 % until time 41 |
 | The same, with a metal shell | 14 % | 40 % | 0.28 | calm until time 61, then tilts at 0.09 to 16 % at time 96; on 64 cells calm for 95 times |
-| **`RING`**: no layer with pitch 1 | 27 % | 43 % | 0.25 | 120 times: tilt 0.2 to 0.8 %, triangle below 0.1 %; from time 95 on an oval grows at 0.05 to 0.36 % |
+| No layer with pitch 1 | 27 % | 43 % | 0.25 | 120 times: tilt below 0.9 %; from time 95 on an oval grows at 0.05 to 0.36 % |
+| Calm in 2D also with a good conductor | 18 % | 42 % | 0.23 | 120 times: tilt grows at 0.02 to 2.6 %, the rest below 0.3 % |
+| **`RING`**: the same, drawn with a slow and thin edge | 17 % | 44 % | 0.22 | 120 times: tilt falls from 0.6 to 0.2 %, then all creep up at 0.02 and stay below 0.35 % |
 
 What makes the difference, in the order it was found:
 - **Start from a cold edge and let the pressure rise steadily inwards.** Hot rings are calm because their pressure is flat inside and falls in one step at the edge, where nothing checks it.
@@ -27,14 +29,17 @@ What makes the difference, in the order it was found:
   of that distance it does harm.
 - **No layer where every field line closes after one turn (pitch 1).** The rest of the tilt turns with that layer: 0.31 in 3D, 0.29 to 0.34 in 2D, where the layer spins at 0.3. Changes of
   height, gap, pressure or spin leave it at 0.03 to 0.06. A dense mantle around a thin core would stop it too, but density evens out inwards, so it is not allowed.
-- **What is left:** the settled `RING` has an oval at 0.03 and a triangle at 0.09 in 2D that the drawn one has not. Its pitch became flat at 2/3. The search needs reserve there.
-  A run on a second grid is missing, and the edge has to become colder.
+- **The waves inside are ideal: a better conductor speeds them up.** At a third of the resistance and viscosity 0.04 becomes 0.10. Rings found with a resistance of 5e-5 were calm
+  only thanks to it. The search now uses 2e-5 and a viscosity of 5e-5 on 56 cells. A plant conducts better still.
+- **Draw the edge as it will be.** It rubs on the exhaust: spin falls to -0.15 and density to a half. Drawn otherwise, a tilt wakes at 0.02 in 3D, and in 2D as soon as the settled
+  profiles are put in. Putting single settled profiles into the drawn ring shows which one does it.
+- **What is left:** in the outermost sixth ripples too fine for the 3D grid grow at up to 0.18 in theory, driven by the steep rise of the spin there. A wave with 4 crests grows at 0.04
+  in 2D. A longer run and one on a second grid are missing.
 
 Also learnt:
 - **The same pitch everywhere is bad:** at 0.65 to 0.75 waves with 2 and 3 crests grow at 0.13 to 0.24. So is a steep change: pitch 0.95 to 0.56 or 0.64 to 1.06 gives 30 to 33 % coil and
   0.2 to 0.5 with 3 to 8 crests.
-- **A better conductor slows the tilt and speeds up the waves inside.** At 96 cells the tilt falls from 0.09 to 0.054 to 0.02 with a resistance of 2e-4, 5e-5 and 1e-5; an oval in the
-  middle rises from below 0 to 0.06 to 0.09. The search uses 5e-5.
+- A better conductor slows the tilt: from 0.09 to 0.054 to 0.02 with a resistance of 2e-4, 5e-5 and 1e-5.
 - **A ring that has settled in 3D is less calm than the one that was drawn.** Growth differs by up to 0.09.
 - With a pitch below 1/2 an oval grows in the core.
 - **Different drift of ions and electrons does not save a cold edge at plant size** (150 ion skin depths). It calms ripples with more than about 18 waves in an edge that spins like a
@@ -59,6 +64,10 @@ Also learnt:
 - With a perfectly conducting plasma outside, resistance makes the ring tilt slowly. The plasma there is cold and conducts badly.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
+- The 3D simulation heated cell by cell. In a spinning ring the pressure grows outwards along each surface; evening that out bent the profile and woke a triangle at 0.04. It now
+  heats whole surfaces. A weak control of the spin winds up at the edge and overshoots next to it.
+- Growth at the same turning per crest with 1, 2, 3 crests is one lump turning with a layer, here where the pitch is flat at 3/4. 4 crests had not been checked.
+- A deformation can sleep far below zero and wake within one step of the search. It now remembers those.
 - **Setting the spin at every point** breeds round stripes two or three cells wide at 96 cells, which drive tilt and oval and cost a seventh of the pressure.
   All runs of the next entry had this error. Each closed surface is now pushed as a whole.
 - **Holding only the spin** lets the plasma stream along the field lines, at up to half the speed of the spin, with 34 instead of 27 % motion. Collisions stop this in a real plasma.
