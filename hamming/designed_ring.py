@@ -55,6 +55,7 @@ class DesignedRing(SteadyRing):
 
         depth, volume = table["depth"], table["volume"]
         self.depths, self.profile = SHELLS, self._shells(self._columns(np.maximum(pressure(self.u, self.b) - FLOOR, 0)))
+        self.thickness = self._shells(self._columns(self.u[0]))
         inside = np.clip((depth - 0.02) / 0.06, 0, 1) * volume
         self.held = dict(mass=(inside * table["density"]).sum(), heat=(inside * table["pressure"]).sum(), flux=self._poloidal_flux().min())
         self.pitch_at_start = self.pitch()

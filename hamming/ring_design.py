@@ -1,7 +1,8 @@
 """Spinning rings drawn on (r, z) in a tenth of a second: force balance with free profiles of pressure, toroidal field and spin.
 
 A ring is a dictionary, see RING. Profiles are given over the depth s, 0 at the edge of the closed surfaces and 1 at their centre.
-Lengths are in plasma radii, the can has the radius WALL, density is even. On every surface p = P(s) + density * spin(s)^2 r^2 / 2.
+Lengths are in plasma radii, the can has the radius WALL. Electrons carry heat along the field at once, so that every surface has one temperature T(s).
+The spin then presses the plasma outwards on it: pressure and density grow like exp(spin(s)^2 (r^2 - MIDDLE^2) / 2 T(s)).
 """
 import numpy as np
 import scipy.sparse as sp
@@ -19,6 +20,7 @@ LID = np.array([0, 0.007, 0.027, 0.062, 0.110, 0.171, 0.247])        # and on th
 S = np.linspace(0, 1, 41)
 SMOOTH = 3         # steps of S over which profiles are averaged; the 3D simulation does not keep finer structure
 DENSITY = 0.79
+MIDDLE = 0.7       # radius for which the profiles of pressure and density are given
 FLOOR = 2e-3       # pressure of the empty space
 HALO = 0.02        # flux over which the plasma on open lines thins out
 
@@ -110,7 +112,12 @@ def balance(ring, cells=48, rows=None, iterations=100):
         s = flux / lowest
         return near, np.where(s > 0, s * near, s)
 
-    def currents(flux):
+    def swell(s, r, size):
+        return np.exp(np.minimum(np.interp(s, S, push / pressure) / size * (r ** 2 - MIDDLE ** 2), 3))
+
+    lean = slope["push"] - push * slope["pressure"] / pressure
+
+    def currents(flux, size):
         """Mean over 16 points in each cell: the plasma ends within one cell, and the ring is sensitive to where."""
         deepest, scaled, rest = -flux.min(), 0, 0
         across, along = np.gradient(flux)
@@ -119,9 +126,10 @@ def balance(ring, cells=48, rows=None, iterations=100):
                 r = R + i * can.h
                 near, s = layers(flux + i * across + j * along, flux.min(), r)
                 inside, s, halo = s > 0, np.clip(s, 0, 1), np.exp(np.clip(s * deepest / HALO, -30, 0))
-                scaled = scaled + np.where(inside, r ** 2 * np.interp(s, S, slope["pressure"]) / deepest + np.interp(s, S, slope["squared"]) / 2 / deepest,
+                swollen = swell(s, r, size)
+                scaled = scaled + np.where(inside, r ** 2 * swollen * np.interp(s, S, slope["pressure"]) / deepest + np.interp(s, S, slope["squared"]) / 2 / deepest,
                                            r ** 2 * pressure[0] / HALO * halo * near) / 16
-                rest = rest + inside * r ** 4 * np.interp(s, S, slope["push"]) / deepest / 16
+                rest = rest + inside * r ** 2 * (r ** 2 - MIDDLE ** 2) * swollen * np.interp(s, S, lean) / deepest / 16
         return scaled, rest
 
     def size_for(rest, scaled):
@@ -135,8 +143,9 @@ def balance(ring, cells=48, rows=None, iterations=100):
 
     z = np.broadcast_to(can.z, R.shape)
     flux = -0.17 * (R / 0.72) ** 2 * np.exp(1 - (R / 0.72) ** 2) * np.cos(np.pi * np.clip(z / 1.2, -0.5, 0.5)) + can.vacuum * (R > 0.9)
+    size = np.inf
     for _ in range(iterations):
-        scaled, rest = map(can.solve, currents(flux))
+        scaled, rest = map(can.solve, currents(flux, size))
         rest = rest + can.vacuum
         size = size_for(rest, scaled)
         change = rest + size * scaled
@@ -155,8 +164,8 @@ def balance(ring, cells=48, rows=None, iterations=100):
     radial, axial = can.field(flux)
     return dict(h=can.h, hz=can.hz, r=can.r, z=can.z, top=can.top, volume=can.volume, side=can.side, lid=can.lid, flux=flux, depth=s, radial=radial, axial=axial,
                 toroidal=np.sqrt(np.maximum(size * np.interp(s, S, squared), 0)) / R * inside,
-                pressure=size * np.interp(s, S, pressure) * halo + np.interp(s, S, push) * R ** 2 + FLOOR,
-                density=np.interp(s, S, density) * halo, speed=np.interp(s, S, spin) * inside * R)
+                pressure=size * np.interp(s, S, pressure) * halo * swell(s, R, size) + FLOOR,
+                density=np.interp(s, S, density) * halo * swell(s, R, size), speed=np.interp(s, S, spin) * inside * R)
 
 
 def pitch(table, depths):
@@ -200,10 +209,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. In 3D on 96 cells it stays calm for 120 Alfven times without a controller; see EXPERIMENTS.md.
+# Found by ring_search. In 3D it is held for 240 Alfven times on 64 and on 96 cells without a controller of its shape; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.0252, 0.0728, 0.0852, 0.1175, 0.1343, 0.1712, 0.2115, 0.2425],      # at DEPTHS; only the shape counts
-    toroidal=[0.0187, 0.0495, 0.1583, 0.2653, 0.3954, 0.5034, 0.5893],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.1500, -0.3299, -0.4365, -0.5340, -0.8970],      # at SPIN_DEPTHS
-    density=[0.7370, 1.3401, 1.3401, 1.3401, 1.3401],      # at DENSITY_DEPTHS
-    middle=0.1132, field=0.9989, height=0.9997, flux=0.15485)
+    pressure=[0.0525, 0.1074, 0.1212, 0.1593, 0.1727, 0.2243, 0.3455, 0.5569],      # at DEPTHS; only the shape counts
+    toroidal=[0.0192, 0.0448, 0.1621, 0.2696, 0.4340, 0.5380, 0.5993],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.1500, -0.2853, -0.3684, -0.5745, -0.9437],      # at SPIN_DEPTHS
+    density=[0.7533, 1.3696, 1.4746, 1.4746, 1.4746],      # at DENSITY_DEPTHS
+    middle=0.1077, field=0.9586, height=1.0781, flux=0.15025)

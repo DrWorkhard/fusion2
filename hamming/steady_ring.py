@@ -49,7 +49,7 @@ class SteadyRing(SpinningRing):
         self.edges_r = np.arange(int(1.45 * wall / box.h) + 2) * box.h
         self.column = (across / box.h).astype(int).ravel()
         self.in_column = np.maximum(np.bincount(self.column, minlength=len(self.edges_r) + 99), 1)
-        self.depths, self.profile = DEPTHS, PRESSURE
+        self.depths, self.profile, self.thickness = DEPTHS, PRESSURE, np.ones(len(SHELLS))       # density of the shells, relative
         self.held = dict(mass=0.93 * genes["mass"], heat=0.93 * genes["heat"] * self.start["heat"] / 1.5, flux=POLOIDAL * self._poloidal_flux().min())
         self.torque = np.zeros((2, len(SHELLS)))
 
@@ -80,15 +80,19 @@ class SteadyRing(SpinningRing):
         inside = np.clip((depth - 0.02) / 0.06, 0, 1)
         volume = inside * 2 * np.pi * (self.edges_r[:-1, None] + h / 2) * h ** 2
         p = np.maximum(pressure(self.u, self.b) - FLOOR, 0)
-        fuel = self.held["mass"] / volume.sum() / np.maximum(self._shells(self._columns(self.u[0])), 1e-3)
+        mass = self._columns(self.u[0])
+        fuel = self.thickness * self.held["mass"] / (np.interp(depth, SHELLS, self.thickness) * volume).sum() / np.maximum(self._shells(mass), 1e-3)
         fuel = self._on_cells(np.interp(depth, SHELLS, np.clip(fuel - 1, -0.2, 0.2) * (SHELLS > 0.08)) / 4 * inside)      # the edge may thin out
         wanted = np.interp(SHELLS, self.depths, self.profile)
         wanted *= self.held["heat"] / (np.interp(depth, SHELLS, wanted) * volume).sum()
         heat = np.clip(wanted / np.maximum(self._shells(self._columns(p)), 1e-4) - 1, -0.3, 0.5)
         heat = self._on_cells(np.interp(depth, SHELLS, heat) / 2 * inside)
+        # electrons carry heat along the field at once, so that a surface has one temperature
+        p_round = self._columns(p)
+        even = np.interp(depth, SHELLS, self._shells(p_round) / np.maximum(self._shells(mass), 1e-3)) * mass - p_round
         self.u = self.u.copy()
         self._change(self.u[1:4] * fuel, self.u[0] * fuel)
-        self.u[4] += (1.5 * p * heat).astype(self.u.dtype)
+        self.u[4] += (1.5 * (p * heat + self._on_cells(even / 2 * inside))).astype(self.u.dtype)
 
     def _on_cells(self, f):
         """From the table on (r, z) to the cells."""

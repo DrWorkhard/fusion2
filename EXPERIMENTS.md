@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## How cold can the edge of a ring be while it stays calm? 17 % for 120 times without a controller (2026-12-28)
+## How cold can the edge of a ring be while it stays calm? 14 % for 240 times without a controller (2026-12-28)
 Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1 to 5 and 8 crests
 around the axis at any speed, and the ripples in 14 layers. Then it changes all numbers of the ring together by linear programming towards a colder edge and more pressure.
 Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of tilt or oval; heat, fuel, spin and pitch are held. The edge pressure is given over the highest one.
@@ -18,7 +18,8 @@ Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of
 | The same, with a metal shell | 14 % | 40 % | 0.28 | calm until time 61, then tilts at 0.09 to 16 % at time 96; on 64 cells calm for 95 times |
 | No layer with pitch 1 | 27 % | 43 % | 0.25 | 120 times: tilt below 0.9 %; from time 95 on an oval grows at 0.05 to 0.36 % |
 | Calm in 2D also with a good conductor | 18 % | 42 % | 0.23 | 120 times: tilt grows at 0.02 to 2.6 %, the rest below 0.3 % |
-| **`RING`**: the same, drawn with a slow and thin edge | 17 % | 44 % | 0.22 | 120 times: tilt falls from 0.6 to 0.2 %, then all creep up at 0.02 and stay below 0.35 % |
+| The same, drawn with a slow and thin edge | 17 % | 44 % | 0.22 | calm for 120 times, then oval and triangle grow at 0.05 and 0.035; tips over at time 240 |
+| **`RING`**: one temperature on every surface | 14 % | 41 % | 0.32 | 250 times and on: tilt wavers between 0.4 and 2.1 %, oval and triangle below 0.8 %, pressure steady |
 
 What makes the difference, in the order it was found:
 - **Start from a cold edge and let the pressure rise steadily inwards.** Hot rings are calm because their pressure is flat inside and falls in one step at the edge, where nothing checks it.
@@ -33,12 +34,14 @@ What makes the difference, in the order it was found:
   only thanks to it. The search now uses 2e-5 and a viscosity of 5e-5 on 56 cells. A plant conducts better still.
 - **Draw the edge as it will be.** It rubs on the exhaust: spin falls to -0.15 and density to a half. Drawn otherwise, a tilt wakes at 0.02 in 3D, and in 2D as soon as the settled
   profiles are put in. Putting single settled profiles into the drawn ring shows which one does it.
-- **The slow growth that remains stops by itself.** On 64 cells `RING` is calm for 120 times too, with 47 %. Until time 480 its tilt rises to 6 % at time 270 and falls back to 1 %,
-  the oval peaks at 2.1 %, and the pressure stays at 45 to 47 %. A second ring, drawn without fine ripples at the edge (22 % edge pressure), tilts by up to 7.6 % and holds 45 %.
-- **But the deformed ring leaks at its edge.** Field lines of `RING` at time 416, with 2 % tilt and oval, followed for 1200 radii: none escapes from the inner half, 8 % from depth 0.4,
-  half from 0.3, 83 % from 0.2. The simulation has no heat flow along field lines, so that its pressure does not show this loss.
-- **What is left:** in the outermost sixth of `RING` ripples too fine for the 3D grid grow at up to 0.18 in theory, driven by the steep rise of the spin there. Drawn without them, a
-  triangle and a wave with 5 crests grow at 0.04 and 0.03. The long run on 96 cells is missing.
+- **One temperature on every surface.** Without heat flow along the field the plasma of the 3D runs piled up at the top and bottom of the ring, nearly three times as dense and three
+  times as cold as at the outside. A real one cannot: electrons even out the temperature of a surface at once. With the fields of such a run put into 2D the pile feeds the oval and the
+  triangle that tip the ring over: 0.07 and 0.08, and 0.03 with even density. 3D now evens out the temperature of each surface (its round part), and rings are drawn with the density that
+  follows, 1.7 times as high at the outside as near the axis. Settled and drawn ring then agree. All rings of the table but the last were made without this.
+- **The new `RING` holds its field lines.** At time 246 on 96 cells, followed for 1200 radii, none escapes from depth 0.3 inwards, and a sixth from 0.2. In a ring with 2 % tilt and oval half of
+  them escaped from 0.3. The simulation has no loss of heat along the lines, so that its pressure does not show a leak.
+- It has no growing ripples in any layer. On 64 cells it is held for 240 times too, with a tilt up to 1.5 %.
+- **What is left:** slow growth in 2D: 0.02 for the tilt, 0.03 for a triangle and 0.04 for 5 crests; settled, 0.03 for the oval. The motion rose to 30 %. A second code is missing.
 
 Also learnt:
 - **The same pitch everywhere is bad:** at 0.65 to 0.75 waves with 2 and 3 crests grow at 0.13 to 0.24. So is a steep change: pitch 0.95 to 0.56 or 0.64 to 1.06 gives 30 to 33 % coil and
@@ -68,6 +71,7 @@ Also learnt:
 - With a perfectly conducting plasma outside, resistance makes the ring tilt slowly. The plasma there is cold and conducts badly.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii more or less change it by a sixth. Draw the ring with given trapped flux; with given
   outer radius there are two solutions.
+- Calm for 120 times is not calm for good, and a coarse grid can look better than it is: the ring that tips over at time 240 on 96 cells is still there at time 480 on 64.
 - The 3D simulation heated cell by cell. In a spinning ring the pressure grows outwards along each surface; evening that out bent the profile and woke a triangle at 0.04. It now
   heats whole surfaces. A weak control of the spin winds up at the edge and overshoots next to it.
 - Growth at the same turning per crest with 1, 2, 3 crests is one lump turning with a layer, here where the pitch is flat at 3/4. 4 crests had not been checked.
