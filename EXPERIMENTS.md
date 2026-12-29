@@ -4,10 +4,10 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## How cold can the edge of a ring be while it stays calm? 16 % without a controller (2026-12-28)
+## How cold can the edge of a ring be while it stays calm? 15 %, but no ring is calm for good (2026-12-29)
 Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1 to 5 and 8 crests
 around the axis at any speed, and the ripples in 14 layers. Then it changes all numbers of the ring together by linear programming towards a colder edge and more pressure.
-Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of tilt or oval; heat, fuel, spin and pitch are held. The edge pressure is given over the highest one.
+Units as in the next entry. 3D runs unless noted: 96 cells, kick of 2 %, no controller of tilt or oval; heat, fuel, spin and pitch are held. The edge pressure is given over the highest one.
 
 | Ring | Edge | Coil | Motion / heat | In 3D |
 | --- | --- | --- | --- | --- |
@@ -20,7 +20,8 @@ Units as in the next entry. All 3D runs: 96 cells, kick of 2 %, no controller of
 | Calm in 2D also with a good conductor | 18 % | 42 % | 0.23 | 120 times: tilt grows at 0.02 to 2.6 %, the rest below 0.3 % |
 | The same, drawn with a slow and thin edge | 17 % | 44 % | 0.22 | calm for 120 times, then oval and triangle grow at 0.05 and 0.035; tips over at time 240 |
 | One temperature on every surface | 14 % | 41 % | 0.32 | calm for 300 times: tilt wavers between 0.4 and 2.1 %, oval and triangle below 0.8 %, pressure steady |
-| **`RING`**: with a price on motion | 16 % | 43 % | 0.20 | the calmest so far: 139 times with a tilt of 0.3 to 0.5 % that does not grow, oval and triangle below 0.04 % |
+| With a price on motion | 16 % | 43 % | 0.20 | 139 times with a tilt of 0.3 to 0.5 %, but in a sharper scheme it reels: from time 120 on the tilt comes and goes between 3 and 14 %. The pressure stays at 41 to 45 % until 204 |
+| **`RING`**: the calmest in 2D | 15 % | 40 % | 0.33 | in the sharper scheme (64 cells) calm for 200 times: tilt and triangle about 1 %, an oval that peaks at 4.5 % and sinks to 2.5 %. Then the tilt grows in waves to 41 % at time 285, the pressure sinks to 33 % |
 
 What makes the difference, in the order it was found:
 - **Start from a cold edge and let the pressure rise steadily inwards.** Hot rings are calm because their pressure is flat inside and falls in one step at the edge, where nothing checks it.
@@ -38,19 +39,21 @@ What makes the difference, in the order it was found:
 - **One temperature on every surface.** Without heat flow along the field the plasma of the 3D runs piled up at the top and bottom of the ring, nearly three times as dense and three
   times as cold as at the outside. A real one cannot: electrons even out the temperature of a surface at once. With the fields of such a run put into 2D the pile feeds the oval and the
   triangle that tip the ring over: 0.07 and 0.08, and 0.03 with even density. 3D now evens out the temperature of each surface (its round part), and rings are drawn with the density that
-  follows, 1.7 times as high at the outside as near the axis. Settled and drawn ring then agree. All rings of the table but the last two were made without this.
-- **The ring before the last (motion 0.32) holds its field lines.** At time 246 on 96 cells, followed for 1200 radii, none escapes from depth 0.3 inwards, and a sixth from 0.2. In a ring with 2 % tilt and oval half of
+  follows, 1.7 times as high at the outside as near the axis. Settled and drawn ring then agree. All rings of the table but the last three were made without this.
+- **The ring with one temperature on every surface holds its field lines.** At time 246 on 96 cells, followed for 1200 radii, none escapes from depth 0.3 inwards, and a sixth from 0.2. In a ring with 2 % tilt and oval half of
   them escaped from 0.3. The simulation has no loss of heat along the lines, so that its pressure does not show a leak.
-- **A third less motion costs nothing.** Most of the motion guarded against ripples in the outermost tenth and against the oval. Rings that may grow at 0.02 in 2D, which both 3D programs
-  hold, gave way: motion 30 to 19 %, more pressure, and nothing above 0.013 but edge crests that hardly move. No layer ripples.
-- **A better conductor does not wake it.** With viscosity and resistance down to a fifth and a quarter, on 88 cells, the tilt of the ring before the last grows at 0.03, triangle 0.03,
+- **Calm costs motion.** Rings that may grow at 0.02 in 2D need motion of only 0.19 of the heat, and our own 3D program finds them calm. The sharper scheme does not. The oval dies out only from 0.26 on.
+- **A better conductor does not wake it.** With viscosity and resistance down to a fifth and a quarter, on 88 cells, the tilt of the same ring grows at 0.03, triangle 0.03,
   5 crests 0.04, 6 crests 0.055, the oval not at all. Earlier rings had waves that went from 0.04 to 0.10 with a third.
-- **A second 3D program agrees.** Athena++ of Princeton (version 24.0, Zenodo 11660592), given the same start, shell and controllers, holds the ring at 41 % (64 cells,
+- **A second 3D program agrees.** Athena++ of Princeton (version 24.0, Zenodo 11660592), given the same start, shell and controllers, holds that ring at 41 % (64 cells,
   calm for 240 times, tilt at most 1.1 %). It solves the same equations with the same kind of scheme, so it rules out mistakes in the program, not in the physics.
-  With its sharper scheme (parabolic instead of straight lines within cells) the ring is livelier, as on 96 cells: until time 59 the tilt swings between 0.5 and 2.4 %, the oval stays at 0.5 %,
-  the triangle creeps from 0.6 to 0.9 %, and it holds 40 %.
-  `RING` holds a steady 43 % there too, for 120 times, but wobbles: tilt up to 5 %, triangle up to 3 %, oval 1.5 %, coming and going. They turn with layers deep inside, like the ones that grow at
-  0.01 in 2D. So 0.01 is not calm in a good scheme, and the 96 cells of our own program hide it.
+- **The parabolic scheme (PPM) of Athena++ cannot judge the ring.** It switches between formulas at the steps of the metal wall, which turns rounding errors into motion of 1 % within a single time
+  step, without any push. `RING` holds 43 % in it for 120 times but wobbles by up to 5 %. We replaced it by a fifth-order scheme without switches (WENO-Z in `MirrorAtMetal`). Noise near the
+  axis remains, but it grows equally fast for every number of crests, as noise of the grid does and no real wave.
+- **An oval that grows slowly in 2D is real.** With 0.011 on 56 cells (0.025 with a better conductor on 72) the ring with motion 0.20 is quiet in the fifth-order scheme until time 40. Then the oval
+  grows at 0.05 to 4 %, wakes a triangle and that the tilt. Our own scheme damps the oval. So the search asks for decay.
+- **Fine stripes in the spin of the core feed the oval that is left.** It turns at 1.27 in 3D and in 2D, where it dies out at 0.035. The spin of each surface is held to 1 %, but within the surfaces stripes
+  a few cells wide appear. Put into 2D, the spin of the settled core alone lifts the growth to 0.00, all other settled fields change nothing. A ring must stay calm with a slightly uneven spin.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
   resistance: 0.001 at 1e-5, 0.008 at 1e-4, 0.055 at 1e-3. Copper in a plant has 3e-9, which gives about a second, or some 50 ms if it is only 1 cm thick. Coils behind it can catch that.
 - **Crests that hardly move past the wall grow in 2D whatever is changed**: a tilt at 0.04 to 0.05, others with up to 6 crests at up to 0.055 (spin, pressure, pitch, height, shell at twice the
@@ -167,7 +170,7 @@ of the heating power, at 0.2 dollars per W as for a voltage at the edge; beams c
 | Momentum stays, compared with heat | as long (large tokamaks) | twice as long | five times as long | no spin needed |
 | --- | --- | --- | --- | --- |
 | Spin 0.6 to 0.9, motion 22 % of the heat | about 200 | about 65 | 49 | 43 |
-| Spin 0.65 to 1.05, motion 29 % (interpolated) | impossible | about 85 | about 51 | 43 |
+| `RING`, spin 0.14 to 0.96, motion 33 % (interpolated) | impossible | about 100 | about 52 | 43 |
 
 Compact tokamaks reach more than five times as long: 170 against 30 ms in [NSTX](https://nstx.pppl.gov/nstxhome/DragNDrop/Publications_Presentations/Publications/2008%20Papers/Solomon_PRL.pdf).
 Whether a ring in a can does is not known.

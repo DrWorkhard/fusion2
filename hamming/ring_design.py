@@ -99,13 +99,13 @@ def balance(ring, cells=48, rows=None, iterations=100):
     edge = S < DEPTHS[1]
     squared[edge] = np.interp(DEPTHS[1], S, squared) * (S[edge] / DEPTHS[1]) ** 2
     root = np.sqrt(squared)
-    squared = np.cumsum([0, *gaussian_filter1d(np.diff(root), SMOOTH, mode="nearest")]) ** 2
+    turning = np.cumsum([0, *gaussian_filter1d(np.diff(root), SMOOTH, mode="nearest")])       # r times toroidal field; its square would not be straight at the edge
     rise = np.clip(S / 0.06, 0, 1)
     rise = rise * rise * (3 - 2 * rise)
     spin = spin_of(ring, S) * rise
     density = DENSITY * gaussian_filter1d(PchipInterpolator(DENSITY_DEPTHS, ring["density"])(S), 2, mode="nearest")
     push = density * spin ** 2 / 2
-    slope = {k: np.gradient(f, S) for k, f in dict(pressure=pressure, squared=squared, push=push).items()}
+    slope = {k: np.gradient(f, S) for k, f in dict(pressure=pressure, turning=turning, push=push).items()}
 
     def layers(flux, lowest, r=R):
         near = np.clip((1.06 - r) / 0.04, 0, 1)      # nothing sits at the wall
@@ -127,7 +127,7 @@ def balance(ring, cells=48, rows=None, iterations=100):
                 near, s = layers(flux + i * across + j * along, flux.min(), r)
                 inside, s, halo = s > 0, np.clip(s, 0, 1), np.exp(np.clip(s * deepest / HALO, -30, 0))
                 swollen = swell(s, r, size)
-                scaled = scaled + np.where(inside, r ** 2 * swollen * np.interp(s, S, slope["pressure"]) / deepest + np.interp(s, S, slope["squared"]) / 2 / deepest,
+                scaled = scaled + np.where(inside, r ** 2 * swollen * np.interp(s, S, slope["pressure"]) / deepest + np.interp(s, S, turning) * np.interp(s, S, slope["turning"]) / deepest,
                                            r ** 2 * pressure[0] / HALO * halo * near) / 16
                 rest = rest + inside * r ** 2 * (r ** 2 - MIDDLE ** 2) * swollen * np.interp(s, S, lean) / deepest / 16
         return scaled, rest
@@ -163,7 +163,7 @@ def balance(ring, cells=48, rows=None, iterations=100):
     s = np.clip(s, 0, 1)
     radial, axial = can.field(flux)
     return dict(h=can.h, hz=can.hz, r=can.r, z=can.z, top=can.top, volume=can.volume, side=can.side, lid=can.lid, flux=flux, depth=s, radial=radial, axial=axial,
-                toroidal=np.sqrt(np.maximum(size * np.interp(s, S, squared), 0)) / R * inside,
+                toroidal=np.sqrt(size) * np.interp(s, S, turning) / R * inside,
                 pressure=size * np.interp(s, S, pressure) * halo * swell(s, R, size) + FLOOR,
                 density=np.interp(s, S, density) * halo * swell(s, R, size), speed=np.interp(s, S, spin) * inside * R)
 
@@ -209,10 +209,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. Calm in 3D without a controller of its shape; see EXPERIMENTS.md.
+# Found by ring_search. Calm for 200 times in a sharp 3D scheme without a controller of its shape; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.0654, 0.1176, 0.1211, 0.1711, 0.1829, 0.2429, 0.3277, 0.5569],      # at DEPTHS; only the shape counts
-    toroidal=[0.0221, 0.0447, 0.1695, 0.2631, 0.3985, 0.5022, 0.5780],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.1498, -0.2588, -0.3389, -0.5052, -0.8669],      # at SPIN_DEPTHS
-    density=[0.7514, 1.3663, 1.4451, 1.4451, 1.4451],      # at DENSITY_DEPTHS
-    middle=0.1120, field=0.9773, height=1.0252, flux=0.15720)
+    pressure=[0.0641, 0.1052, 0.1123, 0.1604, 0.1820, 0.2215, 0.3425, 0.5522],      # at DEPTHS; only the shape counts
+    toroidal=[0.0212, 0.0480, 0.1709, 0.2658, 0.4317, 0.5372, 0.6176],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.1365, -0.3016, -0.3597, -0.5623, -0.9564],      # at SPIN_DEPTHS
+    density=[0.7491, 1.3621, 1.5165, 1.5165, 1.5284],      # at DENSITY_DEPTHS
+    middle=0.0679, field=0.9620, height=1.0609, flux=0.15150)
