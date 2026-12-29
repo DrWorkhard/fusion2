@@ -59,7 +59,7 @@ What makes the difference, in the order it was found:
     does not grow alone. Two rounds of search with that unevenness put in gave `RING`, whose oval dies out at 0.015 in 2D for the same pressure.
   - In 3D it still grew, at 0.019. Heat and fuel were added in proportion to the local pressure and so fed the deformation: 0.015 with round heating.
   - The grid stirs a round stream in the (r, z) plane, up to 0.02 near the edge and two to three times weaker on 96 cells. A plant has next to none. With the stream slowed, the oval stops growing (0.004). `DesignedRing` now
-    slows it and smooths the spin. A push of 0.02 along the axis without that brake shows that it hides nothing: the ring swings back within two times.
+    slows it and smooths the spin. A push of 0.02 along the axis without that brake shows that it hides nothing: the ring swings about its place by at most 0.005 after the first time and stays there (16 times).
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
   resistance: 0.001 at 1e-5, 0.008 at 1e-4, 0.055 at 1e-3. Copper in a plant has 3e-9, which gives about a second, or some 50 ms if it is only 1 cm thick. Coils behind it can catch that.
 - **Crests that hardly move past the wall grow in 2D whatever is changed**: a tilt at 0.04 to 0.05, others with up to 6 crests at up to 0.055 (spin, pressure, pitch, height, shell at twice the
