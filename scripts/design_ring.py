@@ -4,6 +4,7 @@
   python scripts/design_ring.py improve better.json --rounds 5               # colder edge, more pressure; ten minutes a round; goes on from better.json
   python scripts/design_ring.py judge better.json
   python scripts/design_ring.py follow better.json --cells 64 --save run.npz # in 3D; goes on from run.npz if it is there
+  python scripts/design_ring.py follow better.json --athena /tmp/athena/bin/athena    # with Athena++ (scripts/athena/build.sh), sharper: the stricter test
 """
 import argparse
 import json
@@ -12,6 +13,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
+from hamming.athena_ring import AthenaRing
 from hamming.designed_ring import DesignedRing
 from hamming.fluid3d import cell_field
 from hamming.ring_design import RING, balance
@@ -54,19 +56,19 @@ def kick(ring, size):
     ring._change(ring.u[0] * v * size / np.sqrt((v ** 2).sum(0)[ring.core].mean()))
 
 
-def follow(ring, cells, settle, duration, size, name):
-    plasma = DesignedRing(ring, cells)
+def follow(ring, cells, settle, duration, size, name, athena):
+    plasma, each = (AthenaRing(ring, cells, athena), 1) if athena else (DesignedRing(ring, cells), 5)
     if name and os.path.exists(name):
         plasma.load(name)
-    while plasma.time < settle + duration - 1e-6:
+    kicked = plasma.time > settle
+    while plasma.time < settle + duration - 1e-3:
         plasma.step()
-        if plasma.time < settle + 1e-6:
-            if plasma.steps % 5 == 0:
-                plasma.make_round()
-            if abs(plasma.time - settle) < 1e-6:
-                plasma.make_round()
+        if not kicked and plasma.steps % each == 0:
+            plasma.make_round()
+            if plasma.time > settle - 1e-3:
                 kick(plasma, size)
-        if plasma.steps % 50 == 0:
+                kicked = True
+        if plasma.steps % (10 * each) == 0:
             now = plasma.measure()
             print(f"t {plasma.time - settle:5.1f}  held {now['net'] / now['coil']:.3f}  motion/heat {plasma.motion_share():.2f}  "
                   + "  ".join(f"{w} {100 * a:.3f} %" for w, a in zip(WHOLE.values(), deformations(plasma))), flush=True)
@@ -85,6 +87,7 @@ def main():
     parser.add_argument("--time", type=float, default=80, help="Alfven times after it")
     parser.add_argument("--kick", type=float, default=0.02)
     parser.add_argument("--save")
+    parser.add_argument("--athena", help="the program that scripts/athena/build.sh made; then the 3D run uses it")
     parser.add_argument("--step", type=float, default=0.4, help="first change per round, in typical changes")
     parser.add_argument("--verbose", action="store_true", help="show every try")
     args = parser.parse_args()
@@ -93,7 +96,7 @@ def main():
         with open(args.ring) as f:
             ring = json.load(f)
     if args.what == "follow":
-        return follow(ring, args.cells, args.settle, args.time, args.kick, args.save)
+        return follow(ring, args.cells, args.settle, args.time, args.kick, args.save, args.athena)
     with Pool(args.cores) as pool:
         if args.what == "judge":
             seen, found = overview(ring, balance(ring)), all_deformations(pool, ring)

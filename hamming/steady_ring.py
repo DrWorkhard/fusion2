@@ -117,15 +117,16 @@ class SteadyRing(SpinningRing):
         depth, r, field = self._depth(), (self.edges_r[:-1] + self.box.h / 2)[:, None], cell_field(self.b)
         on = np.maximum(1 - abs(depth[..., None] - SHELLS) / SHELLS[1], 0) * (depth > 0.02)[..., None] * r[..., None]
 
-        def missing(wanted, got, weight):
-            share = (on * got[..., None]).sum((0, 1)) / np.maximum((on * weight[..., None]).sum((0, 1)), 1e-9)
-            return np.convolve(np.pad((wanted - share) * (SHELLS > 0.12), 1, mode="edge"), [0.25, 0.5, 0.25], "valid")       # the edge rubs on the exhaust and may lag
+        def missing(lost, weight):
+            share = (on * lost[..., None]).sum((0, 1)) / np.maximum((on * weight[..., None]).sum((0, 1)), 1e-9)
+            return np.convolve(np.pad(share * (SHELLS > 0.12), 1, mode="edge"), [0.25, 0.5, 0.25], "valid")       # the edge rubs on the exhaust and may lag
 
         def outward(v):
             return self._columns(v[0] * self.cos + v[1] * self.sin)
         mass, field_r, field_z = self._columns(self.u[0]), outward(field), self._columns(field[2])
-        spin = missing(self.wanted_spin(SHELLS)[0], self._columns(self.cos * self.u[2] - self.sin * self.u[1]) * r, mass * r ** 2)
-        flow = missing(0, outward(self.u[1:3]) * field_r + self._columns(self.u[3]) * field_z, mass * (field_r ** 2 + field_z ** 2))
+        inertia = mass * r ** 2
+        spin = missing(self.wanted_spin(depth)[0] * inertia - self._columns(self.cos * self.u[2] - self.sin * self.u[1]) * r, inertia)
+        flow = missing(-outward(self.u[1:3]) * field_r - self._columns(self.u[3]) * field_z, mass * (field_r ** 2 + field_z ** 2))
         now = np.stack([spin, flow])
         self.torque = self.torque + SPIN_GAIN / 160 * now
         turn, along = [self._on_cells(np.interp(depth, SHELLS, push) * np.clip((depth - 0.03) / 0.05, 0, 1)) for push in SPIN_GAIN * now + self.torque]

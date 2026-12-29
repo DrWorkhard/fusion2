@@ -1,0 +1,55 @@
+--- a/src/field/calculate_corner_e.cpp
++++ b/src/field/calculate_corner_e.cpp
+@@ -25,6 +25,8 @@
+ //! \fn  void Field::ComputeCornerE
+ //! \brief calculate the corner EMFs
+ 
++void StillInMetal(MeshBlock *pmb, EdgeField &e);
++
+ void Field::ComputeCornerE(AthenaArray<Real> &w, AthenaArray<Real> &bcc) {
+   MeshBlock *pmb = pmy_block;
+   int is = pmb->is; int js = pmb->js; int ks = pmb->ks;
+@@ -232,6 +234,7 @@
+   if (!STS_ENABLED) // add diffusion flux
+     if (fdif.field_diffusion_defined) fdif.AddEMF(fdif.e_oa, e);
+ 
++  StillInMetal(pmy_block, e);
+   return;
+ }
+ 
+--- a/src/hydro/calculate_fluxes.cpp
++++ b/src/hydro/calculate_fluxes.cpp
+@@ -33,6 +33,9 @@
+ //! \fn  void Hydro::CalculateFluxes
+ //! \brief Calculate Hydrodynamic Fluxes using the Riemann solver
+ 
++void MirrorAtMetal(MeshBlock *pmb, int dir, int k, int j, int il, int iu, AthenaArray<Real> &w,
++                   AthenaArray<Real> &bcc, AthenaArray<Real> &wl, AthenaArray<Real> &wr, int order);
++
+ void Hydro::CalculateFluxes(AthenaArray<Real> &w, FaceField &b,
+                             AthenaArray<Real> &bcc, const int order) {
+   MeshBlock *pmb = pmy_block;
+@@ -84,6 +87,7 @@
+         pmb->precon->PiecewiseParabolicX1(k, j, is-1, ie+1, w, bcc, wl_, wr_);
+       }
+ 
++      MirrorAtMetal(pmb, 0, k, j, is, ie+1, w, bcc, wl_, wr_, order);
+       pmb->pcoord->CenterWidth1(k, j, is, ie+1, dxw_);
+ #if !MAGNETIC_FIELDS_ENABLED  // Hydro:
+       RiemannSolver(k, j, is, ie+1, IVX, wl_, wr_, x1flux, dxw_);
+@@ -191,6 +195,7 @@
+           pmb->precon->PiecewiseParabolicX2(k, j, il, iu, w, bcc, wlb_, wr_);
+         }
+ 
++        MirrorAtMetal(pmb, 1, k, j, il, iu, w, bcc, wl_, wr_, order);
+         pmb->pcoord->CenterWidth2(k, j, il, iu, dxw_);
+ #if !MAGNETIC_FIELDS_ENABLED  // Hydro:
+         RiemannSolver(k, j, il, iu, IVY, wl_, wr_, x2flux, dxw_);
+@@ -297,6 +302,7 @@
+           pmb->precon->PiecewiseParabolicX3(k, j, il, iu, w, bcc, wlb_, wr_);
+         }
+ 
++        MirrorAtMetal(pmb, 2, k, j, il, iu, w, bcc, wl_, wr_, order);
+         pmb->pcoord->CenterWidth3(k, j, il, iu, dxw_);
+ #if !MAGNETIC_FIELDS_ENABLED  // Hydro:
+         RiemannSolver(k, j, il, iu, IVZ, wl_, wr_, x3flux, dxw_);

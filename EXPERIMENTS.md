@@ -48,12 +48,15 @@ What makes the difference, in the order it was found:
 - **A second 3D program agrees.** Athena++ of Princeton (version 24.0, Zenodo 11660592), given the same start, shell and controllers, holds that ring at 41 % (64 cells,
   calm for 240 times, tilt at most 1.1 %). It solves the same equations with the same kind of scheme, so it rules out mistakes in the program, not in the physics.
 - **The parabolic scheme (PPM) of Athena++ cannot judge the ring.** It switches between formulas at the steps of the metal wall, which turns rounding errors into motion of 1 % within a single time
-  step, without any push. `RING` holds 43 % in it for 120 times but wobbles by up to 5 %. We replaced it by a fifth-order scheme without switches (WENO-Z in `MirrorAtMetal`). Noise near the
+  step, without any push. The ring with motion 0.20 holds 43 % in it for 120 times but wobbles by up to 5 %. We replaced it by a fifth-order scheme without switches (WENO-Z, `scripts/athena/ring.cpp`; run it with `design_ring.py follow --athena`). Noise near the
   axis remains, but it grows equally fast for every number of crests, as noise of the grid does and no real wave.
 - **An oval that grows slowly in 2D is real.** With 0.011 on 56 cells (0.025 with a better conductor on 72) the ring with motion 0.20 is quiet in the fifth-order scheme until time 40. Then the oval
   grows at 0.05 to 4 %, wakes a triangle and that the tilt. Our own scheme damps the oval. So the search asks for decay.
-- **Fine stripes in the spin of the core feed the oval that is left.** It turns at 1.27 in 3D and in 2D, where it dies out at 0.035. The spin of each surface is held to 1 %, but within the surfaces stripes
-  a few cells wide appear. Put into 2D, the spin of the settled core alone lifts the growth to 0.00, all other settled fields change nothing. A ring must stay calm with a slightly uneven spin.
+- **An uneven spin in the core feeds the oval that is left.** It turns at 1.27 in 3D and in 2D, where the drawn ring lets it die out. Part of the unevenness was our mistake: the spin controller pushed the
+  centre 3 to 5 % too fast. With that mended, `RING` shows an oval of 0.3 % at time 64 and 2.3 % at 131 (64 cells). The rest are steps of the grid. On 96 cells the oval grows too, at 0.03, and wakes a triangle.
+  Alone, the triangle does not grow. With the unevenness of a settled run put into 2D, on 72 cells and with a good conductor, the oval grows there as well, at 0.02.
+- **Search with that unevenness put in.** Two rounds from `RING` make every oval and triangle die out at 0.015 for the same pressure and motion of 0.33. In 3D (64 cells) that ring
+  holds 40 % for 200 times, tilt below 0.8 %. The oval still grows, at 0.02, half as fast: 0.2 % at time 64, 2.1 % at 199.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
   resistance: 0.001 at 1e-5, 0.008 at 1e-4, 0.055 at 1e-3. Copper in a plant has 3e-9, which gives about a second, or some 50 ms if it is only 1 cm thick. Coils behind it can catch that.
 - **Crests that hardly move past the wall grow in 2D whatever is changed**: a tilt at 0.04 to 0.05, others with up to 6 crests at up to 0.055 (spin, pressure, pitch, height, shell at twice the
