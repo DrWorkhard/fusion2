@@ -4,9 +4,14 @@ Each round finds every deformation that grows, or nearly does, whatever its spee
 that growth, so that one round costs little more than one check. Ripples and pressure are varied number by number. A linear program then picks the change
 of all numbers at once, four step lengths are tried, and the best one is kept if the full check confirms it.
 
+A ring that has settled in 3D is a little uneven and less calm than the drawn one. `settled` puts that in, so that the search sees it.
+
 A calm layer does not show how close it is to rippling. Each is therefore also checked with a pressure fall STEEPER times as steep.
 """
+from pathlib import Path
+
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 from scipy.optimize import linprog
 
 from hamming.ring_design import balance, edge_share, held, round_part, spin_of
@@ -22,17 +27,28 @@ RESERVE = 0.05                              # growth allowed when steeper
 PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
 WAVES = 1, 2, 3, 4, 5, 6, 8                  # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
-MOTION = 0.23                               # over the heat; more has a price
+MOTION = 0.45                               # over the heat; more has a price
 PUSH = 3.0                                  # that price
 EDGE_SPIN, EDGE_DENSITY = -0.15, 0.55         # the edge rubs on the exhaust and loses plasma to it; this is what the 3D simulation settles to
-CELLS = 56                                  # across the ring; with 48 the waves of a good conductor are too coarse
+CELLS = 64                                  # across the ring; with 48 the waves of a good conductor are too coarse
 COLD = 0.2                                  # pressure at the edge, over the highest, that is low enough for now
 EDGE = 12.0                                 # price of more
 RIPPLES = 4.0                               # price of growth of the finest ripples, for each layer
-UNREST = 12.0                               # price of growth of a large deformation beyond SLOW; an oval that grows at 0.01 here grows at 0.05 in a sharper 3D scheme, up to 4 %
-SLOW = -0.005
+UNREST = 12.0                               # price of growth of a large deformation beyond SLOW; the reserve is needed, since 0.00 here still grew at 0.02 to 0.04 on fine 3D grids
+SLOW = -0.045
 STILL = 0.06, 0.06                          # crests that move past the wall more slowly than the first grow at up to the second, whatever is changed; in 3D they stop at 2 %
 PROBE = 0.1                                 # of SPREAD, to find slopes
+UNEVEN = dict(np.load(Path(__file__).parents[1] / "data" / "settled_ring.npz"))       # a settled 3D run on 96 cells less the ring it was drawn from; r, z over half the height
+
+
+def settled(ring, cells, rows=None):
+    """The ring with the unevenness it gets in 3D."""
+    table = balance(ring, cells, rows)
+    if table is not None:
+        at = tuple(np.meshgrid(table["r"], table["z"] / table["top"], indexing="ij"))
+        for key in ("density", "pressure", "speed", "radial", "toroidal", "axial"):
+            table[key] = table[key] + RegularGridInterpolator((UNEVEN["r"], UNEVEN["z"]), UNEVEN[key], bounds_error=False, fill_value=0)(at)
+    return table
 
 
 def unpack(numbers):
@@ -72,7 +88,7 @@ def overview(ring, table):
 
 def _overview(numbers):
     ring = unpack(numbers)
-    table = balance(ring, CELLS)
+    table = balance(ring, 56)
     try:
         return None if table is None else overview(ring, table)
     except (IndexError, ValueError):       # no closed surfaces near the edge
@@ -93,12 +109,12 @@ def counts(n, growth):
 
 def _find(task):
     numbers, n, near, gas, *floor = task
-    return [(n, gas, *found) for found in modes(balance(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if counts(n, found[0])]
+    return [(n, gas, *found) for found in modes(settled(unpack(numbers), CELLS), n, near, gas, floor=floor[0] if floor else -0.15) if counts(n, found[0])]
 
 
 def deformations(pool, ring, waves=WAVES):
     """Every one that grows or nearly does, fastest first: waves around the axis, gas, growth + i turning, state."""
-    table, numbers, kept = balance(ring, CELLS), pack(ring), []
+    table, numbers, kept = settled(ring, CELLS), pack(ring), []
     for found in pool.imap(_find, [(numbers, n, near, gas) for n in waves for near in places(table, n) for gas in (GASES if n == 1 else [""])]):
         for new in found:
             if not any(new[:2] == old[:2] and abs(new[2] - old[2]) < 0.004 for old in kept):
@@ -121,13 +137,13 @@ def distinct(found):
 
 def _mirror(task):
     numbers, n, gas, value, state = task
-    return mirror(balance(unpack(numbers), CELLS), n, gas, value, state)
+    return mirror(settled(unpack(numbers), CELLS), n, gas, value, state)
 
 
 def _slopes(task):
     """The overview and the growths, to first order, for changed numbers."""
     numbers, found, rows = task
-    seen, table = _overview(numbers), balance(unpack(numbers), CELLS, rows)
+    seen, table = _overview(numbers), settled(unpack(numbers), CELLS, rows)
     if seen is None or table is None:
         return None
     changed = {key: matrix(table, key[0], *GASES[key[1]]) for key in {d[:2] for d, _ in found}}
@@ -136,7 +152,7 @@ def _slopes(task):
 
 def _again(task):
     numbers, n, gas, turning = task
-    table = balance(unpack(numbers), CELLS)
+    table = settled(unpack(numbers), CELLS)
     return 9.0 if table is None else max((w.real for w, _ in modes(table, n, 0.12 + 1j * turning, gas, count=4) if counts(n, w)), default=-0.06)
 
 
@@ -150,7 +166,7 @@ def improve(pool, ring, rounds, step=0.4, verbose=False):
     for _ in range(rounds):
         if slopes is None:
             pairs = list(zip(found, pool.map(_mirror, [(numbers, *d) for d in found], 1)))
-            rows = len(balance(unpack(numbers), CELLS)["z"])        # the same grid for all, so that their matrices compare
+            rows = len(settled(unpack(numbers), CELLS)["z"])        # the same grid for all, so that their matrices compare
             probed = pool.map(_slopes, [(x, pairs, rows) for x in (numbers, *(numbers + PROBE * spread * np.identity(size)))], 1)
             free = np.array([p is not None for p in probed[1:]])
             slopes = np.array([(p - probed[0]) / PROBE if p is not None else 0 * probed[0] for p in probed[1:]]).T

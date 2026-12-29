@@ -12,7 +12,7 @@ def test_ring_is_balanced_on_every_grid_and_in_3d():
     assert abs(rim(coarse) - rim(table)) < 0.002
     np.testing.assert_allclose(pitch(coarse, [0.2, 0.5, 0.8]), pitch(table, [0.2, 0.5, 0.8]), rtol=0.03)
     share, motion = held(table)
-    assert 0.35 < share < 0.39 and 0.30 < motion < 0.35 and edge_share(RING) < 0.17
+    assert 0.33 < share < 0.37 and 0.36 < motion < 0.41 and edge_share(RING) < 0.17
     ring = DesignedRing(RING, 40)
     levels, turns = ring.pitch()
     np.testing.assert_allclose(turns.reshape(4, -1).mean(1), pitch(table, levels).reshape(4, -1).mean(1), rtol=0.12)
@@ -34,10 +34,10 @@ def test_ring_is_calm_until_its_edge_is_cold():
 
 def test_left_vectors_predict_how_growth_changes():
     table, other = balance(RING, 32), balance({**RING, "spin": [1.01 * s for s in RING["spin"]]}, 32)
-    growth_before, state = max(modes(table, 2, 0.1 + 1.8j, floor=-1), key=lambda found: found[0].real)
-    left = mirror(table, 2, "", growth_before, state)
-    predicted = np.vdot(left, (matrix(other, 2, *GASES[""]) - matrix(table, 2, *GASES[""])) @ state)
-    after = min((w for w, _ in modes(other, 2, growth_before + 0.02, floor=-1)), key=lambda w: abs(w - growth_before))
+    growth_before, state = max(modes(table, 2, 0.1 + 1.8j, gas=" torn", floor=-1), key=lambda found: found[0].real)
+    left = mirror(table, 2, " torn", growth_before, state)
+    predicted = np.vdot(left, (matrix(other, 2, *GASES[" torn"]) - matrix(table, 2, *GASES[" torn"])) @ state)
+    after = min((w for w, _ in modes(other, 2, growth_before + 0.02, gas=" torn", floor=-1)), key=lambda w: abs(w - growth_before))
     np.testing.assert_allclose(after - growth_before, predicted, rtol=0.1)
     allowed = unpack(pack(RING))
     np.testing.assert_allclose(pack(unpack(pack(allowed))), pack(allowed))
