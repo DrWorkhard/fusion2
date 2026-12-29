@@ -209,10 +209,10 @@ def round_part(table):
                 pressure=table["pressure"], density=table["density"])
 
 
-# Found by ring_search. Calm for 200 times in a sharp 3D scheme without a controller of its shape; see EXPERIMENTS.md.
+# Found by ring_search with the unevenness of a settled run put in. Calm for 300 times in a sharp 3D scheme without a controller of its shape; see EXPERIMENTS.md.
 RING = dict(
-    pressure=[0.0641, 0.1052, 0.1123, 0.1604, 0.1820, 0.2215, 0.3425, 0.5522],      # at DEPTHS; only the shape counts
-    toroidal=[0.0212, 0.0480, 0.1709, 0.2658, 0.4317, 0.5372, 0.6176],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
-    spin=[-0.1365, -0.3016, -0.3597, -0.5623, -0.9564],      # at SPIN_DEPTHS
-    density=[0.7491, 1.3621, 1.5165, 1.5165, 1.5284],      # at DENSITY_DEPTHS
-    middle=0.0679, field=0.9620, height=1.0609, flux=0.15150)
+    pressure=[0.0599, 0.1085, 0.1156, 0.1512, 0.1782, 0.2341, 0.3559, 0.5477],      # at DEPTHS; only the shape counts
+    toroidal=[0.0203, 0.0464, 0.1613, 0.2784, 0.4383, 0.5367, 0.6282],      # (r times field)^2 at DEPTHS[1:]; only the shape counts
+    spin=[-0.1500, -0.2821, -0.3696, -0.5735, -0.9950],      # at SPIN_DEPTHS
+    density=[0.7373, 1.3406, 1.5585, 1.5585, 1.5585],      # at DENSITY_DEPTHS
+    middle=0.0924, field=0.9583, height=1.0819, flux=0.15451)

@@ -75,6 +75,7 @@ class SteadyRing(SpinningRing):
         """Fuel and heat, or drain, every closed surface as a whole towards its share of the mass and heat inside.
 
         Not cell by cell: in a spinning ring the pressure grows outwards along each surface, and evening that out stirs the plasma.
+        What is added is round. In proportion to the local pressure it would feed every deformation as well.
         """
         depth, h = self._depth(), self.box.h
         inside = np.clip((depth - 0.02) / 0.06, 0, 1)
@@ -91,8 +92,9 @@ class SteadyRing(SpinningRing):
         p_round = self._columns(p)
         even = np.interp(depth, SHELLS, self._shells(p_round) / np.maximum(self._shells(mass), 1e-3)) * mass - p_round
         self.u = self.u.copy()
-        self._change(self.u[1:4] * fuel, self.u[0] * fuel)
-        self.u[4] += (1.5 * (p * heat + self._on_cells(even / 2 * inside))).astype(self.u.dtype)
+        fuel = fuel * self._on_cells(mass)
+        self._change(self.u[1:4] / self.u[0] * fuel, fuel)
+        self.u[4] += (1.5 * (self._on_cells(p_round) * heat + self._on_cells(even / 2 * inside))).astype(self.u.dtype)
 
     def _on_cells(self, f):
         """From the table on (r, z) to the cells."""

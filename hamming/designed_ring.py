@@ -1,6 +1,6 @@
 """A ring drawn on (r, z) by ring_design, put into the 3D simulation and held there at its own profiles of pressure, spin and pitch."""
 import numpy as np
-from scipy.ndimage import binary_dilation
+from scipy.ndimage import binary_dilation, gaussian_filter
 from scipy.interpolate import RegularGridInterpolator
 
 from hamming import ring_design
@@ -9,6 +9,8 @@ from hamming.ring_design import WALL
 from hamming.ring_growth import SHELL
 from hamming.spinning_ring import FLOOR
 from hamming.steady_ring import SHELLS, STEADY, SteadyRing
+
+SMOOTHING, STILLING = 0.5, 0.7      # shares taken away each time, four times per Alfven time
 
 
 class DesignedRing(SteadyRing):
@@ -59,6 +61,23 @@ class DesignedRing(SteadyRing):
         inside = np.clip((depth - 0.02) / 0.06, 0, 1) * volume
         self.held = dict(mass=(inside * table["density"]).sum(), heat=(inside * table["pressure"]).sum(), flux=self._poloidal_flux().min())
         self.pitch_at_start = self.pitch()
+
+    def _hold_spin(self):
+        """Also slow the round stream in the (r, z) plane and smooth what the spin has uneven within a surface.
+
+        The steps of the grid stir up both, the finer the grid the less. A plant has next to none of the stream, and it makes an oval grow that dies out otherwise.
+        Only the round part is touched, so that a deformation is free to grow. This also slows a shift of the whole ring along the axis.
+        """
+        super()._hold_spin()
+        depth, r, mass = self._depth(), (self.edges_r[:-1] + self.box.h / 2)[:, None], np.maximum(self._columns(self.u[0]), 1e-3)
+        across, along = self.cos * self.u[1] + self.sin * self.u[2], self.u[3]
+        inside, core = np.clip((depth - 0.03) / 0.05, 0, 1), (depth > 0.1) * r
+        off = self.wanted_spin(depth)[0] - self._columns(self.cos * self.u[2] - self.sin * self.u[1]) / mass / r
+        turn = self._on_cells(gaussian_filter(off * core, 0.7) / np.maximum(gaussian_filter(core, 0.7), 1e-3) * (depth > 0.1) * inside * SMOOTHING)
+        outward, upward = [self._on_cells(-self._columns(f) / mass * inside * STILLING) for f in (across, along)]
+        x, y, _ = self.box.cells
+        self.u = self.u.copy()
+        self._change(self.u[0] * np.stack([outward * self.cos - turn * y, outward * self.sin + turn * x, upward]))
 
     def wanted_spin(self, depth):
         def spin(d):

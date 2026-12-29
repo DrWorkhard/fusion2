@@ -12,7 +12,7 @@ def test_ring_is_balanced_on_every_grid_and_in_3d():
     assert abs(rim(coarse) - rim(table)) < 0.002
     np.testing.assert_allclose(pitch(coarse, [0.2, 0.5, 0.8]), pitch(table, [0.2, 0.5, 0.8]), rtol=0.03)
     share, motion = held(table)
-    assert 0.35 < share < 0.39 and 0.28 < motion < 0.33 and edge_share(RING) < 0.17
+    assert 0.35 < share < 0.39 and 0.30 < motion < 0.35 and edge_share(RING) < 0.17
     ring = DesignedRing(RING, 40)
     levels, turns = ring.pitch()
     np.testing.assert_allclose(turns.reshape(4, -1).mean(1), pitch(table, levels).reshape(4, -1).mean(1), rtol=0.12)
