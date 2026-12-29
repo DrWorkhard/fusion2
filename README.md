@@ -3,7 +3,7 @@
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge; in simulation it holds
 40 % pressure without any controller of its shape, with a pressure at its edge of 15 % of the highest. In the sharpest 3D scheme it
-stays calm for 300 Alfven times, on one grid so far. The cost of the spin is open. All others are recorded with the reason why they
+stays calm for 300 Alfven times on a coarse grid, but on finer ones a triangle grows slowly. The cost of the spin is open. All others are recorded with the reason why they
 failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed

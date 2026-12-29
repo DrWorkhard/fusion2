@@ -4,7 +4,7 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## How cold can the edge of a ring be while it stays calm? 15 %, and the best ring stays calm for 300 times (2026-12-29)
+## How cold can the edge of a ring be while it stays calm? 15 %, but on fine grids a triangle still grows slowly (2026-12-29)
 Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1 to 5 and 8 crests
 around the axis at any speed, and the ripples in 14 layers. Then it changes all numbers of the ring together by linear programming towards a colder edge and more pressure.
 Units as in the next entry. 3D runs unless noted: 96 cells, kick of 2 %, no controller of tilt or oval; heat, fuel, spin and pitch are held. The edge pressure is given over the highest one.
@@ -22,7 +22,7 @@ Units as in the next entry. 3D runs unless noted: 96 cells, kick of 2 %, no cont
 | One temperature on every surface | 14 % | 41 % | 0.32 | calm for 300 times: tilt wavers between 0.4 and 2.1 %, oval and triangle below 0.8 %, pressure steady |
 | With a price on motion | 16 % | 43 % | 0.20 | 139 times with a tilt of 0.3 to 0.5 %, but in a sharper scheme it reels: from time 120 on the tilt comes and goes between 3 and 14 %. The pressure stays at 41 to 45 % until 204 |
 | The calmest in 2D | 15 % | 40 % | 0.33 | in the sharper scheme (64 cells) calm for 200 times: tilt and triangle about 1 %, an oval that peaks at 4.5 % and sinks to 2.5 %. Then the tilt grows in waves to 41 % at time 285, the pressure sinks to 33 % |
-| **`RING`**: the same after a search with uneven spin, and without the stream that the grid makes | 15 % | 40 % | 0.35 | in the sharper scheme (64 cells) calm for 300 times: tilt below 0.7 %, oval below 0.45 %, triangle below 0.16 %, pressure 39.4 to 39.7 % |
+| **`RING`**: the same after a search with uneven spin, and without the stream that the grid makes | 15 % | 40 % | 0.35 | in the sharper scheme (64 cells) calm for 300 times: tilt below 0.7 %, oval below 0.45 %, triangle below 0.16 %, pressure 39.4 to 39.7 %. **Not on finer grids:** on 96 cells the triangle grows at 0.04 from 0.10 % at time 34 to 0.31 % at 81, tilt and oval stay below 0.3 % |
 
 What makes the difference, in the order it was found:
 - **Start from a cold edge and let the pressure rise steadily inwards.** Hot rings are calm because their pressure is flat inside and falls in one step at the edge, where nothing checks it.
@@ -60,6 +60,13 @@ What makes the difference, in the order it was found:
   - In 3D it still grew, at 0.019. Heat and fuel were added in proportion to the local pressure and so fed the deformation: 0.015 with round heating.
   - The grid stirs a round stream in the (r, z) plane, up to 0.02 near the edge and two to three times weaker on 96 cells. A plant has next to none. With the stream slowed, the oval stops growing (0.004). `DesignedRing` now
     slows it and smooths the spin. A push of 0.02 along the axis without that brake shows that it hides nothing: the ring swings about its place by at most 0.005 after the first time and stays there (16 times).
+- **The triangle of `RING` is real, and 64 cells hide it.** It grows as fast from 0.2 % as from 0.5 %, without controllers, without tilt and oval, and without the square that the grid stamps on the ring, so it is a wave of
+  the ring itself. A third of the ring in round coordinates (Athena++ with a cylindrical grid, no steps at the wall, the round part held as it settled) shows it too: up by a quarter to a third within the first three times, whatever the
+  grid, and then on at 0.02 to 0.03. The 0.07 seen after a change to 128 cells was that first rise. The 2D matrix, started with the same wave, follows it closely for eight times and then gives 0.02, but its slowest
+  modes say only 0.01. So growth in 2D has to be clearly below zero, on the settled profiles, before a ring counts as calm.
+- **The triangle sits where the field nearly closes on itself.** In the core of `RING` the pitch is flat at 0.76 to 0.80, close to 3/4 and 4/5, where lines close after three and four turns. Triangle and square live there. Other flat
+  cores are worse: rings drawn with 0.71 and 0.62 have no ripples at 56 % coil and half the motion, but triangle and oval grow at 0.3 to 0.4 in 2D. With 0.86 the search led back to 0.8.
+- **The drift of the ions against the field does not calm the triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
   resistance: 0.001 at 1e-5, 0.008 at 1e-4, 0.055 at 1e-3. Copper in a plant has 3e-9, which gives about a second, or some 50 ms if it is only 1 cm thick. Coils behind it can catch that.
 - **Crests that hardly move past the wall grow in 2D whatever is changed**: a tilt at 0.04 to 0.05, others with up to 6 crests at up to 0.055 (spin, pressure, pitch, height, shell at twice the
