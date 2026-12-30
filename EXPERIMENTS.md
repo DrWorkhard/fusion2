@@ -74,9 +74,17 @@ What makes the difference, in the order it was found:
   motion of 27 %, but from time 24 on a triangle grew in its core at 0.1, to 1.3 % at time 39. A third of the ring in round coordinates grew it at 0.06 to 0.08 on two grids. The viscosity and resistance of the search had hidden it:
   with 1e-6 for both and 80 cells, 2D gives 0.04 to 0.06 at the same turning. In `RING` that triangle
   dies out at 0.02 and the slowest one neither grows nor decays (0.00). The search now asks for calm with both.
-- **32 % motion is possible with a reserve.** Two rounds of the sharper search gave a ring with every moving wave dying out at 0.011 or more. On 96 cells it holds 39 % at a motion of 34 %, against 40 % for `RING`, and is calm up to time 59,
-  where the run ended: tilt 0.25 %, oval 0.11 %, triangle 0.14 %. A nearly standing wave of the outermost tenth, 0.075 in 2D with 4 crests on two grids (0.045 in `RING`), does not show. From there 2 % less motion costs about 0.02 of the
-  reserve, so about 30 % is the end of this road. `RING` stays until the new ring has run as long and on 128 cells.
+- **All rings with less motion so far grow the same triangle.** It sits at a depth of 0.7 to 0.9 and turns with the plasma there, at 0.6 per crest. Pressure is 39 % in all of them; the search had called each calm.
+
+  | Motion in 3D | Triangle on 96 cells | 2D on the settled profiles |
+  | --- | --- | --- |
+  | 40 % (`RING`) | calm for 164 times | -0.02 |
+  | 34 % | grows at 0.035, seen only from time 60 on | 0.02 |
+  | 27 % | 0.1 from time 24 on | 0.04 |
+  | 24 % | 0.12 from time 24 on | 0.04 |
+
+- **One or two percent of the core pressure decide.** The search draws a ring and adds the unevenness of one settled 3D run. In the core that made the pressure 1 to 2 % too flat, and the triangle of the ring with 24 % went from +0.04 to -0.07.
+  With the unevenness of a run of the new kind it puts all four on the right side.
 - **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.
 - **The drift of the ions against the field does not calm that triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
