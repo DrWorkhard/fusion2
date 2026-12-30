@@ -1,10 +1,11 @@
 # Hamming
 
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
-machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge; in simulation it holds
-38 % pressure without any controller of its shape, with a pressure at its edge of 14 % of the highest. In the sharpest 3D scheme it
-stays calm for 164 Alfven times on 96 cells and for 15 on 128. The cost of the spin is open. All others are recorded with the reason why they
-failed.
+machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge. In ideal fluid simulations with a
+perfectly conducting shell it holds 38 % of the strongest field pressure at the wall (23 % as a mean beta) without any controller of
+its shape; heat, fuel, spin and pitch are held. It stays calm for 164 Alfven times on 96 cells and for 15 more when continued on 128, too
+short to show convergence. As a power plant it fails as drawn: hot edge, no drive for the current, shell too close. All others are
+recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs

@@ -4,6 +4,23 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
+## Would `RING` make a power plant? Not as drawn (2026-12-30)
+Six reviews by reading and small estimates, for a D-T plant of 400 to 2,500 MW fusion with 2.5 to 3 T at the wall. Only the pressures and the price of the spin were calculated twice.
+
+| Point | Verdict | Number |
+| --- | --- | --- |
+| Hot edge | kills it as drawn | 14 % of the highest pressure is about 0.5 MPa; on open field lines it would lose tens of GW against about 80 MW of alpha heat. It has to fall inside the closed surfaces |
+| Current | no answer yet | Undriven it decays in about 100 s. The pressure drives about 6 % of it. Beams would need 125 to 500 MW, the resistive minimum is 12 MW |
+| Copper shell | kills it in front of the blanket | 6 cm from the plasma: about 50 dpa a year, and each cm costs 0.13 of the tritium bred. Liquid lithium behind a thin wall might replace it, unchecked |
+| Spin | payable only from the edge | Momentum stays 1 to 1.5 times as long as heat in most tokamaks, over 5 in NSTX. A push spread through the plasma or beams cost too much; a voltage at the edge 2 to 8 % of the output, if momentum flows inwards by itself, more strongly (R V / chi of 4.6) than theory gives |
+| Heat | far extrapolation | 1.5 times the ITER scaling, half of the NSTX one. The shear should stop ion turbulence, not the electron kind |
+| Alphas | fine | 0.6 % lost |
+| Start | possible in 2D | Without spin a ring is unstable somewhere between 6.5 and 18 %; half the spin carries 15 % calmly. Spin first, then heat |
+| End of a ring | serious | 240 MJ, enough to melt tungsten if it comes within 0.1 ms |
+
+**38 % is the flattering number.** The same state gives 29 % for the plain mean pressure over the strongest field pressure at the wall, and 23 % for the mean pressure over the mean field pressure, which is closest to
+the beta others publish. In 3D the controllers replace 2.3 % of the spin per Alfven time but only 0.2 % of the heat: friction on the grid or outflow, not known which.
+
 ## How cold can the edge of a ring be while it stays calm? 14 %, on two fine grids so far (2026-12-29)
 Field lines just outside the ring end on the metal, so a plant needs nearly no pressure at the edge. `hamming/ring_search.py` finds the large deformations with 1 to 5 and 8 crests
 around the axis at any speed, and the ripples in 14 layers. Then it changes all numbers of the ring together by linear programming towards a colder edge and more pressure.
@@ -23,7 +40,7 @@ Units as in the next entry. 3D runs unless noted: 96 cells, kick of 2 %, no cont
 | With a price on motion | 16 % | 43 % | 0.20 | 139 times with a tilt of 0.3 to 0.5 %, but in a sharper scheme it reels: from time 120 on the tilt comes and goes between 3 and 14 %. The pressure stays at 41 to 45 % until 204 |
 | The calmest in 2D | 15 % | 40 % | 0.33 | in the sharper scheme (64 cells) calm for 200 times: tilt and triangle about 1 %, an oval that peaks at 4.5 % and sinks to 2.5 %. Then the tilt grows in waves to 41 % at time 285, the pressure sinks to 33 % |
 | The same after a search with uneven spin, and without the stream that the grid makes | 15 % | 40 % | 0.35 | in the sharper scheme (64 cells) calm for 300 times: tilt below 0.7 %, oval below 0.45 %, triangle below 0.16 %, pressure 39.4 to 39.7 %. **Not on finer grids:** on 96 cells the triangle grows at 0.04 from 0.10 % at time 34 to 0.31 % at 81, tilt and oval stay below 0.3 % |
-| **`RING`**: searched with a reserve | 14 % | 38 % | 0.41 | in the sharper scheme on 96 cells calm for 164 times: from time 40 on tilt 0.08 to 0.29 %, oval 0.06 to 0.10 %, triangle 0.05 to 0.10 %, none with a trend, pressure 38.4 %. Carried on with 128 cells from time 79 to 94: tilt 0.15 %, oval 0.07 %, triangle 0.12 % |
+| **`RING`**: searched with a reserve | 14 % | 38 % | 0.41 | in the sharper scheme on 96 cells calm for 164 times: from time 40 on tilt 0.08 to 0.29 %, oval 0.06 to 0.10 %, triangle 0.05 to 0.10 %, none with a trend, pressure 38.4 %. Carried on with 128 cells from time 79 to 94, without a new kick: tilt 0.15 %, oval 0.07 %, triangle from 0.08 to 0.12 % |
 
 What makes the difference, in the order it was found:
 - **Start from a cold edge and let the pressure rise steadily inwards.** Hot rings are calm because their pressure is flat inside and falls in one step at the edge, where nothing checks it.
@@ -76,20 +93,22 @@ What makes the difference, in the order it was found:
   dies out at 0.02 and the slowest one neither grows nor decays (0.00). The search now asks for calm with both.
 - **All four rings with less motion grow the same triangle.** It sits at a depth of 0.7 to 0.9 and turns with the plasma there, at 0.6 per crest. Pressure is 38 to 39 % in all; the search had called each calm.
 
-  | Motion in 3D | Triangle on 96 cells | 2D on the settled profiles, 104 cells, new damping |
+  | Motion in 3D | Triangle on 96 cells | 2D on the settled profiles, core triangle, 88 cells, fourth-order slopes |
   | --- | --- | --- |
-  | 40 % (`RING`) | calm for 164 times | -0.04 |
-  | 34 % | grows at 0.035, seen only from time 60 on | 0.05 |
+  | 40 % (`RING`) | calm for 164 times | -0.05 |
+  | 34 % | grows at 0.035, seen only from time 60 on | 0.07 |
   | 29 % | 0.09 from time 26 on | 0.00 |
-  | 27 % | 0.1 from time 24 on | grows (not repeated) |
-  | 24 % | 0.12 from time 24 on | 0.07 |
+  | 27 % | 0.1 from time 24 on | 0.08 |
+  | 24 % | 0.12 from time 24 on | 0.08 |
 
-- **Two things had hidden it.** One or two percent of the core pressure decide: the search adds the unevenness of a settled 3D run to each ring, and that of another kind of ring made the core too flat and turned +0.04 into -0.07.
-  And `GRAIN`, meant for waves a few cells long, held the triangle back by 0.02 to 0.03. It now goes with the third power of the Laplacian instead of the second.
-- **It is not an error of the 3D grid.** Carried on from time 26 with 128 cells, the triangle of the ring with 29 % motion grew from 0.15 to 0.35 % by time 36.5, at 0.065 like on 96 cells. Without any controller it grew
-  as well. A third of the ring in round coordinates, with the round part held still, gives only 0.03 on five grids and from a wave five times smaller. Why it gives half is open. A ring needs a reserve of 0.04 in 2D until that is known.
-- **All four have a wide flat stretch at a pitch of 3/4, `RING` has not.** Between depths of 0.45 and 0.75 theirs stays at 0.73 to 0.77. In `RING` it reaches 0.81 at 0.65 and runs through 3/4 quickly on both sides.
-  Resistance does not drive the triangle: at the turning seen in 3D it dies out faster with more of it. A lower pressure in the core does not calm it either and costs 7 to 50 % of the pressure held.
+- **Three things had hidden it in 2D.** One or two percent of the core pressure decide, and the search had added the unevenness of another kind of ring. `GRAIN`, meant for waves a few cells long, held the triangle back; it now
+  goes with the third power of the Laplacian. And 64 cells are too few: at 88 the rings with 27 and 34 % grow in 2D as well.
+- **It is not an error of the 3D grid.** Carried on from time 26 with 128 cells, the triangle of the ring with 29 % motion grew from 0.15 to 0.35 % by time 36.5, at 0.065 like on 96 cells. Without any controller it grew as well.
+  Part of the gap to 2D is a first rise before the slowest mode decides: the 3D wave of the ring with 24 %, carried on in 2D, grows 3.3 times in 12.5 times (4.8 in 3D), that of the ring with 29 % 1.7 times in 10 (2.5).
+  About 0.03 is unexplained. A third of the ring in round coordinates gives half of 3D, but its frozen round part is out of balance by 5 to 23 %.
+- **It belongs to a pitch of 2/3.** On the surfaces at 0.65 to 0.85 two crests the short way carry 63 to 89 % of it, in 2D and in 3D. Moving the core pitch of the ring with 24 % away from 2/3, up or down, takes 0.08 to about 0 in 2D.
+  Mean square of 3 x pitch - 2 between 0.6 and 0.95, root: `RING` 0.27, the others 0.10 to 0.21. A first sieve, no proof: an older ring passed it and grew a triangle.
+  More pressure there drives it, more spin calms it, shear of the spin hardly matters, more resistance calms it. A lower pressure in the core does not calm it and costs 7 to 50 % of the pressure held.
 - **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.
 - **The drift of the ions against the field does not calm that triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
@@ -209,7 +228,7 @@ of the heating power, at 0.2 dollars per W as for a voltage at the edge; beams c
 | --- | --- | --- | --- | --- |
 | Spin 0.6 to 0.9, motion 22 % of the heat | about 200 | about 65 | 49 | 43 |
 | The ring before `RING`, motion 33 % (interpolated) | impossible | about 100 | about 52 | 43 |
-| `RING`, spin 0.15 to 1.0, motion 38 % (interpolated) | impossible | about 130 | about 54 | 43 |
+| `RING`, spin 0.15 to 1.0, motion 38 % | impossible | 158, only 775 MW net | 55 | 43 |
 
 Compact tokamaks reach more than five times as long: 170 against 30 ms in [NSTX](https://nstx.pppl.gov/nstxhome/DragNDrop/Publications_Presentations/Publications/2008%20Papers/Solomon_PRL.pdf).
 Whether a ring in a can does is not known.
