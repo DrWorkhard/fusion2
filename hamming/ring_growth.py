@@ -13,7 +13,7 @@ GAMMA = 5 / 3
 OUTSIDE = 0.04      # depth over which the plasma turns into the outside
 STICKY = 0.05       # viscosity outside
 DRAG = 3.0          # and friction
-GRAIN = 0.001       # damping of waves two to five cells long, which the grid makes unstable in a good conductor; 12 cells: below 0.01
+GRAIN = 0.0004      # damping of waves two to four cells long, which the grid makes unstable in a good conductor; 12 cells: below 0.001. With one power of the Laplacian less it also held a triangle that grows
 SHELL = 0.15        # open flux, over the flux the ring traps, between ring and metal shell; the shell follows the field there and leaves the axis open
 FASTEST = 3.0       # Alfven speed at which density is raised, outside mostly
 
@@ -73,14 +73,14 @@ def matrix(table, n, viscosity, resistance, outer_resistance, shell_resistance=0
         return [[odd, -mix, none], [mix, odd, none], [none, none, even]]
     thick, poor, slow = spread(viscosity + STICKY * (1 - inside)), spread(resistance + outer_resistance * (1 - inside)), diag(DRAG * (1 - inside))
     fine = spread(np.ones(size))
-    fine = [[-GRAIN * table["h"] ** 3 * f for f in row] for row in product(fine, fine)]
+    fine = [[GRAIN * table["h"] ** 5 * f for f in row] for row in product(fine, product(fine, fine))]
     turning = [[none, 2 * diag(speed / r), none], [-diag(round_odd @ speed + speed / r), none, -diag(free_z @ speed)], [none] * 3]
     drift = product(cross([0 * speed, speed, 0 * speed], -1), curl)
     push = cross(b, 1)
     slopes = {k: (round_even @ f, 0 * f, free_z @ f) for k, f in (("p", p), ("density", density))}
     diverge = [odd_r + over_r, around, d_z]
     fine_free = free_2 - n * n * over_r @ over_r
-    decay = -carried + resistance * fine_free - GRAIN * table["h"] ** 3 * fine_free @ fine_free
+    decay = -carried + resistance * fine_free + GRAIN * table["h"] ** 5 * fine_free @ fine_free @ fine_free
 
     rows = []
     for i, gradient in enumerate((free_r, around, free_z)):

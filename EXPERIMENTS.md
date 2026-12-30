@@ -74,17 +74,20 @@ What makes the difference, in the order it was found:
   motion of 27 %, but from time 24 on a triangle grew in its core at 0.1, to 1.3 % at time 39. A third of the ring in round coordinates grew it at 0.06 to 0.08 on two grids. The viscosity and resistance of the search had hidden it:
   with 1e-6 for both and 80 cells, 2D gives 0.04 to 0.06 at the same turning. In `RING` that triangle
   dies out at 0.02 and the slowest one neither grows nor decays (0.00). The search now asks for calm with both.
-- **All rings with less motion so far grow the same triangle.** It sits at a depth of 0.7 to 0.9 and turns with the plasma there, at 0.6 per crest. Pressure is 39 % in all of them; the search had called each calm.
+- **All four rings with less motion grow the same triangle.** It sits at a depth of 0.7 to 0.9 and turns with the plasma there, at 0.6 per crest. Pressure is 38 to 39 % in all; the search had called each calm.
 
-  | Motion in 3D | Triangle on 96 cells | 2D on the settled profiles |
+  | Motion in 3D | Triangle on 96 cells | 2D on the settled profiles, 104 cells, new damping |
   | --- | --- | --- |
-  | 40 % (`RING`) | calm for 164 times | -0.02 |
-  | 34 % | grows at 0.035, seen only from time 60 on | 0.02 |
-  | 27 % | 0.1 from time 24 on | 0.04 |
-  | 24 % | 0.12 from time 24 on | 0.04 |
+  | 40 % (`RING`) | calm for 164 times | -0.04 |
+  | 34 % | grows at 0.035, seen only from time 60 on | 0.05 |
+  | 29 % | 0.09 from time 26 on | 0.00 |
+  | 27 % | 0.1 from time 24 on | grows (not repeated) |
+  | 24 % | 0.12 from time 24 on | 0.07 |
 
-- **One or two percent of the core pressure decide.** The search draws a ring and adds the unevenness of one settled 3D run. In the core that made the pressure 1 to 2 % too flat, and the triangle of the ring with 24 % went from +0.04 to -0.07.
-  With the unevenness of a run of the new kind it puts all four on the right side.
+- **Two things had hidden it.** One or two percent of the core pressure decide: the search adds the unevenness of a settled 3D run to each ring, and that of another kind of ring made the core too flat and turned +0.04 into -0.07.
+  And `GRAIN`, meant for waves a few cells long, held the triangle back by 0.02 to 0.03. It now goes with the third power of the Laplacian instead of the second.
+- **A round grid gives less.** A third of the ring with 29 % motion grows at 0.03 on five grids (48 to 96 cells) and from a wave five times smaller, the one with 34 % hardly at all. The weak stream in the (r, z) plane changes nothing.
+  So about 0.04 to 0.06 of the growth in 3D comes from the square grid. Until that is settled a ring needs a reserve of 0.04.
 - **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.
 - **The drift of the ions against the field does not calm that triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
@@ -111,8 +114,8 @@ Also learnt:
 - A slope of the spin calms a ripple only if it moves it along the line fast enough against the shear of the field. If not, take the worst place of the wave.
 - Too much viscosity in 2D hides slow deformations that grow in 3D. Judge at 1e-4.
 - A search near a few turning speeds misses modes. Cover all speeds from zero to the fastest spin times n.
-- In a good conductor the matrix grows waves of its own, a few cells long, at up to 0.6 on 48 to 72 cells. A weak damping of such waves (`GRAIN`) removes them, and 48 cells then
-  agree with 96 within 0.02 to 0.04.
+- In a good conductor the matrix grows waves of its own, a few cells long, at up to 0.6 on 48 to 72 cells. A weak damping of such waves (`GRAIN`) removes them. Check that it leaves the
+  wanted waves alone.
 - The few cells around the axis cannot tell three crests from one. The "triangle" of older 3D runs, always 0.44 times the tilt, was the tilt.
 - With 9 waves and more the 2D matrix grows modes of its own at 48 cells. Use the ripple theory there.
 - A calm layer does not show how close it is to rippling, so that the search runs blindly into the limit. Check each also with a steeper fall of pressure.

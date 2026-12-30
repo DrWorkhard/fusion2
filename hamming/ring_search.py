@@ -36,9 +36,9 @@ EDGE = 12.0                                 # price of more
 RIPPLES = 4.0                               # price of growth of the finest ripples, for each layer
 UNREST = 12.0                               # price of growth of a large deformation beyond SLOW; the reserve is needed, since 0.00 here still grew at 0.02 to 0.04 on fine 3D grids
 SLOW = -0.02
-STILL = (0.06, 0.09), (0.26, 0.035)         # crests at the edge that move past the wall more slowly than the first may grow at up to the second; in 3D they stop at 2 % or do not show
+STILL = (0.06, 0.09), (0.26, 0.045)         # crests at the edge that move past the wall more slowly than the first may grow at up to the second; in 3D they stop at 2 % or do not show
 PROBE = 0.1                                 # of SPREAD, to find slopes
-UNEVEN = dict(np.load(Path(__file__).parents[1] / "data" / "settled_ring.npz"))       # a settled 3D run on 96 cells less the ring it was drawn from; r, z over half the height
+UNEVEN = dict(np.load(Path(__file__).parents[1] / "data" / "settled_ring.npz"))       # a settled 3D run on 96 cells less the ring it was drawn from; r, z over half the height. In the core 1 % of the pressure decides: check a new ring with its own settled profiles
 
 
 def settled(ring, cells, rows=None):
