@@ -86,8 +86,10 @@ What makes the difference, in the order it was found:
 
 - **Two things had hidden it.** One or two percent of the core pressure decide: the search adds the unevenness of a settled 3D run to each ring, and that of another kind of ring made the core too flat and turned +0.04 into -0.07.
   And `GRAIN`, meant for waves a few cells long, held the triangle back by 0.02 to 0.03. It now goes with the third power of the Laplacian instead of the second.
-- **A round grid gives less.** A third of the ring with 29 % motion grows at 0.03 on five grids (48 to 96 cells) and from a wave five times smaller, the one with 34 % hardly at all. The weak stream in the (r, z) plane changes nothing.
-  So about 0.04 to 0.06 of the growth in 3D comes from the square grid. Until that is settled a ring needs a reserve of 0.04.
+- **It is not an error of the 3D grid.** Carried on from time 26 with 128 cells, the triangle of the ring with 29 % motion grew from 0.15 to 0.35 % by time 36.5, at 0.065 like on 96 cells. Without any controller it grew
+  as well. A third of the ring in round coordinates, with the round part held still, gives only 0.03 on five grids and from a wave five times smaller. Why it gives half is open. A ring needs a reserve of 0.04 in 2D until that is known.
+- **All four have a wide flat stretch at a pitch of 3/4, `RING` has not.** Between depths of 0.45 and 0.75 theirs stays at 0.73 to 0.77. In `RING` it reaches 0.81 at 0.65 and runs through 3/4 quickly on both sides.
+  Resistance does not drive the triangle: at the turning seen in 3D it dies out faster with more of it. A lower pressure in the core does not calm it either and costs 7 to 50 % of the pressure held.
 - **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.
 - **The drift of the ions against the field does not calm that triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the

@@ -15,11 +15,14 @@ def test_matrix_is_the_linearisation_of_the_full_equations(monkeypatch):
     wave = np.exp(-((r - 0.62) ** 2 + (z - 0.05) ** 2) / 0.18 ** 2) * ((a[0] + 1j * a[1]) * np.array([1, 5, 5])[:, None, None, None] * np.stack([0 * r + 1, r - 0.6, z])[:, None]).sum(0)
     wave[3:6] *= 0.1        # the vector potential
 
+    def slope_of(f, h, axis):       # fourth order; wrong only at the walls, where the wave is zero
+        return (8 * (np.roll(f, -1, axis) - np.roll(f, 1, axis)) - np.roll(f, -2, axis) + np.roll(f, 2, axis)) / 12 / h
+
     def d_r(f):
-        return np.gradient(f, table["h"], axis=-2)
+        return slope_of(f, table["h"], -2)
 
     def d_z(f):
-        return np.gradient(f, table["hz"], axis=-1)
+        return slope_of(f, table["hz"], -1)
 
     def around(f):
         return np.fft.ifft(1j * turns * np.fft.fft(f, axis=0), axis=0).real / r

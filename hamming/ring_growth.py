@@ -21,11 +21,16 @@ FASTEST = 3.0       # Alfven speed at which density is raised, outside mostly
 def derivatives(nr, nz, h, hz, axis, wall):
     """d/dr, d/dz and the plain second derivatives. axis: +1 for a function even in r, -1 for an odd one; wall: +1 flat there, -1 zero there."""
     def line(n, h, first, last):
-        one = sp.diags([-np.ones(n - 1), np.ones(n - 1)], [-1, 1]).tolil()
+        one = sp.diags([1.0, -8.0, 8.0, -1.0], [-2, -1, 1, 2], shape=(n, n)).tolil()        # fourth order: the core triangle has layers a few cells thin
         two = sp.diags([np.ones(n - 1), np.full(n, -2.0), np.ones(n - 1)], [-1, 0, 1]).tolil()
-        one[0, 0], one[-1, -1] = -first, last
+        one[0, 0] -= 8 * first
+        one[0, 1] += first
+        one[1, 0] += first
+        one[-1, -1] += 8 * last
+        one[-1, -2] -= last
+        one[-2, -1] -= last
         two[0, 0], two[-1, -1] = first - 2, last - 2
-        return one / 2 / h, two / h ** 2
+        return one / 12 / h, two / h ** 2
     (d_r, d_rr), (d_z, d_zz) = line(nr, h, axis, wall), line(nz, hz, wall, wall)
     i_r, i_z = sp.identity(nr), sp.identity(nz)
     return sp.kron(d_r, i_z).tocsr(), sp.kron(i_r, d_z).tocsr(), (sp.kron(d_rr, i_z) + sp.kron(i_r, d_zz)).tocsr()
