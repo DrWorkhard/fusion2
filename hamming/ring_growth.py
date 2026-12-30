@@ -101,8 +101,8 @@ def matrix(table, n, viscosity, resistance, outer_resistance, shell_resistance=0
 
 
 # viscosity, resistance and the resistance outside. Waves deep in the ring need a good conductor to show, the tilt grows faster in a poor one.
-# Five times the viscosity hides an oval and a triangle that grow in 3D.
-GASES = {"": (1e-5, 5e-6, 0.005), " torn": (1e-4, 3e-4, 0.005)}
+# The friction of "" hides triangles of the core that grow in 3D; " thin" shows them, from 80 cells on.
+GASES = {"": (1e-5, 5e-6, 0.005), " thin": (1e-6, 1e-6, 0.005), " torn": (1e-4, 3e-4, 0.005)}
 
 
 def modes(table, n, near, gas="", count=5, floor=-0.06):

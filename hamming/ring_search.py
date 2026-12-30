@@ -27,16 +27,16 @@ RESERVE = 0.05                              # growth allowed when steeper
 PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
 WAVES = 1, 2, 3, 4, 5, 6, 8                  # around the axis; a ring calm for 1 to 3 waves and for the finest ripples may still grow at 0.3 with 5
 DEPTHS = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96])        # where the pitch is checked
-MOTION = 0.45                               # over the heat; more has a price
-PUSH = 3.0                                  # that price
+MOTION = 0.2                                # over the heat; more has a price
+PUSH = 8.0                                  # that price
 EDGE_SPIN, EDGE_DENSITY = -0.15, 0.55         # the edge rubs on the exhaust and loses plasma to it; this is what the 3D simulation settles to
-CELLS = 64                                  # across the ring; with 48 the waves of a good conductor are too coarse
+CELLS = 80                                  # across the ring; with 64 the triangles of the core that grow in 3D hardly show
 COLD = 0.2                                  # pressure at the edge, over the highest, that is low enough for now
 EDGE = 12.0                                 # price of more
 RIPPLES = 4.0                               # price of growth of the finest ripples, for each layer
 UNREST = 12.0                               # price of growth of a large deformation beyond SLOW; the reserve is needed, since 0.00 here still grew at 0.02 to 0.04 on fine 3D grids
-SLOW = -0.045
-STILL = 0.06, 0.06                          # crests that move past the wall more slowly than the first grow at up to the second, whatever is changed; in 3D they stop at 2 %
+SLOW = -0.02
+STILL = (0.06, 0.09), (0.26, 0.035)         # crests at the edge that move past the wall more slowly than the first may grow at up to the second; in 3D they stop at 2 % or do not show
 PROBE = 0.1                                 # of SPREAD, to find slopes
 UNEVEN = dict(np.load(Path(__file__).parents[1] / "data" / "settled_ring.npz"))       # a settled 3D run on 96 cells less the ring it was drawn from; r, z over half the height
 
@@ -104,7 +104,7 @@ def score(seen, growths):
 
 
 def counts(n, growth):
-    return abs(growth.imag) / n > STILL[0] or growth.real > STILL[1]
+    return growth.real > next((limit for speed, limit in STILL if abs(growth.imag) / n < speed), -9)
 
 
 def _find(task):
@@ -115,11 +115,11 @@ def _find(task):
 def deformations(pool, ring, waves=WAVES):
     """Every one that grows or nearly does, fastest first: waves around the axis, gas, growth + i turning, state."""
     table, numbers, kept = settled(ring, CELLS), pack(ring), []
-    for found in pool.imap(_find, [(numbers, n, near, gas) for n in waves for near in places(table, n) for gas in (GASES if n == 1 else [""])]):
+    for found in pool.imap(_find, [(numbers, n, near, gas) for n in waves for near in places(table, n) for gas in (GASES if n == 1 else ["", " thin"])]):
         for new in found:
             if not any(new[:2] == old[:2] and abs(new[2] - old[2]) < 0.004 for old in kept):
                 kept.append(new)
-    return sorted(kept, key=lambda d: -d[2].real)[:26]        # calm ones too: a small change can wake them
+    return sorted(kept, key=lambda d: -d[2].real)[:40]        # calm ones too: a small change can wake them
 
 
 def with_sleeping(pool, numbers, found, woken):

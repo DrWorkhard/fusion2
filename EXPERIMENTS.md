@@ -70,6 +70,14 @@ What makes the difference, in the order it was found:
 - **A search with a reserve removes it.** On the settled profiles with a viscosity of 1e-5 and a resistance of 5e-6 (64 cells) every wave was asked to die out at 0.045. One round gave `RING`: triangle and square of the core at -0.03 and
   -0.05 instead of 0.02, for 1.5 % less pressure and a sixth more motion. New is mostly a pitch of 0.65 to 0.69 in the innermost sixth. Slow waves of the edge remain, a triangle at 0.02, turning at 0.17 per crest. In 3D what is left
   of the triangle sits there too, at the same size from time 0 to 94, and the core keeps still (speed of 3 to 5 parts in 10,000 on both grids).
+- **Too little motion wakes the triangle again, and the search did not see it.** Asked for less motion, the search came to 25 % of the heat at the same pressure, with every core wave dying out in 2D. On 96 cells in 3D that ring held 39 % at a
+  motion of 27 %, but from time 24 on a triangle grew in its core at 0.1, to 1.3 % at time 39. A third of the ring in round coordinates grew it at 0.06 to 0.08 on two grids. The viscosity and resistance of the search had hidden it:
+  with 1e-6 for both and 80 cells, 2D gives 0.04 to 0.06 at the same turning. In `RING` that triangle
+  dies out at 0.02 and the slowest one neither grows nor decays (0.00). The search now asks for calm with both.
+- **32 % motion is possible with a reserve.** Two rounds of the sharper search gave a ring with every moving wave dying out at 0.011 or more. On 96 cells it holds 39 % at a motion of 34 %, against 40 % for `RING`, and is calm up to time 59,
+  where the run ended: tilt 0.25 %, oval 0.11 %, triangle 0.14 %. A nearly standing wave of the outermost tenth, 0.075 in 2D with 4 crests on two grids (0.045 in `RING`), does not show. From there 2 % less motion costs about 0.02 of the
+  reserve, so about 30 % is the end of this road. `RING` stays until the new ring has run as long and on 128 cells.
+- **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.
 - **The drift of the ions against the field does not calm that triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
   resistance: 0.001 at 1e-5, 0.008 at 1e-4, 0.055 at 1e-3. Copper in a plant has 3e-9, which gives about a second, or some 50 ms if it is only 1 cm thick. Coils behind it can catch that.
