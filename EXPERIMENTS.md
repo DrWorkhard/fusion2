@@ -34,7 +34,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | Edge nearly at rest, moderate spin in the core (`data/half_friction_ring.json`) | 34 % | 27 % | 0.18 | **Stands, but its tilt creeps up.** 96 cells for 169 times: tilt 0.5 % at 30, 1.1 % at 92, 1.5 % at 110, 2.1 % at 169, the rest below 0.4 %. The outer fifth slowly opens: lines lost from depth 0.2 none at 70, 8 % at 119, 33 % at 169, never from 0.3. 128 cells for 75 times: tilt swells between 0.5 and 1.5 %, 5 crests 0.6 % and level |
 | The same, cooler edge | 33 % | 10 % | 0.22 | 96 cells for 70 times: tilt climbs to 2.0 % by 58 and stands there, the rest below 0.35 %, no line lost from 0.2 inwards. But the edge warms to 18 to 20 %, this run let no heat out |
 | The same, cold edge | 32 % | 5 % | 0.23 | **Fails.** With the heat let out the edge stays cold, tilt 0.6 to 1.3 %. A triangle in the core grows at 0.04 to 0.06, from 0.37 % at time 14 to 1.3 % at 46 |
-| Three rings with an edge of 3 % and full spin | 36 to 38 % | 3 % | 0.46 to 0.49 | Tilt climbs to 3 to 5 % by time 50 to 64. A shell at half the distance helps a little (3.1 instead of 3.9 %) |
+| Three rings with full spin and a very cold edge | 36 to 38 % | 1 % | 0.45 to 0.50 | **Fail.** The first turns triangular, the others tilt at 0.04 to 0.09. The best, with the shell at half the distance, holds 35 % for 79 times while its tilt creeps from 1.3 to 4.9 %. 2D gave that tilt 0.00. The cold edge itself is not the cause: the tilt sits at a depth of 0.6 |
 | Core pitch 0.80 to 0.85 | 37 % | 14 % | 0.28 | Oval grows at 0.04 on 96 and on 128 cells |
 | Five rings near `RING` with less motion | 38 to 39 % | 14 % | 0.24 to 0.35 | Triangle grows at 0.04 to 0.12 on 96 cells. Real in three, mostly an error of the grid in the ones with 0.29 and 0.35, which sit at the limit |
 | Spin only in a thin rim | 39 % | 17 % | 0.03 | Tilt climbs to 5.9 % by time 69 |
@@ -43,6 +43,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | The same on a round grid | 20 % | 7 % | 0 | Core waves below 0.7 % for 36 times, hardly a line leaves. Weaker kick, no controllers |
 
 **What makes a ring calm**
+- **A cold edge costs motion, not pressure.** An edge of 1 % needs a high, flat pitch outside (0.94 to 0.90 down to a depth of 0.3), which lets the spin tear the ripples apart. 3 to 5 % would still lose GW along the open lines; 1 % is the optimistic end.
 - **Pressure that rises steadily inwards.** Hot rings look calm because their pressure falls in one step at the edge, where nothing checks it.
 - **A spin that rises steadily inwards** tears short waves apart. Without spin 4 to 11 % are nearly free of ripples, with it 40 %.
 - **A metal shell that follows the field outside the ring** (`SHELL`: 0.03 radii away at half height, up to 0.1 at the ends, open along the axis). In a plain can the ring tilts at 0.09 to 0.26. At a third of that distance it does harm. If
