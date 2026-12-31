@@ -31,7 +31,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | Ring | Held | Edge | Motion | In 3D |
 | --- | --- | --- | --- | --- |
 | **`RING`** | 38 % | 14 % | 0.41 | **Passes.** 96 cells for 164 times, 128 cells for 170: tilt climbs from 0.15 to 0.5 %, the rest below 0.12 %, no field line lost from depth 0.2 inwards |
-| Edge nearly at rest, moderate spin in the core (`data/half_friction_ring.json`) | 34 % | 27 % | 0.18 | **Passes, but its tilt creeps up.** 96 cells for 161 times so far: tilt 0.5 to 1.1 % until 70, 1.8 % and level from 140 to 161, the rest below 0.35 %. No line lost from depth 0.2 inwards at 70, 8 % from 0.2 at 119. 128 cells for 72 times: tilt 0.5 to 1.5 %, triangle 0.3 to 0.5 % |
+| Edge nearly at rest, moderate spin in the core (`data/half_friction_ring.json`) | 34 % | 27 % | 0.18 | **Stands, but its tilt creeps up.** 96 cells for 169 times: tilt 0.5 % at 30, 1.1 % at 92, 1.5 % at 110, 2.1 % at 169, the rest below 0.4 %. The outer fifth slowly opens: lines lost from depth 0.2 none at 70, 8 % at 119, 33 % at 169, never from 0.3. 128 cells for 75 times: tilt swells between 0.5 and 1.5 %, 5 crests 0.6 % and level |
 | The same, cooler edge | 33 % | 10 % | 0.22 | 96 cells for 70 times: tilt climbs to 2.0 % by 58 and stands there, the rest below 0.35 %, no line lost from 0.2 inwards. But the edge warms to 18 to 20 %, this run let no heat out |
 | The same, cold edge | 32 % | 5 % | 0.23 | **Fails.** With the heat let out the edge stays cold, tilt 0.6 to 1.3 %. A triangle in the core grows at 0.04 to 0.06, from 0.37 % at time 14 to 1.3 % at 46 |
 | Three rings with an edge of 3 % and full spin | 36 to 38 % | 3 % | 0.46 to 0.49 | Tilt climbs to 3 to 5 % by time 50 to 64. A shell at half the distance helps a little (3.1 instead of 3.9 %) |
@@ -61,21 +61,21 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
   hide triangle and oval; half a ring in round coordinates with the round part held is too kind to the oval.
 - **Ripples belong checked down to a depth of 0.91.** Before 31 December the search stopped at 0.75 and missed one at 0.2.
 - **A new wave first grows for three to five times**, by a third to a half, whatever becomes of it. Only what comes after counts.
-- **Crests that hardly move past the wall** grow in 2D at 0.04 to 0.055 whatever is changed. In 3D they stop at 2 % or do not show, so the search allows them.
+- **Crests that hardly move past the wall** grow in 2D at 0.04 to 0.055 whatever is changed. In `RING` and rings with a hot edge they stop at 2 % in 3D or do not show; with less spin see below.
 - **Calm for 120 times is not calm for good.** One ring tipped over at time 240. 64 cells hide the triangle.
 - A second 3D program, a second linear code and a third of the ring in round coordinates agree with the results above. The drift of ions against electrons (150 ion skin depths, plant size) helps neither triangle nor edge.
-- **The 2D search misses core triangles that sit at the limit.** The ring with 5 % edge shows none in 2D (-0.01, viscosity and resistance 1e-6), yet it grows in full 3D and in a third of the ring in round coordinates with the round part held. That test
-  takes ten minutes and tells rings apart, growth over a few times by cells to the wall:
+- **Slow waves are not harmless after all.** The triangle of the ring with 5 % edge turns at only 0.2 per crest although its largest motion sits at a depth of 0.75. The search let it pass, since it allowed 0.045 to waves that slow, and 2D gives
+  it 0.015 at most. It grows in full 3D and in a third of the ring in round coordinates with the round part held. That test takes ten minutes at 96 cells to the wall. Growth over a few times:
 
   | Ring | 48 | 64 | 96 |
   | --- | --- | --- | --- |
-  | 5 % edge, half the friction | 0.045 | | 0.06 |
-  | 27 % edge, half the friction | | | 0.01 to 0.03 in the pressure, 0.05 in the speed at a sixth of the size |
+  | Half the friction, 5 % edge | 0.045 | | 0.06 |
+  | Half the friction, 27 % edge | | | 0.01 to 0.03 in the pressure, 0.05 in the speed; in full 3D it stays below 0.35 % |
   | Motion 0.24 | 0.11 | | 0.06 |
   | Motion 0.29 | 0.053 | 0.040 | about 0 |
   | Motion 0.35 | 0.046 | 0.034 | -0.03 |
 
-  In 2D with 1e-7 for both, waves appear in every ring, also in `RING`, and wander with the mesh: not usable at 88 cells.
+  2D with a viscosity and resistance of 1e-7 does not help: waves appear in every ring, also in `RING`, and wander with the mesh.
 
 **Traps**
 - A search finds every gap in its own checks. Look at a sudden gain with a second measure, and watch waves that sleep far below zero: they can wake within one step.
