@@ -209,7 +209,17 @@ def frozen(surface, spin, start, spin_slope=0.0):
     matrix -= 0.002 / known["h"] * sp.kron(sp.identity(4), sp.diags([1.0, -4.0, 6.0, -4.0, 1.0], [-2, -1, 0, 1, 2], (m, m)))   # against waves of two cells
     inner = np.tile((points >= 3) & (points < m - 3), 4)
     matrix = matrix.tocsr()[inner][:, inner].tocsc()
-    return float(sla.eigs(matrix, k=6, sigma=0.4, return_eigenvectors=False, tol=1e-3, v0=np.ones(matrix.shape[0])).real.max())
+    start = np.ones(matrix.shape[0])
+    return max(nearest_growth(matrix, start, near) for near in (0.4, 2.0))        # steep edges have ripples of 2 and more
+
+
+def nearest_growth(matrix, start, near):
+    """A growing ripple stands alone and is found in a few steps. The calm ones crowd together, so waiting for all of them would take forever."""
+    try:
+        found = sla.eigs(matrix, k=6, sigma=near, return_eigenvectors=False, tol=1e-3, v0=start, maxiter=20)
+    except sla.ArpackNoConvergence as stopped:
+        found = stopped.eigenvalues
+    return float(max(found.real, default=0.0))
 
 
 def follow(surface, spin, spin_slope):

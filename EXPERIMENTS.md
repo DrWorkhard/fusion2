@@ -10,7 +10,7 @@ Six reviews by reading and small estimates, for a D-T plant of 400 to 2,500 MW f
 | Point | Verdict | Number |
 | --- | --- | --- |
 | Hot edge | kills it as drawn | 14 % of the highest pressure is about 0.5 MPa; on open field lines it would lose tens of GW against about 80 MW of alpha heat. It has to fall inside the closed surfaces |
-| Current | no answer yet | Undriven it decays in about 100 s. The pressure drives about 6 % of it. Beams would need 125 to 500 MW, the resistive minimum is 12 MW |
+| Current | no steady drive | Without a post pressure and any push around the axis cannot make the toroidal field: 87 % of the current along the field must be driven. Waves or beams need 430 to 1,200 MW, the resistive minimum is 4 to 7 MW. Undriven, a ring of 7 m at 25 keV stays calm in 2D for 30 to 40 s (soft limit), so only pulses are left: 200,000 to 800,000 a year |
 | Copper shell | kills it in front of the blanket | 6 cm from the plasma: about 50 dpa a year, and each cm costs 0.13 of the tritium bred. Liquid lithium behind a thin wall might replace it, unchecked |
 | Spin | payable only from the edge | Momentum stays 1 to 1.5 times as long as heat in most tokamaks, over 5 in NSTX. A push spread through the plasma or beams cost too much; a voltage at the edge 2 to 8 % of the output, if momentum flows inwards by itself, more strongly (R V / chi of 4.6) than theory gives |
 | Heat | far extrapolation | 1.5 times the ITER scaling, half of the NSTX one. The shear should stop ion turbulence, not the electron kind |
@@ -91,11 +91,12 @@ What makes the difference, in the order it was found:
   motion of 27 %, but from time 24 on a triangle grew in its core at 0.1, to 1.3 % at time 39. A third of the ring in round coordinates grew it at 0.06 to 0.08 on two grids. The viscosity and resistance of the search had hidden it:
   with 1e-6 for both and 80 cells, 2D gives 0.04 to 0.06 at the same turning. In `RING` that triangle
   dies out at 0.02 and the slowest one neither grows nor decays (0.00). The search now asks for calm with both.
-- **All four rings with less motion grow the same triangle.** It sits at a depth of 0.7 to 0.9 and turns with the plasma there, at 0.6 per crest. Pressure is 38 to 39 % in all; the search had called each calm.
+- **On 96 cells all five rings with less motion near `RING` grow the same triangle; three of them really do.** It sits at a depth of 0.7 to 0.9 and turns with the plasma there, at 0.6 per crest. Pressure is 38 to 39 % in all; the search had called each calm.
 
   | Motion in 3D | Triangle on 96 cells | 2D on the settled profiles, core triangle, 88 cells, fourth-order slopes |
   | --- | --- | --- |
   | 40 % (`RING`) | calm for 164 times | -0.05 |
+  | 35 % | 0.07 from time 44 on, also with time steps of less than half | -0.01 |
   | 34 % | grows at 0.035, seen only from time 60 on | 0.07 |
   | 29 % | 0.09 from time 26 on | 0.00 |
   | 27 % | 0.1 from time 24 on | 0.08 |
@@ -103,12 +104,22 @@ What makes the difference, in the order it was found:
 
 - **Three things had hidden it in 2D.** One or two percent of the core pressure decide, and the search had added the unevenness of another kind of ring. `GRAIN`, meant for waves a few cells long, held the triangle back; it now
   goes with the third power of the Laplacian. And 64 cells are too few: at 88 the rings with 27 and 34 % grow in 2D as well.
-- **It is not an error of the 3D grid.** Carried on from time 26 with 128 cells, the triangle of the ring with 29 % motion grew from 0.15 to 0.35 % by time 36.5, at 0.065 like on 96 cells. Without any controller it grew as well.
-  Part of the gap to 2D is a first rise before the slowest mode decides: the 3D wave of the ring with 24 %, carried on in 2D, grows 3.3 times in 12.5 times (4.8 in 3D), that of the ring with 29 % 1.7 times in 10 (2.5).
-  About 0.03 is unexplained. A third of the ring in round coordinates gives half of 3D, but its frozen round part is out of balance by 5 to 23 %.
+- **With 29 and 35 % motion most of the growth in 3D is an error of the grid.** A second code, written apart (spectral elements across the surfaces, waves the short way), gives the core triangle -0.01 or lower in `RING`, 0.00 and 0.01 with 35
+  and 29 %, and 0.07 to 0.10 with 34, 27 and 24 %, like the 2D matrix. A third of the ring in Athena++ in round coordinates, with the balanced round part held still:
+
+  | Cells to the wall | 29 % | 35 % | 24 % |
+  | --- | --- | --- | --- |
+  | 48 (as in 3D with 96) | 0.053 | 0.046 | 0.11 |
+  | 64 (as in 3D with 128) | 0.040 | 0.034 | not run |
+  | 96 | about 0 | -0.03 | 0.06 |
+
+  So a check with 128 cells cannot see the error. These two rings sit on the limit without reserve: 2 to 3 % more core pressure and the first grows at 0.03 to 0.05. No full 3D run with 192 cells was made.
+  All these rings are so sensitive that a change of the equations by about a thousandth makes the wave grow at 0.06. A round part averaged with radii that are off by a fraction of a cell halves the growth.
 - **It belongs to a pitch of 2/3.** On the surfaces at 0.65 to 0.85 two crests the short way carry 63 to 89 % of it, in 2D and in 3D. Moving the core pitch of the ring with 24 % away from 2/3, up or down, takes 0.08 to about 0 in 2D.
   Mean square of 3 x pitch - 2 between 0.6 and 0.95, root: `RING` 0.27, the others 0.10 to 0.21. A first sieve, no proof: an older ring passed it and grew a triangle.
   More pressure there drives it, more spin calms it, shear of the spin hardly matters, more resistance calms it. A lower pressure in the core does not calm it and costs 7 to 50 % of the pressure held.
+- **A core pitch of 0.80 to 0.85 removes the triangle but not the oval.** 36.6 % at a motion of 28 %, triangle at 0.13 % for 76 times, but from time 41 on the oval grows at 0.04, where the pitch is flat at 0.81 to 0.83.
+  A resistance of 5e-5 in 2D had hidden it.
 - **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.
 - **The drift of the ions against the field does not calm that triangle at plant size:** 0.015 instead of 0.017 in 2D with 150 ion skin depths.
 - **It lives by the shell.** When the shell in Athena++ leaked field by mistake, the ring tipped over at 0.06 within 86 times. In 2D the slip through a resistive shell grows at about 100 times the
