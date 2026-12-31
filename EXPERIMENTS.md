@@ -118,13 +118,14 @@ What makes the difference, in the order it was found:
 - **It belongs to a pitch of 2/3.** On the surfaces at 0.65 to 0.85 two crests the short way carry 63 to 89 % of it, in 2D and in 3D. Moving the core pitch of the ring with 24 % away from 2/3, up or down, takes 0.08 to about 0 in 2D.
   Mean square of 3 x pitch - 2 between 0.6 and 0.95, root: `RING` 0.27, the others 0.10 to 0.21. A first sieve, no proof: an older ring passed it and grew a triangle.
   More pressure there drives it, more spin calms it, shear of the spin hardly matters, more resistance calms it. A lower pressure in the core does not calm it and costs 7 to 50 % of the pressure held.
-- **A core pitch of 0.80 to 0.85 removes the triangle and leaves an oval at the limit.** 36.6 % at a motion of 28 %, triangle at 0.13 % for 76 times. The oval grows at 0.04 in 3D from time 41 on, where the pitch is flat at 0.81 to 0.83;
-  half a ring in round coordinates gives 0.030, 0.007 with 48, 64 cells to the wall (0.004 with 96 and smoother profiles), so most of it is grid error, but nothing is in reserve. A resistance of 5e-5 in 2D hides it.
+- **A core pitch of 0.80 to 0.85 removes the triangle but not the oval.** 36.6 % at a motion of 28 %, triangle at 0.13 % for 76 times. The oval grows at 0.04 from time 41 on, on 96 and on 128 cells, where the pitch is flat at 0.81 to 0.83.
+  Half a ring in round coordinates with the round part held gives only 0.007 at the fineness of 128: that test is too kind. A resistance of 5e-5 in 2D hides the oval as well.
 - **A dip in the pitch does part of what the spin does.** Pitch 0.83 at the edge, 0.57 at a depth of 0.35, 0.82 or more in the core. Without any spin at 34 % pressure and 18 % edge, tilt 0, oval 0.01, waves with 3 to 8 crests 0.04 to 0.07
   instead of 0.45 for `RING` without spin. The wave with 4 crests sits in the core (depth 0.72, pitch 3/4), 3 and 5 crests at the edge (depth 0.02 to 0.1). In 3D on the square grid 4 crests cannot be seen: the grid itself reads as 4 %.
 - **Spin only in the rim fails.** 38.7 % at a motion of 3 %, but the tilt climbs from 0.8 to 5.9 % by time 69 (96 cells). With 6 % edge pressure: 31 %, tilt 7 %. The spin itself drives this tilt, where it falls to zero at the wall:
-  in 2D 0.033 with edge spin 0.25, 0.016 with 0.05, exactly 0 without; resistance, viscosity, edge pressure and edge pitch hardly matter. The core grows waves with 3 and 4 crests at 0.06 and 0.06 to 0.14.
-- **Without spin small waves stop growing, but the field lines get out.** The dip ring at 34 % on 96 cells: by time 36 every wave stands (tilt 0.7 to 1.4 %, the rest below 0.5 %), the pressure falls only from 38.9 to 37.9 %. Yet its
+  in 2D 0.033 with edge spin 0.25, 0.016 with 0.05, exactly 0 without; resistance, viscosity, edge pressure and edge pitch hardly matter. That is not all: with the edge at rest and
+  0.15 inside (motion 1 %) the tilt falls to 0.2 % by time 29 in 3D, then climbs to 1.2 % by 50. The core grows waves with 3 and 4 crests at 0.06 and 0.06 to 0.14.
+- **Follow the field lines, small waves are not enough.** The dip ring without spin at 34 % on 96 square cells: by time 36 every wave stands (tilt 0.7 to 1.4 %, the rest below 0.5 %), the pressure falls only from 38.9 to 37.9 %. Yet its
   surfaces are gone. 12 lines from each depth, followed for 60 radii:
 
   | Ring in 3D | Lines lost from depth 0.2 to 0.7 | They wander in depth by |
@@ -134,9 +135,16 @@ What makes the difference, in the order it was found:
   | motion 28 %, 76 times | none | 0.05 to 0.11 |
   | spinning rim, motion 3 %, 69 times | none | 0.14 to 0.37 |
   | edge at rest, some spin inside, motion 1 %, 34 times | none | 0.14 to 0.32 |
-  | no spin, 36 times | 42 to 75 % | 0.42 to 0.63 |
+  | edge nearly at rest, moderate spin in the core (below), motion 18 %, 26 times | none from 0.3 on, 25 % from 0.2 | 0.03 to 0.11 |
+  | no spin, 34 %, 36 times | 42 to 75 % | 0.42 to 0.63 |
+  | no spin, 20 %, 26 times | 8 to 33 % | not noted |
 
-  So the size of the waves is not enough as a test: follow the lines. The less a ring spins, the more its core lines wander.
+- **A ring at rest feels the square grid as a fixed error field.** The one at 20 % (edge 7 %) fails on 96 square cells, square 3.5 % and tilt 4 % by time 26. On a round grid (Athena++, full circle, 48 cells to the wall, 64 around) its core waves
+  with 1 to 8 crests stay below 0.7 % for 36 times and hardly any line leaves. Not equal yet: weaker kick, 64 cells around may damp 4 to 8 crests, no controllers. So no verdict on rings without spin from square grids.
+- **Without spin growth rises smoothly with pressure, there is no sharp limit.** Edge at most 10 %, waves with 1 to 8 crests below a depth of 0.12, finest ripples included, own second code: held 11 % 0.018, 21 % 0.024, 28 % 0.040, 33 % 0.058, 36 % 0.087.
+  At 28 % a ten times better conductor halves it. The 2D matrix, edge included, gives at most 0.013 at 21 % and 0.032 at 28 %. Pitch 0.95 near the edge, 0.61 in the dip, 1.09 on the axis.
+- **Edge nearly at rest and moderate spin in the core: the calmest ring with less spin.** 34 % at a motion of 18 % and about half the friction of `RING`; 96 cells: until time 44 tilt 0.5 to 0.7 %, oval 0.2, triangle 0.3, none growing.
+  Its edge is too warm (27 %).
 - **The finest ripples were never checked deeper than 0.75.** A ring without spin at 25 % with a peaked core passed everywhere else and grew at 0.2 there, seen as waves with 8 and 10 crests that grow faster on finer grids. The search now
   looks down to 0.91. `RING` passes.
 - **Friction sets the price of spin, not motion.** Density times r^2 times the squared slope of the spin, over the heat, with the fall to zero at the wall: `RING` 28, spinning rim 24 (14 after a search), one body at 0.3 13.
