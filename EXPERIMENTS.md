@@ -135,7 +135,7 @@ What makes the difference, in the order it was found:
   | motion 28 %, 76 times | none | 0.05 to 0.11 |
   | spinning rim, motion 3 %, 69 times | none | 0.14 to 0.37 |
   | edge at rest, some spin inside, motion 1 %, 34 times | none | 0.14 to 0.32 |
-  | edge nearly at rest, moderate spin in the core (below), motion 18 %, 26 times | none from 0.3 on, 25 % from 0.2 | 0.03 to 0.11 |
+  | edge nearly at rest, moderate spin in the core (below), motion 18 %, 70 times | none | 0.05 to 0.06 |
   | no spin, 34 %, 36 times | 42 to 75 % | 0.42 to 0.63 |
   | no spin, 20 %, 26 times | 8 to 33 % | not noted |
 
@@ -143,8 +143,9 @@ What makes the difference, in the order it was found:
   with 1 to 8 crests stay below 0.7 % for 36 times and hardly any line leaves. Not equal yet: weaker kick, 64 cells around may damp 4 to 8 crests, no controllers. So no verdict on rings without spin from square grids.
 - **Without spin growth rises smoothly with pressure, there is no sharp limit.** Edge at most 10 %, waves with 1 to 8 crests below a depth of 0.12, finest ripples included, own second code: held 11 % 0.018, 21 % 0.024, 28 % 0.040, 33 % 0.058, 36 % 0.087.
   At 28 % a ten times better conductor halves it. The 2D matrix, edge included, gives at most 0.013 at 21 % and 0.032 at 28 %. Pitch 0.95 near the edge, 0.61 in the dip, 1.09 on the axis.
-- **Edge nearly at rest and moderate spin in the core: the calmest ring with less spin.** 34 % at a motion of 18 % and about half the friction of `RING`; 96 cells: until time 44 tilt 0.5 to 0.7 %, oval 0.2, triangle 0.3, none growing.
-  Its edge is too warm (27 %).
+- **Edge nearly at rest and moderate spin in the core: the first ring with clearly less spin that passes on 96 cells.** Spin 0.06 at the edge, 0.16 at a depth of 0.2, 0.36 at 0.47, 0.47 inside; pitch 0.86, 0.57 in the dip, 0.93 in the core.
+  34.1 % at a motion of 18 % and about half the friction of `RING` (11 to 19, or 13 to 28 with the fall at the wall). For 70 times after a kick of 2 %: tilt 0.5 to 1.1 %, oval 0.2, triangle 0.2 to 0.4, all falling again.
+  At time 70 no line leaves from depth 0.2 inwards, they wander by 0.02 to 0.06. Its edge is too warm (27 %): with 17 % the finest ripples grow at up to 0.2 between depths 0.09 and 0.2.
 - **The finest ripples were never checked deeper than 0.75.** A ring without spin at 25 % with a peaked core passed everywhere else and grew at 0.2 there, seen as waves with 8 and 10 crests that grow faster on finer grids. The search now
   looks down to 0.91. `RING` passes.
 - **Friction sets the price of spin, not motion.** Density times r^2 times the squared slope of the spin, over the heat, with the fall to zero at the wall: `RING` 28, spinning rim 24 (14 after a search), one body at 0.3 13.
