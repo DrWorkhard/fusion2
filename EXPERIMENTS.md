@@ -31,9 +31,10 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | Ring | Held | Edge | Motion | In 3D |
 | --- | --- | --- | --- | --- |
 | **`RING`** | 38 % | 14 % | 0.41 | **Passes.** 96 cells for 164 times, 128 cells for 170: tilt climbs from 0.15 to 0.5 %, the rest below 0.12 %, no field line lost from depth 0.2 inwards |
-| Edge nearly at rest, moderate spin in the core (`data/half_friction_ring.json`) | 34 % | 27 % | 0.18 | **Stands, but its tilt creeps up.** 96 cells for 169 times: tilt 0.5 % at 30, 1.1 % at 92, 1.5 % at 110, 2.1 % at 169, the rest below 0.4 %. The outer fifth slowly opens: lines lost from depth 0.2 none at 70, 8 % at 119, 33 % at 169, never from 0.3. 128 cells for 75 times: tilt swells between 0.5 and 1.5 %, 5 crests 0.6 % and level |
+| Edge nearly at rest, moderate spin in the core (`data/half_friction_ring.json`) | 34 % | 27 % | 0.18 | **Stands, but its tilt creeps up.** 96 cells for 169 times: tilt 0.5 % at 30, 1.1 % at 92, 1.5 % at 110, 2.1 % at 169, the rest below 0.4 %. The outer fifth slowly opens: lines lost from depth 0.2 none at 70, 8 % at 119, 33 % at 169, never from 0.3. On 128 cells the tilt is larger, 2.2 to 2.7 % between 83 and 110 (1.5 % on 96), so it belongs to the ring |
 | The same, cooler edge | 33 % | 10 % | 0.22 | 96 cells for 70 times: tilt climbs to 2.0 % by 58 and stands there, the rest below 0.35 %, no line lost from 0.2 inwards. But the edge warms to 18 to 20 %, this run let no heat out |
-| The same, cold edge | 32 % | 5 % | 0.23 | **Fails.** With the heat let out the edge stays cold, tilt 0.6 to 1.3 %. A triangle in the core grows at 0.04 to 0.06, from 0.37 % at time 14 to 1.3 % at 46 |
+| The same, cold edge, first version | 32 % | 5 % | 0.23 | **Open.** With the heat let out the edge stays cold, tilt 0.6 to 1.3 %. A triangle grows at 0.04 from 0.37 % at time 14 to 1.3 % at 46, but that is an error of the grid (see below) |
+| The same, cold edge, less toroidal field in the core | 33 % | 5 % | 0.22 | **Fails.** Looks fine at 69: no line lost from depth 0.2. But the triangle climbs without a stop, 0.2 % at 21, 1.0 % at 69, 4.2 % at 109, where lines leave from nearly every depth. Real: it grows at 0.07 on the fine round grid too |
 | Three rings with full spin and a very cold edge | 36 to 38 % | 1 % | 0.45 to 0.50 | **Fail.** The first turns triangular, the others tilt at 0.04 to 0.09. The best, with the shell at half the distance, holds 35 % for 79 times while its tilt creeps from 1.3 to 4.9 %. 2D gave that tilt 0.00. The cold edge itself is not the cause: the tilt sits at a depth of 0.6 |
 | Core pitch 0.80 to 0.85 | 37 % | 14 % | 0.28 | Oval grows at 0.04 on 96 and on 128 cells |
 | Five rings near `RING` with less motion | 38 to 39 % | 14 % | 0.24 to 0.35 | Triangle grows at 0.04 to 0.12 on 96 cells. Real in three, mostly an error of the grid in the ones with 0.29 and 0.35, which sit at the limit |
@@ -62,23 +63,25 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
   hide triangle and oval; half a ring in round coordinates with the round part held is too kind to the oval.
 - **Ripples belong checked down to a depth of 0.91.** Before 31 December the search stopped at 0.75 and missed one at 0.2.
 - **A new wave first grows for three to five times**, by a third to a half, whatever becomes of it. Only what comes after counts.
-- **Crests that hardly move past the wall** grow in 2D at 0.04 to 0.055 whatever is changed. In `RING` and rings with a hot edge they stop at 2 % in 3D or do not show; with less spin see below.
+- **Crests that hardly move past the wall** grow in 2D at 0.04 to 0.055 whatever is changed. In `RING` and rings with a hot edge they stop at 2 % in 3D or do not show; with less spin they may be what creeps.
 - **Calm for 120 times is not calm for good.** One ring tipped over at time 240. 64 cells hide the triangle.
 - A second 3D program, a second linear code and a third of the ring in round coordinates agree with the results above. The drift of ions against electrons (150 ion skin depths, plant size) helps neither triangle nor edge.
-- **Slow waves are not harmless after all.** The triangle of the ring with 5 % edge turns at only 0.2 per crest although its largest motion sits at a depth of 0.75. The search let it pass, since it allowed 0.045 to waves that slow, and 2D gives
-  it 0.015 at most. It grows in full 3D and in a third of the ring in round coordinates with the round part held. That test takes ten minutes at 96 cells to the wall. Growth over a few times:
+- **Only a fine round grid can judge a core triangle.** A third of the ring in round coordinates starts from the settled 3D ring and its own triangle, the round part is held. It takes 20 minutes and needs 15 times: every wave first rises for 7 times.
+  96 square cells correspond to 48 cells to the wall. Growth by cells to the wall:
 
   | Ring | 48 | 64 | 96 |
   | --- | --- | --- | --- |
-  | Half the friction, 5 % edge | 0.045 | | 0.06 |
-  | Half the friction, 27 % edge | | | 0.01 to 0.03 in the pressure, 0.05 in the speed; in full 3D it stays below 0.35 % |
+  | Half the friction, 5 % edge, first version | 0.035 for 28 times | | rises for 7 times, then dies out |
+  | the same, less toroidal field in the core | | | 0.07 for 16 times |
   | Motion 0.24 | 0.11 | | 0.06 |
   | Motion 0.29 | 0.053 | 0.040 | about 0 |
   | Motion 0.35 | 0.046 | 0.034 | -0.03 |
 
-  2D with a viscosity and resistance of 1e-7 does not help: waves appear in every ring, also in `RING`, and wander with the mesh.
+  2D agrees where the wave dies out, but gives 0.02 at most for the ring that grows at 0.07. Why is open, so "calm in 2D" is no proof.
+- **70 times are too short.** Two rings that looked fine at 70 were tilting or had lost their surfaces at 110.
 
 **Traps**
+- The fast single-precision solver of the 2D matrix fails on settled rings with 96 cells and a viscosity of 1e-6 (invented growth of up to 0.6). Drawn rings on 64 cells agree with double precision to 0.001.
 - A search finds every gap in its own checks. Look at a sudden gain with a second measure, and watch waves that sleep far below zero: they can wake within one step.
 - The parabolic scheme (PPM) switches between formulas at the steps of the metal wall and turns rounding errors into motion of 1 %.
 - Controllers can feed a wave. Push the spin of whole surfaces, heat them evenly, hold the flow along the lines at zero, brake the round stream that the grid stirs. Setting the spin point by point cost a seventh of the pressure.
