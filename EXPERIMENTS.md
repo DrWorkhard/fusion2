@@ -124,6 +124,21 @@ What makes the difference, in the order it was found:
   instead of 0.45 for `RING` without spin. The wave with 4 crests sits in the core (depth 0.72, pitch 3/4), 3 and 5 crests at the edge (depth 0.02 to 0.1). In 3D on the square grid 4 crests cannot be seen: the grid itself reads as 4 %.
 - **Spin only in the rim fails.** 38.7 % at a motion of 3 %, but the tilt climbs from 0.8 to 5.9 % by time 69 (96 cells). With 6 % edge pressure: 31 %, tilt 7 %. The spin itself drives this tilt, where it falls to zero at the wall:
   in 2D 0.033 with edge spin 0.25, 0.016 with 0.05, exactly 0 without; resistance, viscosity, edge pressure and edge pitch hardly matter. The core grows waves with 3 and 4 crests at 0.06 and 0.06 to 0.14.
+- **Without spin small waves stop growing, but the field lines get out.** The dip ring at 34 % on 96 cells: by time 36 every wave stands (tilt 0.7 to 1.4 %, the rest below 0.5 %), the pressure falls only from 38.9 to 37.9 %. Yet its
+  surfaces are gone. 12 lines from each depth, followed for 60 radii:
+
+  | Ring in 3D | Lines lost from depth 0.2 to 0.7 | They wander in depth by |
+  | --- | --- | --- |
+  | `RING`, 128 cells, 170 times after the kick | none | 0.01 to 0.04 |
+  | motion 35 %, 56 times | none | 0.03 to 0.07 |
+  | motion 28 %, 76 times | none | 0.05 to 0.11 |
+  | spinning rim, motion 3 %, 69 times | none | 0.14 to 0.37 |
+  | edge at rest, some spin inside, motion 1 %, 34 times | none | 0.14 to 0.32 |
+  | no spin, 36 times | 42 to 75 % | 0.42 to 0.63 |
+
+  So the size of the waves is not enough as a test: follow the lines. The less a ring spins, the more its core lines wander.
+- **The finest ripples were never checked deeper than 0.75.** A ring without spin at 25 % with a peaked core passed everywhere else and grew at 0.2 there, seen as waves with 8 and 10 crests that grow faster on finer grids. The search now
+  looks down to 0.91. `RING` passes.
 - **Friction sets the price of spin, not motion.** Density times r^2 times the squared slope of the spin, over the heat, with the fall to zero at the wall: `RING` 28, spinning rim 24 (14 after a search), one body at 0.3 13.
   So 13 times less motion saves half of the drive at best.
 - **A new wave first grows for three to five times, by a third to a half, whatever becomes of it.** Only what comes after counts, in 2D and in 3D.

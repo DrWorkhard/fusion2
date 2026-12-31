@@ -21,7 +21,7 @@ from hamming.ripples import growth as ripple_growth
 
 SPREAD = dict(pressure=[0.030, 0.024, 0.023, 0.022, 0.027, 0.030, 0.032, 0.032], toroidal=[0.005, 0.012, 0.023, 0.034, 0.047, 0.063, 0.079],
               spin=[0.06, 0.06, 0.06, 0.08, 0.15], middle=0.15, field=0.06, height=0.05, flux=0.008, density=[0.1, 0.1, 0.1, 0.1, 0.15])      # typical changes
-CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36)      # of the LAYERS, close together at the edge
+CHECKED = (0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 18, 22, 28, 36, 40, 44)      # of the LAYERS, close together at the edge
 STEEPER = 1.4
 RESERVE = 0.05                              # growth allowed when steeper
 PITCH = 0.45, 0.95                          # with a layer where every line closes after one turn the core tilts with it; the pitch still falls by 0.03 further in
