@@ -42,7 +42,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | Spin only in a thin rim | 39 % | 17 % | 0.03 | Tilt climbs to 5.9 % by time 69 |
 | No spin, dip in the pitch | 34 % | 18 % | 0 | Waves stay below 1.4 %, but 42 to 75 % of the field lines escape by time 36 |
 | The same on a round grid | 28 % | 10 % | 0 | A real wave with 4 crests grows to 1.9 % by time 36; lines stay from 0.3 inwards |
-| The same on a round grid | 20 % | 7 % | 0 | Core waves below 0.7 % for 36 times, hardly a line leaves. Weaker kick, no controllers |
+| The same on a round grid | 20 % | 7 % | 0 | A kick of 5.5 % dies out within 26 times: tilt 2.2 to 0.6 %, square 3.2 to 0.2 %, triangle 3.0 to 0.2 %. No line lost from depth 0.2 inwards. No controllers |
 
 **What makes a ring calm**
 - **A cold edge costs motion, not pressure.** An edge of 1 % needs a high, flat pitch outside (0.94 to 0.90 down to a depth of 0.3), which lets the spin tear the ripples apart. 3 to 5 % would still lose GW along the open lines; 1 % is the optimistic end.
@@ -56,6 +56,9 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 - **Without spin growth rises smoothly with pressure**: held 11 % 0.018, 21 % 0.024, 28 % 0.040, 33 % 0.058, 36 % 0.087 (waves with 1 to 8 crests, own second code). A ten times better conductor halves it at 28 %.
 - **Friction sets the price of spin, not motion.** Density times r^2 times the squared slope of the spin, over the heat, with the fall to zero at the wall: `RING` 0.57, spinning rim 0.48, the ring with half the friction 0.27. 13 times less motion saves half at best.
 - **One temperature on every surface** in 3D, as electrons enforce it. Without it plasma piles up at the top and bottom and feeds oval and triangle.
+
+- **Every spinning ring has a tilt that almost stands still**, 0.05 per time, also `RING` (2D, 64 cells: 0.045; the ring that tilts on 128 cells 0.052, its 3D wave has the same shape). It needs spin, hardly mattering how much, and a badly conducting
+  outside: 100 times better there and it falls to 0.009. Open-line plasma of 30 to 100 eV would conduct that well. The shell at half the distance takes off 0.02. Resistance, viscosity, height, field, flux and a closed axis do not matter.
 
 **How to tell that a ring is calm**
 - **Look at field lines, not only at waves.** Follow 12 lines from each depth for 60 radii. Rings with spin lose none from a depth of 0.2 inwards and the lines wander by 0.01 to 0.1, with a spinning rim only by up to 0.37.
