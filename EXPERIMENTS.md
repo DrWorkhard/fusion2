@@ -31,9 +31,9 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | Ring | Held | Edge | Motion | In 3D |
 | --- | --- | --- | --- | --- |
 | **`RING`** | 38 % | 14 % | 0.41 | **Passes.** 96 cells for 164 times, 128 cells for 170: tilt climbs from 0.15 to 0.5 %, the rest below 0.12 %, no field line lost from depth 0.2 inwards |
-| Edge nearly at rest, moderate spin in the core | 34 % | 27 % | 0.18 | **Fails.** On 128 cells the tilt comes in swells, each larger: 1.5 % at 55, 2.4 % at 90, 4.1 % at 123, on average 0.02 per time. 96 cells flatter it: 2.1 % at 169. The rest stays below 0.6 %. The outer fifth slowly opens: lines lost from depth 0.2 none at 70, 33 % at 169, never from 0.3. Two tilts beat; the one that grows almost stands still (0.05 per time) |
+| Edge nearly at rest, moderate spin in the core | 34 % | 27 % | 0.18 | **Fails.** On 128 cells the tilt comes in swells, each larger: 1.5 % at 55, 2.4 % at 90, 4.1 % at 123, on average 0.02 per time. 96 cells flatter it: 2.1 % at 169. The rest stays below 0.6 %. The outer fifth slowly opens: lines lost from depth 0.2 none at 70, 33 % at 169, never from 0.3. Two tilts beat; the one that grows almost stands still (0.05 per time). Gentler when left alone, see "The creeping tilt" |
 | The same, cooler edge | 33 % | 10 % | 0.22 | **Best of the thrifty ones so far.** 96 cells for 70 times: tilt climbs to 2.0 % by 58 and stands, no line lost from 0.2 inwards. Carried on as a full circle on the fine round grid with the round part held, every wave fades for 40 times (tilt to a half) and none of 108 lines leaves. Its edge warms to 18 to 20 %, the run let no heat out |
-| Midway between it and `RING` (friction 0.40) | 36 % | 13 % | 0.31 | Open. 96 cells for 61 times: tilt level at 1.3 to 1.4 % since 44, the rest below 0.25 %, none of 108 lines lost, not even from depth 0.1 |
+| Midway between it and `RING` (friction 0.40) | 36 % | 13 % | 0.31 | Open. 96 cells for 111 times: tilt climbs in steps to 2.4 %, the rest below 0.3 %, none of 108 lines lost, not even from depth 0.1. With the shell at half the distance from 61 on the tilt swings between 0.8 and 1.9 % without creeping, and 1.2 % is left at 111. On the fine round grid, round part held, tilt and triangle fade |
 | The same, cold edge, first version | 32 % | 5 % | 0.23 | **Promising.** With the heat let out the edge stays cold (9 % at a depth of 0.03). On 96 square cells a triangle grows at 0.04, 0.4 % at time 14 to 1.3 % at 46, an error of the grid (see below). Carried on from 44 as a full circle on the fine round grid with the round part held: for 69 times every wave stays bounded, the triangle first nearly doubles and ends at three quarters of its start, and none of 108 lines leaves. Whether this test is strict enough for the tilt is being checked |
 | The same, cold edge, less toroidal field in the core | 33 % | 5 % | 0.22 | **Fails.** Looks fine at 69: no line lost from depth 0.2. But the triangle climbs without a stop, 0.2 % at 21, 1.0 % at 69, 4.2 % at 109, where lines leave from nearly every depth. Real: it grows at 0.07 on the fine round grid too |
 | Three rings with full spin and a very cold edge | 36 to 38 % | 1 % | 0.45 to 0.50 | **Fail.** The first turns triangular, the others tilt at 0.04 to 0.09. The best, with the shell at half the distance, holds 35 % for 79 times while its tilt creeps from 1.3 to 4.9 %. 2D gave that tilt 0.00. The cold edge itself is not the cause: the tilt sits at a depth of 0.6 |
@@ -59,6 +59,17 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 
 - **Every spinning ring has a tilt that almost stands still**, 0.05 per time, also `RING` (2D, 64 cells: 0.045; the ring that tilts on 128 cells 0.052, its 3D wave has the same shape). It needs spin, hardly mattering how much, and a badly conducting
   outside: 100 times better there and it falls to 0.009. Open-line plasma of 30 to 100 eV would conduct that well. The shell at half the distance takes off 0.02. Resistance, viscosity, height, field, flux and a closed axis do not matter.
+
+**The creeping tilt is fed by what keeps the ring alive.** The ring with the edge nearly at rest (34 %), 96 cells, continued from 169, tilt in %:
+
+| Held up | 171.5 | 179 | 186.5 | 191.5 | 196.5 |
+| --- | --- | --- | --- | --- | --- |
+| heat, fuel, spin, flux, pitch | 2.25 | 2.52 | 2.60 | | |
+| spin only | 2.23 | 2.3 | 2.00 | 1.89 | |
+| nothing | 2.23 | 2.15 | 1.68 | 1.40 | 0.91 |
+
+Held pressure (34 %) and motion are the same in all three. No controller pushes the tilt itself (less than 0.0003 per time, 0.01 would be needed). They restore the round ring that the tilt draws on, so a plant would probably have the creep too. On the
+fine round grid with nothing held the tilt neither grows nor fades for 40 times (1.0 to 1.5 %) and no line is lost from depth 0.2, while the outer spin halves. Holding only the round part there is somewhat too kind: the tilt fell to a half.
 
 **How to tell that a ring is calm**
 - **Look at field lines, not only at waves.** Follow 12 lines from each depth for 60 radii. Rings with spin lose none from a depth of 0.2 inwards and the lines wander by 0.01 to 0.1, with a spinning rim only by up to 0.37.
