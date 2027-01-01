@@ -69,6 +69,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | heat and fuel only | 2.24 | 2.38 | 2.17 | | |
 | nothing | 2.23 | 2.15 | 1.68 | 1.40 | 0.91 |
 
+On 128 cells with nothing held from 126 on the tilt falls from 4.0 to 2.6 % at 156, just when its next, larger swell was due (earlier ones at 56, 91 and 125).
 Held pressure (34 %) and motion are the same in all four. No controller pushes the tilt itself (less than 0.0003 per time, 0.01 would be needed). They restore the round ring that the tilt draws on, so a plant would probably have the creep too. On the
 fine round grid with nothing held the tilt neither grows nor fades for 40 times (1.0 to 1.5 %) and no line is lost from depth 0.2, while the outer spin halves. Holding only the round part there is somewhat too kind: the tilt fell to a half.
 
