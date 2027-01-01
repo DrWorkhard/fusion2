@@ -90,7 +90,7 @@ resistance of the grid, faster than in a plant), and the tilt falls with it on b
 - **2D must show clear decay on the settled profiles**, at 64 to 88 cells, with viscosity and resistance of both 1e-5 / 5e-6 and 1e-6 / 1e-6, for 1 to 8 crests. More resistance (5e-5), 48 cells, or too much `GRAIN`
   hide triangle and oval; half a ring in round coordinates with the round part held is too kind to the oval.
 - **Check waves a second time with 2 % less toroidal field and a resistance of 5e-5.** Only this shows the fast oval (0.5 turns per time, in the core near mid height) that brings down the ring with 42 %: 0.037. It fades in `RING` (-0.009) and in the ring with friction 0.35 (-0.007).
-- **Check 7 and 8 crests too, and the ring as 3D leaves it, not as drawn.** Two triangles that were at 0.00 or below as drawn had 0.02 to 0.05 in the settled ring and grew. 2D still reads up to 0.03 too low for 5 crests.
+- **Check 7, 8 and 9 crests too.** 96 square cells and 48 cells around the round grid swallow them, 128 square cells show them. Testing the ring as 3D leaves it instead of as drawn does not help: a slow triangle (0.18 turns per time) then reads 0.02 to 0.06 in rings that stay calm and in rings that fail. For 5 crests 2D reads 0.03 too low.
 - **Ripples belong checked down to a depth of 0.91.** Before 31 December the search stopped at 0.75 and missed one at 0.2.
 - **A new wave first grows for three to five times**, by a third to a half, whatever becomes of it. Only what comes after counts.
 - **Crests that hardly move past the wall** grow in 2D at 0.04 to 0.055 whatever is changed. In `RING` and rings with a hot edge they stop at 2 % in 3D or do not show; with less spin they may be what creeps.
