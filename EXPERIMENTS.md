@@ -61,7 +61,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 - **Every spinning ring has a tilt that almost stands still**, 0.05 per time, also `RING` (2D, 64 cells: 0.045; the ring that tilts on 128 cells 0.052, its 3D wave has the same shape). It needs spin, hardly mattering how much, and a badly conducting
   outside: 100 times better there and it falls to 0.009. Open-line plasma of 30 to 100 eV would conduct that well. The shell at half the distance takes off 0.02. Resistance, viscosity, height, field, flux and a closed axis do not matter.
 
-**The creeping tilt is fed by what keeps the ring alive.** The ring with the edge nearly at rest (34 %), 96 cells, continued from 169, tilt in %:
+**The creeping tilt seems to be fed by what keeps the ring alive.** The ring with the edge nearly at rest (34 %), 96 cells, continued from 169, tilt in %:
 
 | Held up | 171.5 | 179 | 186.5 | 191.5 | 196.5 |
 | --- | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena+
 | heat and fuel only | 2.24 | 2.38 | 2.17 | | |
 | nothing | 2.23 | 2.15 | 1.68 | 1.40 | 0.91 |
 
-On 128 cells with nothing held from 126 on the tilt falls from 4.0 to 2.6 % at 156, just when its next, larger swell was due (earlier ones at 56, 91 and 125).
+On 128 cells with nothing held from 126 on the tilt falls from 4.0 to 2.6 % at 156. Whether that is due to the missing upkeep is open: until 136 it falls almost as fast with it (3.74 against 3.60 %). The comparison is running.
 Held pressure (34 %) and motion are the same in all four. No controller pushes the tilt itself (less than 0.0003 per time, 0.01 would be needed). They restore the round ring that the tilt draws on, so a plant would probably have the creep too. On the
 fine round grid with nothing held the tilt neither grows nor fades for 40 times (1.0 to 1.5 %) and no line is lost from depth 0.2, while the outer spin halves. Holding only the round part there is somewhat too kind: the tilt fell to a half.
 
