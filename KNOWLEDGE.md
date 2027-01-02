@@ -197,6 +197,9 @@ Same cost model, 1 GW, direct conversion at 65 %, helium-3 bred by the plasma it
     several times larger relative to the plasma than in the plant it lasted about half an Alfvén time longer without a close wall, and
     no longer with one. Coarse grid, one run each. A beam along the current did not save it here either, although published
     runs with better prepared beams did, so this is strong evidence, not proof.
+  - What calms is not the share of the current but the energy of the beam and the width of its orbits (WarpX and a linear kinetic code of our own, S\* = 18,
+    shell at 1.05 to 1.1 radii, growth of 1 to 4 crests per Alfven time): no beam 0.4 to 0.6; beam at 6 Alfven speeds with 42 % of the energy 0.1 to 0.5, with 92 % 0.06
+    to 0.28, with 99 % none; a slow beam at 1.4 Alfven speeds with a quarter of the current 0.9 to 2.5. Shell at 1.33 radii: 0.7 even with 81 % of the energy.
 - **For a deuterium-only stellarator the heat loss is the limit, not the pressure.** With losses three times below normal a 1 GW
   plant never uses more than beta 25 % (53 dollars per MWh), even if 50 % is allowed.
 - **How much pressure a corkscrew shape can hold** (expansion around the axis, 3 to 8 field periods). Interchange modes can be avoided
