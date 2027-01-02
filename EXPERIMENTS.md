@@ -71,8 +71,8 @@ over the heat. *Pitch* is turns the long way per turn the short way. 3D: Athena+
 - **Friction sets the price of spin, not motion.** Density times r^2 times the squared slope of the spin, over the heat, with the fall to zero at the wall: `RING` 0.57, spinning rim 0.48, the ring with half the friction 0.27. 13 times less motion saves half at best.
 - **One temperature on every surface** in 3D, as electrons enforce it. Without it plasma piles up at the top and bottom and feeds oval and triangle.
 
-- **The tilt that almost stands still was our error.** Until 2 January `ring_growth.py` let the resistance outside make field from nothing, and every spinning ring seemed to tilt at 0.04 to 0.05 (also slow ovals and triangles). Corrected, `RING` and its
-  relatives show 0.00 (64 cells). Older 2D numbers for waves that hardly turn carry this error; waves that turn change by 0.02 at most.
+- **The tilt that almost stands still was our error.** Until 2 January `ring_growth.py` let the resistance outside make field from nothing, and every spinning ring seemed to tilt at 0.04 to 0.05 (also slow ovals and triangles). Corrected, it is
+  gone (0.00 on 64 cells). What is left is a tilt that turns at 0.2 per time, 0.03 in `RING` and 0.00 in the ring with pitch 0.90, 0.56, 0.93; in 3D on a round grid it fades in `RING`. Older 2D numbers for waves that hardly turn carry this error; waves that turn change by 0.02 at most.
 
 **The creeping tilt is fed by what keeps the ring alive, mostly by holding the pitch.** The ring with the edge nearly at rest (34 %), 96 cells, continued from 169, tilt in %:
 
