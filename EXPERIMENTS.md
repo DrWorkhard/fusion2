@@ -4,33 +4,35 @@ Our own simulations, as far as later work depends on them. Newest first, one ent
 answer changes. What was discarded is in the git history.
 A simulated plasma counts as stable only if it holds on two grids for twice the time that matters.
 
-## Would `RING` make a power plant? Not as drawn (2026-12-30)
-Six reviews by reading and small estimates, for a D-T plant of 400 to 2,500 MW fusion with 2.5 to 3 T at the wall. Only the pressures and the price of the spin were calculated twice.
+## Would a spinning ring make a power plant? No, not by what we know (2026-12-30, second round 2027-01-02)
+Reviews by reading and small calculations, for a D-T plant of 400 to 2,500 MW fusion with 2.5 to 3 T at the wall. The pressures, the price of the spin and the power for the current were calculated twice.
 
 | Point | Verdict | Number |
 | --- | --- | --- |
-| Hot edge | kills it as drawn | 14 % of the highest pressure is about 0.5 MPa; on open field lines it would lose tens of GW against about 80 MW of alpha heat. It has to fall inside the closed surfaces |
-| Current | no steady drive | Without a post pressure and any push around the axis cannot make the toroidal field: 87 % of the current along the field must be driven. Waves or beams need 430 to 1,200 MW, the resistive minimum is 4 to 7 MW. Undriven, a ring of 7 m at 25 keV stays calm in 2D for 30 to 40 s (soft limit), so only pulses are left: 200,000 to 800,000 a year |
-| Copper shell | kills it in front of the blanket | 6 cm from the plasma: about 50 dpa a year, and each cm costs 0.13 of the tritium bred. Liquid lithium behind a thin wall might replace it, unchecked |
+| Hot edge | kills it as drawn | 14 % of the highest pressure is about 0.5 MPa; on open field lines it would lose tens of GW against about 80 MW of alpha heat. Payable are 0.1 to 0.3 % of the highest pressure at 30 to 300 eV, so even the rings with 8 % fail by a factor of 40. It has to fall inside the closed surfaces |
+| Current | no steady drive | Without a post pressure and any push around the axis cannot make the toroidal field: 87 % of the current along the field must be driven. Waves or beams need 430 to 1,200 MW, the resistive minimum is 4 to 7 MW. Undriven, a ring of 7 m at 25 keV stays calm in 2D for 30 to 40 s (soft limit), so only pulses are left: 200,000 to 800,000 a year. Of 13 ways compared two stay under 100 MW on paper: thin current streams from guns along the axis for the outer fifth (37 to 83 MW) plus a slow swing of the outer coils (11 MW, a minute). The guns need a relaxation that probably lets the heat out |
+| Price | **kills it** | D-T 64 $/MWh with endless current and spin for free, 76 to 216 pulsed, against 78 for the reference and 26 as the goal. Deuterium alone 43 to 46 with both for free |
+| Copper shell | kills it in front of the blanket | 6 cm from the plasma: about 50 dpa a year, and each cm costs 0.13 of the tritium bred. 5 to 10 cm of flowing lithium in its place would cost almost no tritium; unproven are its flow and surface. Behind the blanket (0.1 to 0.2 radii) the ring tilts at 0.07 to 0.26 in 2D. Spin does not stop the slow leak through a real shell (0.1 to 10 per second), coils at some 10 Hz could |
 | Spin | payable only from the edge | Momentum stays 1 to 1.5 times as long as heat in most tokamaks, over 5 in NSTX. A push spread through the plasma or beams cost too much; a voltage at the edge 2 to 8 % of the output, if momentum flows inwards by itself, more strongly (R V / chi of 4.6) than theory gives |
 | Heat | far extrapolation | 1.5 times the ITER scaling, half of the NSTX one. The shear should stop ion turbulence, not the electron kind |
-| Alphas | fine | 0.6 % lost |
+| Alphas | fine | 0.1 to 0.6 % lost. But they add a quarter to the pressure |
+| Orbits of the ions | fine for large waves | Hall and gyroviscous terms in 2D change 3 crests by 0.002, ripples above 15 to 57 crests are calmed. How pressure behaves along field lines matters more: gas index 1 or 2 instead of 5/3 shifts 3 crests by +0.006 or -0.008 |
 | Start | possible in 2D | Without spin a ring is unstable somewhere between 6.5 and 18 %; half the spin carries 15 % calmly. Spin first, then heat |
 | End of a ring | serious | 240 MJ, enough to melt tungsten if it comes within 0.1 ms |
 
 **38 % is the flattering number.** The same state gives 29 % for the plain mean pressure over the strongest field pressure at the wall, and 23 % for the mean pressure over the mean field pressure, which is closest to
-the beta others publish. In 3D the controllers replace 2.3 % of the spin per Alfven time but only 0.2 % of the heat: friction on the grid or outflow, not known which.
+the beta others publish. In 3D the controllers replace 1.2 to 2.3 % of the spin per Alfven time but only 0.2 % of the heat: friction on the grid or outflow, not known which.
 
 ## How little spin and how cold an edge can a calm ring have? (since 2026-12-29)
 Field lines just outside the ring end on the metal, so a plant needs almost no pressure at the edge, and every bit of spin costs power. `hamming/ring_search.py` finds the deformations with 1 to 8 crests around the
 axis at any speed and the finest ripples in 16 layers, then changes all numbers of the ring together by linear programming.
 
 Units: times in Alfven times. *Held* is the pressure over the strongest field pressure at the wall (3D values are about a tenth higher than drawn ones). *Edge* is the drawn pressure at the edge over the highest one. *Motion* is
-over the heat. *Pitch* is turns the short way per turn the long way. 3D: Athena++ with a fifth-order scheme (`scripts/athena/ring.cpp`, `design_ring.py follow --athena`), kick of 2 %, heat, fuel, spin and pitch held, no controller of any deformation.
+over the heat. *Pitch* is turns the long way per turn the short way. 3D: Athena++ with a fifth-order scheme (`scripts/athena/ring.cpp`, `design_ring.py follow --athena`), kick of 2 %, heat, fuel, spin and pitch held, no controller of any deformation.
 
 | Ring | Held | Edge | Motion | In 3D |
 | --- | --- | --- | --- | --- |
-| **`RING`** | 38 % | 14 % | 0.41 | **Passes.** 96 cells for 164 times, 128 cells for 170: tilt climbs from 0.15 to 0.5 %, the rest below 0.12 %, no field line lost from depth 0.2 inwards |
+| **`RING`** | 38 % | 14 % | 0.41 | **Passes so far.** 96 cells for 164 times (tilt 0.08 % at the end), then 128 cells from 79 to 170, carried over and not kicked again: tilt climbs from 0.15 to 0.5 %, the rest below 0.12 %, no field line lost from depth 0.2 inwards. A fresh start on 128 cells is still missing |
 | The 36 % ring below with a low pitch outside (0.48 down to a depth of 0.2) | 45 % | 13 % | 0.23 | **Fails, but shows the way.** Same pressure profile; the low pitch outside alone raises it from 33 to 42 % as drawn. 96 cells: tilt stays at 0.2 % without creeping to time 71, triangle and 5 crests at 0.4 %. But from 60 on an oval grows in the core, 0.4 to 0.9 %, at depths of 0.75 to 0.95 where the pitch is flat at 0.8. The fine round grid shows the same oval, and 4 and 6 crests at the edge |
 | The same, pitch 0.53 to 0.55 outside, rising to 0.91 in the core (friction 0.33) | 42 % | 13 % | 0.26 | **Fails late.** 96 cells: quiet for 119 times (tilt and oval 0.24 %, triangle 0.37 %, no line lost from depth 0.2), then all three climb, to 0.55, 0.57 and 0.76 % at 146, at depths of 0.7 to 0.9, while pressure and pitch stay as drawn. Fine round grid, round part held: no line lost from depth 0.1 in 80 times and all else fades, but the oval grows in steps with pauses, 25, 36, 90, 132 (1e-4) at 1, 40, 80, 94, in the field to 1.7 %, still without losing a line. 2D shows it only with a little less toroidal field and more resistance, see below |
 | A cold edge with pitch 0.55 outside, rising to 0.87 (friction 0.38) | 39 % | 7 % | 0.30 | **Fails on 128 cells.** 96 cells look calm for 169 times with full upkeep and the edge drained: edge settles at 9.5 %, tilt, oval and triangle 0.06 to 0.24 % without a trend, no line lost from depth 0.15 inwards. Fine round grid, round part held: 109 times without losing a line from 0.1. But on 128 cells 7 crests grow at 0.04, which the coarser grids swallow (the round one has 7 cells per crest there), then stand at 0.5 %, and with them the triangle climbs to 1.6 % at 64, where 8 of 12 lines are lost from 0.1 and 3 from 0.15 |

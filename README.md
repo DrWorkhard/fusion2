@@ -3,9 +3,10 @@
 A search, by computer alone, for a fusion reactor that is much better than the known ones: a new principle, not a somewhat better
 machine. None found yet. The best candidate is a plasma ring whose core spins faster than its edge. In ideal fluid simulations with a
 perfectly conducting shell it holds 38 % of the strongest field pressure at the wall (23 % as a mean beta) without any controller of
-its shape; heat, fuel, spin and pitch are held. It stays calm for 164 Alfven times on 96 cells and for 170 on 128, and no field line
-leaves its inside. Rings that need half the drive for their spin hold 33 % but are not proven calm yet. As a power plant it fails as drawn: hot
-edge, no drive for the current, shell too close. All others are recorded with the reason why they failed.
+its shape; heat, fuel, spin and pitch are held. It stays calm for 164 Alfven times on 96 cells and, carried on from
+there at time 79, for 91 more on 128, and no field line leaves its inside. That is 0.3 ms at plant size: fast waves are ruled out, slow ones are not.
+A ring with about half the friction of the spin at the same pressure is on trial. As a power plant the ring fails: hot edge, no drive for
+the current, shell too close, and even with both drives for free it would not be cheap. All others are recorded with the reason why they failed.
 
 - [EXPERIMENTS.md](EXPERIMENTS.md): what our own simulations showed
 - [KNOWLEDGE.md](KNOWLEDGE.md): what limits the known concepts and what each limit costs
