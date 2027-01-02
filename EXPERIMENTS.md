@@ -125,7 +125,7 @@ resistance of the grid, faster than in a plant), and the tilt falls with it on b
 - A metal cell must keep its field exactly. One zeroing in the wrong branch, or a small leak, made calm rings tip over.
 - The edge rubs on the exhaust: draw it with spin and density as they settle, or a tilt wakes at 0.02.
 - The gap to the wall decides the pressure over the coil field: 0.005 radii change it by a sixth. Draw the ring with given trapped flux.
-- The matrix grows waves of its own, a few cells long, in a good conductor (removed by `GRAIN`) and with 9 crests or more. A tilt that does not turn is a stream along the axis in the outermost layer; settled rings have none.
+- The matrix grows waves of its own, a few cells long, in a good conductor (removed by `GRAIN`: 4e-4 on 64 cells, 2e-4 only from 80 cells on, or slow waves of up to 0.4 appear) and with 9 crests or more. A tilt that does not turn is a stream along the axis in the outermost layer; settled rings have none.
 - The ripple theory takes for granted that the pitch changes over the wave. Where it hardly does, it says calm and is wrong.
 
 ## Why the core has to spin faster than the edge, and what the spin costs (2026-12-26)
