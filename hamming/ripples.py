@@ -104,6 +104,8 @@ def surfaces(part):
             depth=LAYERS[i], pitch=abs(pitch[i]), flux=x[0] / LAYERS[0], h=h, r=r, b=b, b2=b2, bend=bend, shear=shear,
             e0=across / steep, e1=np.cross(b.T, across.T).T / b2, heat=max(heat[i], 1e-6), heat_slope=heat_slope[i],
             density=density[i], density_slope=density_slope[i]))
+    for table, change in zip(tables, np.gradient([(t["r"] ** 2).mean() for t in tables], x)):
+        table["r2_slope"] = change
     return tables
 
 
@@ -134,6 +136,10 @@ def equations(surface, spin, spin_slope, start=0, periods=12, duration=120.0):
         period, tilt = duration / periods, 0.0
     swell = np.exp(s["density"] / s["heat"] * spin ** 2 * (r ** 2 - (r ** 2).mean()) / 2)   # the spin presses the plasma outwards
     p, p_slope, density, density_slope = (s[k] * swell for k in ("heat", "heat_slope", "density", "density_slope"))
+    push = s["density"] / s["heat"] * spin ** 2 / 2
+    push_slope = push * (s["density_slope"] / s["density"] - s["heat_slope"] / s["heat"]) + s["density"] / s["heat"] * spin * spin_flux
+    lean = push_slope * (r ** 2 - (s["r"] ** 2).mean()) - push * s["r2_slope"]         # and differently on each surface
+    p_slope, density_slope = p_slope + p * lean, density_slope + density * lean
     line = float(h), r, b2, b, bend, e0, e1, wound, tilt, density, density_slope, p, p_slope, float(spin), float(spin_flux)
     return line, dict(h=h, density=density, e0=e0, b2=b2, periods=periods, period=period, tilt=tilt, turn=turn)
 
