@@ -96,7 +96,7 @@ resistance of the grid, faster than in a plant), and the tilt falls with it on b
 - **Crests that hardly move past the wall** grow in 2D at 0.04 to 0.055 whatever is changed. In `RING` and rings with a hot edge they stop at 2 % in 3D or do not show; with less spin they may be what creeps.
 - **Calm for 120 times is not calm for good.** One ring tipped over at time 240. 64 cells hide the triangle.
 - A second 3D program, a second linear code and a third of the ring in round coordinates agree with the results above. The drift of ions against electrons (150 ion skin depths, plant size) helps neither triangle nor edge.
-- **Only a fine round grid can judge a core triangle.** A third of the ring in round coordinates starts from the settled 3D ring and its own triangle, the round part is held. It takes 20 minutes and needs 15 times: every wave first rises for 7 times.
+- **Only a fine round grid can judge a core triangle.** A third of the ring in round coordinates starts from the settled 3D ring and its own triangle, the round part is held. It takes 20 minutes and needs 15 times: every wave first rises for 7 times. The same with a wedge as wide as one crest, 16 cells each, judges 5 to 9 crests: 7 crests grow at 0.066 in the ring with pitch 0.55 outside (2D: 0.063). The hole at the axis must stay below depth 0.1. At a radius of 0.25 it cut all layers out to depth 0.38 and hid that wave.
   96 square cells correspond to 48 cells to the wall. Growth by cells to the wall:
 
   | Ring | 48 | 64 | 96 |
